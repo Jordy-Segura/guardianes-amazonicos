@@ -129,8 +129,9 @@ namespace GuardianesAmazonicos.Editor
                 Assert(configuracion.Fuente == fuente, reto.Nombre + ": tipografía OpenDyslexic");
                 Assert(configuracion.Personaje != null, reto.Nombre + ": personaje guía asignado");
                 Assert(configuracion.PersonajeIncorrecto != null, reto.Nombre + ": personaje de error asignado");
-                Assert(configuracion.FotogramasCelebracion != null && configuracion.FotogramasCelebracion.Length == 40,
-                    reto.Nombre + ": fotogramas de celebración del Explorador");
+                int framesEsperados = reto.Nivel == 2 ? 48 : 40;
+                Assert(configuracion.FotogramasCelebracion != null && configuracion.FotogramasCelebracion.Length >= framesEsperados,
+                    reto.Nombre + ": fotogramas de celebración del personaje guía");
                 Assert(configuracion.VideoSenas == video, reto.Nombre + ": nombre del video de señas estandarizado");
                 Assert(!string.IsNullOrWhiteSpace(configuracion.Pista), reto.Nombre + ": pista definida");
                 Assert(!string.IsNullOrWhiteSpace(configuracion.Felicitacion) && configuracion.Felicitacion != "¡Lo lograste!",

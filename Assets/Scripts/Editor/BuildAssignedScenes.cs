@@ -32,13 +32,16 @@ namespace GuardianesAmazonicos.Editor
         private const string Explorador = "Assets/Art/Characters/Explorador.png";
         private const string ExploradorPreocupado = "Assets/Art/Characters/ExploradorPreocupado.png";
         private const string CarpetaFotogramasExplorador = "Assets/Art/Animaciones/Explorador/Fotogramas";
+        private const string MonoCurioso = "Assets/Art/Characters/Mono.png";
+        private const string MonoPreocupado = "Assets/Art/Characters/MonoPreocupado.png";
+        private const string CarpetaFotogramasMono = "Assets/Art/Animaciones/Mono/Fotogramas";
         private const string Escenas = "Assets/Art/Escenas/";
         private const string Respuestas = "Assets/Art/Items/Respuestas/";
         private const string Lectura = "Assets/Audio/Voice/Lectura/";
 
         private static readonly string[] RecursosNuevos =
         {
-            ExploradorPreocupado,
+            ExploradorPreocupado, MonoPreocupado,
             Escenas + "pregunta_01_05_escena.png", Escenas + "pregunta_01_09_escena.png",
             Escenas + "pregunta_02_01_escena.png", Escenas + "bienvenida_nivel_01.png", Escenas + "bienvenida_nivel_02.png",
             Respuestas + "respuesta_01_09_a.png", Respuestas + "respuesta_01_09_b.png", Respuestas + "respuesta_01_09_c.png",
@@ -194,9 +197,9 @@ namespace GuardianesAmazonicos.Editor
             mono.ElementoEscena = null;
             mono.RectElementoEscena = Rect.zero;
             mono.Fondo = PlantillaUIBuilder.S(FondoNivel2);
-            mono.Personaje = PlantillaUIBuilder.S(Explorador);
-            mono.PersonajeIncorrecto = PlantillaUIBuilder.S(ExploradorPreocupado);
-            mono.FotogramasCelebracion = CargarFotogramasExplorador();
+            mono.Personaje = PlantillaUIBuilder.S(MonoCurioso);
+            mono.PersonajeIncorrecto = PlantillaUIBuilder.S(MonoPreocupado);
+            mono.FotogramasCelebracion = CargarFotogramasMono();
             mono.AudioLectura = PlantillaUIBuilder.Cargar<AudioClip>(Lectura + "lectura_02_01.wav");
             mono.AudioPista = PlantillaUIBuilder.Cargar<AudioClip>(Lectura + "pista_02_01.wav");
             mono.AudioFelicitacion = PlantillaUIBuilder.Cargar<AudioClip>(Lectura + "acierto_02_01.wav");
@@ -211,7 +214,7 @@ namespace GuardianesAmazonicos.Editor
             mono.BienvenidaEtiquetaNivel = "Nivel 2";
             mono.BienvenidaNombreNivel = "¡Cuido los animales!";
             mono.BienvenidaSaludo = "¡Hola, guardián!";
-            mono.BienvenidaDescripcion = "En este nivel aprenderás a cuidar a los animales de la selva y a proteger su hogar.";
+            mono.BienvenidaDescripcion = "Soy el Mono Curioso. En este nivel aprenderás a cuidar a los animales de la selva y su hogar.";
             mono.BienvenidaImagen = PlantillaUIBuilder.S(Escenas + "bienvenida_nivel_02.png");
             mono.BienvenidaAudio = PlantillaUIBuilder.Cargar<AudioClip>(Lectura + "lectura_02_00_bienvenida.wav");
             mono.BienvenidaVideoSenas = "senas_nivel_02_bienvenida.mp4";
@@ -241,6 +244,16 @@ namespace GuardianesAmazonicos.Editor
         public static Sprite[] CargarFotogramasExplorador()
         {
             string[] guids = AssetDatabase.FindAssets("t:Sprite", new[] { CarpetaFotogramasExplorador });
+            return guids.Select(AssetDatabase.GUIDToAssetPath)
+                .OrderBy(ruta => ruta, System.StringComparer.Ordinal)
+                .Select(AssetDatabase.LoadAssetAtPath<Sprite>)
+                .Where(sprite => sprite != null)
+                .ToArray();
+        }
+
+        public static Sprite[] CargarFotogramasMono()
+        {
+            string[] guids = AssetDatabase.FindAssets("t:Sprite", new[] { CarpetaFotogramasMono });
             return guids.Select(AssetDatabase.GUIDToAssetPath)
                 .OrderBy(ruta => ruta, System.StringComparer.Ordinal)
                 .Select(AssetDatabase.LoadAssetAtPath<Sprite>)

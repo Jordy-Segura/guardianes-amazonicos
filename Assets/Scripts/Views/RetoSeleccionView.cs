@@ -515,12 +515,19 @@ namespace GuardianesAmazonicos.Views
             BloquearCapaBase(true);
             bool disponible = PrepararVideo(archivoVideo);
             if (_ref.botonReproducirSenas != null) _ref.botonReproducirSenas.interactable = disponible;
-            if (_ref.pantallaVideo != null) _ref.pantallaVideo.enabled = false;
-            if (_ref.textoEstadoSenas != null)
+            if (disponible)
             {
-                _ref.textoEstadoSenas.text = disponible
-                    ? "Toca reproducir para ver la explicación en lengua de señas."
-                    : "El video en lengua de señas de esta actividad está pendiente de grabación con la intérprete aprobada.";
+                if (_ref.pantallaVideo != null) _ref.pantallaVideo.enabled = true;
+                if (_ref.textoEstadoSenas != null) _ref.textoEstadoSenas.text = string.Empty;
+                IniciarReproduccionVideo();
+            }
+            else
+            {
+                if (_ref.pantallaVideo != null) _ref.pantallaVideo.enabled = false;
+                if (_ref.textoEstadoSenas != null)
+                {
+                    _ref.textoEstadoSenas.text = "El video en lengua de señas de esta actividad está pendiente de grabación con la intérprete aprobada.";
+                }
             }
 
             Enfocar(disponible ? _ref.botonReproducirSenas : _ref.botonCerrarSenas);
@@ -539,6 +546,14 @@ namespace GuardianesAmazonicos.Views
 
             if (_ref.pantallaVideo != null) _ref.pantallaVideo.enabled = true;
             if (_ref.textoEstadoSenas != null) _ref.textoEstadoSenas.text = string.Empty;
+            IniciarReproduccionVideo();
+        }
+
+        private void IniciarReproduccionVideo()
+        {
+            VideoPlayer reproductor = _ref.reproductorSenas;
+            if (reproductor == null || string.IsNullOrEmpty(reproductor.url)) return;
+
             if (reproductor.isPrepared)
             {
                 reproductor.Play();
@@ -795,6 +810,8 @@ namespace GuardianesAmazonicos.Views
 
             reproductor.source = VideoSource.Url;
             reproductor.url = ruta;
+            reproductor.isLooping = true;
+            reproductor.aspectRatio = VideoAspectRatio.FitInside;
             return true;
         }
 

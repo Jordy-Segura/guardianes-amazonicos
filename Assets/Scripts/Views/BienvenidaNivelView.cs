@@ -17,8 +17,10 @@ namespace GuardianesAmazonicos.Views
     public sealed class BienvenidaNivelView : MonoBehaviour, IBienvenidaView
     {
         private const string NombreVideoBienvenidaSenas = "BienvenidaLSEC.mp4";
+        private const string NombreVideoRecompensaSenas = "senas_nivel_01_recompensa.mp4";
 
         [Header("Contenido")]
+        [SerializeField] private string _archivoVideoSenas;
         [SerializeField] private TMP_Text _textoProgreso;
         [SerializeField] private TMP_Text _textoEstadoSenas;
 
@@ -182,12 +184,19 @@ namespace GuardianesAmazonicos.Views
 
             bool tieneVideo = ConfigurarVideoLocalSenas();
             if (_botonReproducirSenas != null) _botonReproducirSenas.interactable = tieneVideo;
-            if (_pantallaVideo != null) _pantallaVideo.enabled = false;
-            if (_textoEstadoSenas != null)
+            if (tieneVideo)
             {
-                _textoEstadoSenas.text = tieneVideo
-                    ? "Toca reproducir para ver la bienvenida en lengua de señas."
-                    : "El video de bienvenida en lengua de señas está pendiente de grabación con la intérprete aprobada.";
+                if (_pantallaVideo != null) _pantallaVideo.enabled = true;
+                if (_textoEstadoSenas != null) _textoEstadoSenas.text = string.Empty;
+                ReproducirVideoSenas();
+            }
+            else
+            {
+                if (_pantallaVideo != null) _pantallaVideo.enabled = false;
+                if (_textoEstadoSenas != null)
+                {
+                    _textoEstadoSenas.text = "El video de bienvenida en lengua de señas está pendiente de grabación con la intérprete aprobada.";
+                }
             }
 
             Enfocar(tieneVideo ? _botonReproducirSenas : _botonCerrarSenas);
@@ -240,11 +249,18 @@ namespace GuardianesAmazonicos.Views
             if (_reproductorSenas == null) return false;
             if (_reproductorSenas.clip != null) return true;
 
-            string rutaVideo = Path.Combine(Application.streamingAssetsPath, "LSEC", NombreVideoBienvenidaSenas);
+            string archivo = !string.IsNullOrWhiteSpace(_archivoVideoSenas)
+                ? _archivoVideoSenas
+                : (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name.IndexOf("Recompensa", StringComparison.OrdinalIgnoreCase) >= 0
+                    ? NombreVideoRecompensaSenas
+                    : NombreVideoBienvenidaSenas);
+            string rutaVideo = Path.Combine(Application.streamingAssetsPath, "LSEC", archivo);
             if (!File.Exists(rutaVideo)) return false;
 
             _reproductorSenas.source = VideoSource.Url;
             _reproductorSenas.url = rutaVideo;
+            _reproductorSenas.isLooping = true;
+            _reproductorSenas.aspectRatio = VideoAspectRatio.FitInside;
             return true;
         }
 
