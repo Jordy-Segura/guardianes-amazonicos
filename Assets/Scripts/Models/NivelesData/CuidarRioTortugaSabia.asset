@@ -94,13 +94,13 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 97d8ec29cba817214dca5e2bb596d2ff, type: 3}
   - {fileID: 21300000, guid: 0767080f484f39e6dc70759059429479, type: 3}
   - {fileID: 21300000, guid: 4520c41f70507031c43f67715e6f4924, type: 3}
-  _audioLectura: {fileID: 0}
-  _audioPista: {fileID: 0}
+  _audioLectura: {fileID: 8300000, guid: a8c16ade491a4c14b7c63c15c6c41812, type: 3}
+  _audioPista: {fileID: 8300000, guid: c37ba3edd8ca43f2bdc876288e57ff56, type: 3}
   _audioCorrecciones:
+  - {fileID: 8300000, guid: 20278ec3f5234e9d8221e652731ebcca, type: 3}
   - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  _audioFelicitacion: {fileID: 0}
+  - {fileID: 8300000, guid: 39b0ab0c86c641718b514d06cce20cd8, type: 3}
+  _audioFelicitacion: {fileID: 8300000, guid: 2e773c6cb13c46ad91cc5cfd96f96d3e, type: 3}
   _videoSenas: senas_nivel_02_pregunta_04.mp4
   _mostrarBienvenida: 0
   _bienvenidaEtiquetaNivel: 
