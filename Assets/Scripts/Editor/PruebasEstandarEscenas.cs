@@ -32,6 +32,7 @@ namespace GuardianesAmazonicos.Editor
             public bool RequiereSenas;
             public bool RequiereEstadoCorrecto = true;
             public bool RequiereTarjetas = true;
+            public int Tarjetas = 3;
             public string[] Botones;
         }
 
@@ -101,6 +102,7 @@ namespace GuardianesAmazonicos.Editor
                     AnimacionesMinimas = 3,
                     RequierePista = true,
                     RequiereSenas = true,
+                    Tarjetas = reto.Tarjetas,
                     Botones = BotonesActividad
                 });
             }
@@ -135,18 +137,19 @@ namespace GuardianesAmazonicos.Editor
                 Assert(!string.IsNullOrWhiteSpace(configuracion.Pista), reto.Nombre + ": pista definida");
                 Assert(!string.IsNullOrWhiteSpace(configuracion.Felicitacion) && configuracion.Felicitacion != "¡Lo lograste!",
                     reto.Nombre + ": felicitación propia de la actividad");
-                Assert(configuracion.Opciones != null && configuracion.Opciones.Length == 3,
-                    reto.Nombre + ": tres opciones");
-                Assert(configuracion.ImagenesOpciones != null && configuracion.ImagenesOpciones.Length == 3
+                Assert(configuracion.Opciones != null && configuracion.Opciones.Length == reto.Tarjetas,
+                    reto.Nombre + ": " + reto.Tarjetas + " opciones");
+                Assert(configuracion.ImagenesOpciones != null && configuracion.ImagenesOpciones.Length == reto.Tarjetas
                     && configuracion.ImagenesOpciones.All(imagen => imagen != null),
-                    reto.Nombre + ": tres imágenes de opción asignadas");
-                Assert(configuracion.IndiceCorrecto >= 0 && configuracion.IndiceCorrecto < 3,
+                    reto.Nombre + ": " + reto.Tarjetas + " imágenes de opción asignadas");
+                Assert(configuracion.IndiceCorrecto >= 0 && configuracion.IndiceCorrecto < reto.Tarjetas,
                     reto.Nombre + ": índice correcto válido");
                 Assert(configuracion.ExplicacionesIncorrectas != null
-                    && configuracion.ExplicacionesIncorrectas.Length == 3,
-                    reto.Nombre + ": tres explicaciones");
+                    && configuracion.ExplicacionesIncorrectas.Length == reto.Tarjetas,
+                    reto.Nombre + ": " + reto.Tarjetas + " explicaciones");
+                Assert(configuracion.AudioLectura != null, reto.Nombre + ": locución de lectura asignada");
 
-                for (int indice = 0; indice < 3; indice++)
+                for (int indice = 0; indice < reto.Tarjetas; indice++)
                 {
                     if (indice == configuracion.IndiceCorrecto) continue;
                     Assert(!string.IsNullOrWhiteSpace(configuracion.ExplicacionesIncorrectas[indice]),
@@ -154,7 +157,7 @@ namespace GuardianesAmazonicos.Editor
                 }
             }
 
-            Debug.Log("Estándar: datos de los seis retos verificados.");
+            Debug.Log("Estándar: datos de los siete retos verificados.");
         }
 
         private static void ProbarEscenas()
@@ -226,7 +229,8 @@ namespace GuardianesAmazonicos.Editor
                     int tarjetas = raices
                         .SelectMany(objeto => objeto.GetComponentsInChildren<Button>(true))
                         .Count(boton => boton.name.StartsWith("Respuesta"));
-                    Assert(tarjetas == 3, esperada.Nombre + ": tres tarjetas de respuesta");
+                    Assert(tarjetas == esperada.Tarjetas,
+                        esperada.Nombre + ": " + esperada.Tarjetas + " tarjetas de respuesta");
                 }
             }
 

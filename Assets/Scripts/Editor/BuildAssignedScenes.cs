@@ -373,11 +373,17 @@ namespace GuardianesAmazonicos.Editor
                 datos.FindProperty("_vista").objectReferenceValue == null)
                 throw new System.InvalidOperationException("La escena quedó sin referencias del reto: " + ruta);
 
+            RetoSeleccionConfiguracion configuracion =
+                datos.FindProperty("_configuracion").objectReferenceValue as RetoSeleccionConfiguracion;
             int tarjetas = escena.GetRootGameObjects()
                 .SelectMany(objeto => objeto.GetComponentsInChildren<Button>(true))
                 .Count(boton => boton.name.StartsWith("Respuesta"));
-            if (tarjetas != RetoSeleccionConfiguracion.CANTIDAD_OPCIONES)
-                throw new System.InvalidOperationException("La plantilla debe tener tres tarjetas de respuesta: " + ruta);
+            int esperadas = configuracion != null && configuracion.Opciones != null
+                ? configuracion.Opciones.Length
+                : RetoSeleccionConfiguracion.CANTIDAD_OPCIONES;
+            if (tarjetas != esperadas)
+                throw new System.InvalidOperationException(
+                    "La plantilla debe tener " + esperadas + " tarjetas de respuesta: " + ruta);
         }
 
         public static void AgregarEscenasBuild(params string[] rutas)

@@ -16,7 +16,7 @@ MonoBehaviour:
   _numeroEscena: 1
   _totalEscenas: 12
   _tituloNivel: "Nivel 2 \u2022 Cuido los animales"
-  _siguienteEscena: 
+  _siguienteEscena: Escena04_HU15_JaguarBosque
   _pregunta: "\xBFQu\xE9 acci\xF3n ayuda a proteger el hogar del Mono Curioso?"
   _opciones:
   - Tirar basura
@@ -34,6 +34,7 @@ MonoBehaviour:
   _pista: "Piensa en lo que necesita el mono para vivir: \xE1rboles sanos y un bosque limpio."
   _felicitacion: "\xA1Lo lograste! Cuidar el bosque protege su hogar."
   _imagenEscena: {fileID: 21300000, guid: 2999d199e58f48348869005c2e815d0e, type: 3}
+  _mostrarImagenEscena: 1
   _elementoEscena: {fileID: 0}
   _rectElementoEscena:
     serializedVersion: 2
@@ -120,7 +121,7 @@ MonoBehaviour:
   pistaIncorrecta: "Piensa en lo que necesita el mono para vivir: \xE1rboles sanos y un bosque limpio."
   mensajeCorrecto: "\xA1Lo lograste! Cuidar el bosque protege su hogar."
   pronunciaciones: []
-  siguienteEscena: 
+  siguienteEscena: Escena04_HU15_JaguarBosque
   textoContinuar: SIGUIENTE RETO
   fondo: {fileID: 21300000, guid: d84eb283f1f0456bfce04484df0c7bd9, type: 3}
   imagenEscena: {fileID: 21300000, guid: 2999d199e58f48348869005c2e815d0e, type: 3}

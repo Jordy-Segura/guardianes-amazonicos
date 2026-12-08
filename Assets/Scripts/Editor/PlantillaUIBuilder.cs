@@ -108,6 +108,8 @@ namespace GuardianesAmazonicos.Editor
             public Sprite imagen;
             public Sprite personaje;
             public Sprite[] fotogramas;
+            public Sprite boton;
+            public string nombreBoton;
         }
 
         // ---------- Preparación ----------
@@ -454,7 +456,9 @@ namespace GuardianesAmazonicos.Editor
             // Entre las hojas de las esquinas inferiores (x 130-540 en el PNG).
             Texto("TextoDescripcion", tarjeta.transform, d.descripcion, 128f * escala, -544f * escala, 412f * escala, 80f * escala, 26f, TINTA, FontStyles.Normal);
 
-            b.comenzar = Boton(ImagenVisible("Comenzar", capa, S(SPRITE_COMENZAR), 8, 8, 600, 194, 730f, -830f, 460f), "BotonComenzar");
+            b.comenzar = Boton(ImagenVisible("Comenzar", capa, d.boton != null ? d.boton : S(SPRITE_COMENZAR),
+                8, 8, 600, 194, 730f, -830f, 460f),
+                string.IsNullOrEmpty(d.nombreBoton) ? "BotonComenzar" : d.nombreBoton);
             return b;
         }
 

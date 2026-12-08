@@ -32,9 +32,13 @@ namespace GuardianesAmazonicos.Editor
             "Assets/Scenes/Niveles/Nivel01/Escena07_HU07_IdentificarRio.unity",
             "Assets/Scenes/Niveles/Nivel01/Escena08_HU08_Mariposa.unity",
             "Assets/Scenes/Niveles/Nivel01/Escena09_IdentificarPlatano.unity",
+            "Assets/Scenes/Niveles/Nivel01/Escena10_HU10_Loro.unity",
             "Assets/Scenes/Niveles/Nivel01/Escena11_HU11_ReconocerArbol.unity",
             "Assets/Scenes/Niveles/Nivel01/Escena12_Recompensa_final.unity",
-            "Assets/Scenes/Niveles/Nivel02/Escena01_ProtegerHabitatMono.unity"
+            "Assets/Scenes/Niveles/Nivel02/Escena01_ProtegerHabitatMono.unity",
+            BuildSceneHU15.EscenaJaguarBosquePath,
+            BuildSceneHU19.EscenaAnimalEscondidoPath,
+            BuildSceneHU23.EscenaRecompensaPath
         };
 
         // Nombres de escena que se guardan en cada RetoSeleccionConfiguracion.
@@ -46,6 +50,7 @@ namespace GuardianesAmazonicos.Editor
         public const string EscenaRio = "Escena07_HU07_IdentificarRio";
         public const string EscenaMariposa = "Escena08_HU08_Mariposa";
         public const string EscenaPlatano = "Escena09_IdentificarPlatano";
+        public const string EscenaLoro = "Escena10_HU10_Loro";
         public const string EscenaArbol = "Escena11_HU11_ReconocerArbol";
         public const string EscenaRecompensa = "Escena12_Recompensa_final";
 
@@ -54,6 +59,7 @@ namespace GuardianesAmazonicos.Editor
         private const string ConfigJaguar = "Assets/Scripts/Models/NivelesData/RetoJaguar.asset";
         private const string ConfigTortuga = "Assets/Scripts/Models/NivelesData/RetoTortuga.asset";
         private const string ConfigPlatano = "Assets/Scripts/Models/NivelesData/RetoPlatano.asset";
+        private const string ConfigLoro = "Assets/Scripts/Models/NivelesData/RetoLoro.asset";
         private const string ConfigNivel2 = "Assets/Scripts/Models/NivelesData/ProtegerHabitatMono.asset";
 
         [MenuItem("Guardianes/Sahid/Integrar Nivel 1 (orden, enlaces y tipografía)")]
@@ -98,8 +104,13 @@ namespace GuardianesAmazonicos.Editor
                 EditorBuildSettingsScene escena = actuales.FirstOrDefault(e => e.path == ruta);
                 if (escena == null)
                 {
-                    Debug.LogWarning("IntegrarNivel01: no se encontró la escena " + ruta + " en Build Profiles.");
-                    continue;
+                    if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ruta) == null)
+                    {
+                        Debug.LogWarning("IntegrarNivel01: no existe la escena " + ruta + ".");
+                        continue;
+                    }
+
+                    escena = new EditorBuildSettingsScene(ruta, true);
                 }
 
                 escena.enabled = true;
@@ -128,8 +139,9 @@ namespace GuardianesAmazonicos.Editor
             Configurar(ConfigGuacamayo, 1, 3, EscenaPlantas);
             Configurar(ConfigJaguar, 1, 5, EscenaTortuga);
             Configurar(ConfigTortuga, 1, 6, EscenaRio);
-            Configurar(ConfigPlatano, 1, 9, EscenaArbol);
-            Configurar(ConfigNivel2, 2, 1, string.Empty);
+            Configurar(ConfigPlatano, 1, 9, EscenaLoro);
+            Configurar(ConfigLoro, 1, 10, EscenaArbol);
+            Configurar(ConfigNivel2, 2, 1, BuildSceneHU15.NombreEscena);
         }
 
         private static void Configurar(string ruta, int nivel, int escena, string siguiente)

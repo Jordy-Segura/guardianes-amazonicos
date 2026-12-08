@@ -15,6 +15,7 @@ namespace GuardianesAmazonicos.Models
         public bool aventuraIniciada;
         [SerializeField] private bool _retoMonoCuriosoCompletado;
         [SerializeField] private int _progresoNivel2;
+        [SerializeField] private bool _nivel2Completado;
 
         public int puntoProgresoActual;
         public int totalPuntosProgreso = 12;
@@ -30,6 +31,12 @@ namespace GuardianesAmazonicos.Models
         {
             get => _progresoNivel2;
             set => _progresoNivel2 = value;
+        }
+
+        public bool Nivel2Completado
+        {
+            get => _nivel2Completado;
+            set => _nivel2Completado = value;
         }
     }
 }

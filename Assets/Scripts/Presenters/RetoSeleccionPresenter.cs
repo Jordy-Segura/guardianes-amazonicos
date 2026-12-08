@@ -317,7 +317,11 @@ namespace GuardianesAmazonicos.Presenters
                 ProgresoEstudianteData progreso = _repositorio.Cargar();
                 int nivel = _configuracion.Nivel;
                 int escena = _configuracion.NumeroEscena;
-                if (nivel == 2) return escena == 1 && progreso.RetoMonoCuriosoCompletado;
+                if (nivel == 2)
+                {
+                    if (escena == 1) return progreso.RetoMonoCuriosoCompletado || progreso.ProgresoNivel2 >= 1;
+                    return progreso.ProgresoNivel2 >= escena;
+                }
 
                 // El avance guardado solo se actualiza al resolver una actividad, así
                 // que sirve como respaldo para las que no tienen bandera propia
