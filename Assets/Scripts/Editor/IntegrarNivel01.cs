@@ -18,7 +18,7 @@ namespace GuardianesAmazonicos.Editor
     /// </summary>
     public static class IntegrarNivel01
     {
-        public const string FuenteAccesible = "Assets/Fonts/OpenDyslexic3-Regular SDF.asset";
+        public const string FuenteAccesible = "Assets/Fonts/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
 
         /// <summary>Orden real de la aventura: Nivel 1 completo y luego Nivel 2.</summary>
         public static readonly string[] OrdenEscenas =
@@ -37,7 +37,9 @@ namespace GuardianesAmazonicos.Editor
             "Assets/Scenes/Niveles/Nivel01/Escena12_Recompensa_final.unity",
             "Assets/Scenes/Niveles/Nivel02/Escena01_ProtegerHabitatMono.unity",
             BuildSceneHU15.EscenaJaguarBosquePath,
+            BuildNivel02Escena05.RutaEscena,
             BuildSceneHU19.EscenaAnimalEscondidoPath,
+            BuildNivel02Escena09.RutaEscena,
             BuildSceneHU23.EscenaRecompensaPath
         };
 

@@ -16,7 +16,7 @@ MonoBehaviour:
   _numeroEscena: 4
   _totalEscenas: 12
   _tituloNivel: "Nivel 2 \u2022 Cuido los animales"
-  _siguienteEscena: Escena08_HU19_AnimalEscondido
+  _siguienteEscena: Escena05_CuidarRioTortugaSabia
   _pregunta: "El jaguar necesita un lugar tranquilo para vivir y encontrar alimento.\n\xBFQu\xE9 debemos proteger para ayudarlo?"
   _opciones:
   - Bosque protegido
@@ -102,7 +102,7 @@ MonoBehaviour:
   _bienvenidaImagen: {fileID: 0}
   _bienvenidaAudio: {fileID: 0}
   _bienvenidaVideoSenas: 
-  _fuente: {fileID: 11400000, guid: 767ffc8669e62e144951bc56a822d1e6, type: 2}
+  _fuente: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   numeroEscena: 4
   titulo: "Nivel 2 \u2022 Cuido los animales"
   textoProgreso: 4 de 12
@@ -121,9 +121,9 @@ MonoBehaviour:
   pistaIncorrecta: "El jaguar es un animal libre: necesita \xE1rboles, sombra y espacio para caminar y cazar."
   mensajeCorrecto: "\xA1Muy bien! El bosque protegido es el hogar del jaguar y respeta su vida libre."
   pronunciaciones: []
-  siguienteEscena: Escena08_HU19_AnimalEscondido
+  siguienteEscena: Escena05_CuidarRioTortugaSabia
   textoContinuar: SIGUIENTE RETO
   fondo: {fileID: 21300000, guid: d84eb283f1f0456bfce04484df0c7bd9, type: 3}
   imagenEscena: {fileID: 7217512474178845099, guid: 0af007d8c05c58c4e80a31156f0b8aad, type: 3}
   explorador: {fileID: 21300000, guid: 0718976d469672745aeec3eb306a6dc7, type: 3}
-  fuente: {fileID: 11400000, guid: 767ffc8669e62e144951bc56a822d1e6, type: 2}
+  fuente: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

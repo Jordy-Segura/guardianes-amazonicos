@@ -16,7 +16,7 @@ MonoBehaviour:
   _numeroEscena: 8
   _totalEscenas: 12
   _tituloNivel: "Nivel 2 \u2022 Cuido los animales"
-  _siguienteEscena: Escena12_HU23_RecompensaAnimales
+  _siguienteEscena: Escena09_RespetarAnimalesSilvestres
   _pregunta: "Tiene manchas en su cuerpo, camina por la selva y necesita un bosque para vivir.\n\xBFDe qu\xE9 animal hablamos?"
   _opciones:
   - Jaguar
@@ -102,7 +102,7 @@ MonoBehaviour:
   _bienvenidaImagen: {fileID: 0}
   _bienvenidaAudio: {fileID: 0}
   _bienvenidaVideoSenas: 
-  _fuente: {fileID: 11400000, guid: 767ffc8669e62e144951bc56a822d1e6, type: 2}
+  _fuente: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   numeroEscena: 8
   titulo: "Nivel 2 \u2022 Cuido los animales"
   textoProgreso: 8 de 12
@@ -121,9 +121,9 @@ MonoBehaviour:
   pistaIncorrecta: "F\xEDjate en las manchas de su cuerpo y en que camina por la selva."
   mensajeCorrecto: "\xA1Muy bien! Las pistas te ayudaron a encontrar al jaguar."
   pronunciaciones: []
-  siguienteEscena: Escena12_HU23_RecompensaAnimales
+  siguienteEscena: Escena09_RespetarAnimalesSilvestres
   textoContinuar: SIGUIENTE RETO
   fondo: {fileID: 21300000, guid: d84eb283f1f0456bfce04484df0c7bd9, type: 3}
   imagenEscena: {fileID: 0}
   explorador: {fileID: 21300000, guid: 7569f8d56b7c7c8ad11e7960c854d1e1, type: 3}
-  fuente: {fileID: 11400000, guid: 767ffc8669e62e144951bc56a822d1e6, type: 2}
+  fuente: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

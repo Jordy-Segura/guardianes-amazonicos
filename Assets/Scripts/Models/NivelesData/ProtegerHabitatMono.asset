@@ -43,49 +43,57 @@ MonoBehaviour:
     width: 0
     height: 0
   _fondo: {fileID: 21300000, guid: d84eb283f1f0456bfce04484df0c7bd9, type: 3}
-  _personaje: {fileID: 21300000, guid: 2c32b3bf6bcfade558e5cfe00634d3b2, type: 3}
-  _personajeIncorrecto: {fileID: 21300000, guid: da6c6836ecaa8b84f9b90e49883c0601, type: 3}
+  _personaje: {fileID: 21300000, guid: 26845133233d7cadb1c648837aea4191, type: 3}
+  _personajeIncorrecto: {fileID: 21300000, guid: c4a7b9e31f284d56a12e89f3b7c04512, type: 3}
   _fotogramasCelebracion:
-  - {fileID: 21300000, guid: 6c8d65da4fa7cee4121e6b6a1afcc42b, type: 3}
-  - {fileID: 21300000, guid: b1b78a5147d51d4024896495f409ec4c, type: 3}
-  - {fileID: 21300000, guid: a6590e769c306fd39b83f8e1ae51ad57, type: 3}
-  - {fileID: 21300000, guid: 07bf51e203de50d6cca1aa718d20eeae, type: 3}
-  - {fileID: 21300000, guid: 16d07f183fb12c445aa279537f194aa6, type: 3}
-  - {fileID: 21300000, guid: cd26ca1ac45c8635a6dacf75074a912d, type: 3}
-  - {fileID: 21300000, guid: 7de48cf56ef3b39134711cee966995ad, type: 3}
-  - {fileID: 21300000, guid: 8b053d56a95a8818101631e87c56f49a, type: 3}
-  - {fileID: 21300000, guid: 65b7df3dc6de6330ed521d647586e9ae, type: 3}
-  - {fileID: 21300000, guid: 2c14d70d46a046ae3ee07a4b6e5e478c, type: 3}
-  - {fileID: 21300000, guid: b0f9b466002e1d06976d1c12caf9899b, type: 3}
-  - {fileID: 21300000, guid: d296c6b0416e9e675e1d1d260434d72f, type: 3}
-  - {fileID: 21300000, guid: 2754db4152701bd0e496297c5c5e100e, type: 3}
-  - {fileID: 21300000, guid: 05686da77f47a39b063b0ebc150ca6d7, type: 3}
-  - {fileID: 21300000, guid: 7405467c0b6e6eaa58a4805bfedb4253, type: 3}
-  - {fileID: 21300000, guid: 0a5dc2f84c9b6dd419becb0f7134a8df, type: 3}
-  - {fileID: 21300000, guid: 0b265bc7f607ed9b1e9e7bb58efc1bfc, type: 3}
-  - {fileID: 21300000, guid: c9c50b551aa8bf0406b6b0d0b31e3633, type: 3}
-  - {fileID: 21300000, guid: 08f4074c0f976374efcc3100e7a29dea, type: 3}
-  - {fileID: 21300000, guid: a9477a71572bd4c0c111b37945a0bf5f, type: 3}
-  - {fileID: 21300000, guid: 49356ef9020056bd9dcea645e04d037a, type: 3}
-  - {fileID: 21300000, guid: c0ecd4ae01bf2ab89cde8e52ed3c657c, type: 3}
-  - {fileID: 21300000, guid: 67aa11fff81ca8aa9c38f68d125caab0, type: 3}
-  - {fileID: 21300000, guid: 6c8b27e83b3bfe618104f0261325def3, type: 3}
-  - {fileID: 21300000, guid: 1bbf1e673ed2b495ed347bee3b125ad0, type: 3}
-  - {fileID: 21300000, guid: d688641a4f424811bb595775492d504d, type: 3}
-  - {fileID: 21300000, guid: 5bec23f7fafed9eff0615c05eef34623, type: 3}
-  - {fileID: 21300000, guid: 638c277a151f77d018f5d7acd47f0470, type: 3}
-  - {fileID: 21300000, guid: 276216081d5f7539aae2969926b9782a, type: 3}
-  - {fileID: 21300000, guid: dc43134c18d5f4abb273f1c580dda4a1, type: 3}
-  - {fileID: 21300000, guid: aecdc194f95ad563776a9d567d975c6a, type: 3}
-  - {fileID: 21300000, guid: cf50654599883753fd41b3275e3fec61, type: 3}
-  - {fileID: 21300000, guid: 9318eff11daef0cdd6e08c210c148fca, type: 3}
-  - {fileID: 21300000, guid: cca41a3861b660f75fec29a65fa49706, type: 3}
-  - {fileID: 21300000, guid: fffe3866f8eb989cf892716523e7bad1, type: 3}
-  - {fileID: 21300000, guid: d847c166e93c32dff81855a1c69b4b36, type: 3}
-  - {fileID: 21300000, guid: c41358962f73c48dc7ad34a0ccfb8c0c, type: 3}
-  - {fileID: 21300000, guid: 460d555543aa3189e1339c6bf10de6a6, type: 3}
-  - {fileID: 21300000, guid: ebb05fd8c773ec88d78b5e433069c07f, type: 3}
-  - {fileID: 21300000, guid: b0eca3a47b2994172294ce52a6a4f4c0, type: 3}
+  - {fileID: 21300000, guid: 94247a46d75c283d9f80763fe6eb505c, type: 3}
+  - {fileID: 21300000, guid: 0e952c7af71a6fd7370b682fa54d9f9e, type: 3}
+  - {fileID: 21300000, guid: 20df822ab6e810654eaab9d73f8edf75, type: 3}
+  - {fileID: 21300000, guid: f3ee2385f8f7127c670dfd97fa22ada7, type: 3}
+  - {fileID: 21300000, guid: 12b06fc6000ecb2137960441ddf67ef8, type: 3}
+  - {fileID: 21300000, guid: 9d62bd77ef15a52e44812a655149250c, type: 3}
+  - {fileID: 21300000, guid: fac05173a178b1f38e1a2657a2bc8156, type: 3}
+  - {fileID: 21300000, guid: cb9747e5c75dd476af272aa09797805b, type: 3}
+  - {fileID: 21300000, guid: 14acdb401299f529c64649b80a038b57, type: 3}
+  - {fileID: 21300000, guid: a58ff5e326dc7e014539abe7ceb1e314, type: 3}
+  - {fileID: 21300000, guid: be7c86e64f5ead1a1d9bd022c022f94c, type: 3}
+  - {fileID: 21300000, guid: 286a4a797585d1bc25ade1c83394b2bf, type: 3}
+  - {fileID: 21300000, guid: 2aaaa37cc522e74551269b6688bc209e, type: 3}
+  - {fileID: 21300000, guid: 2b68a095540c197158e31046b47aef84, type: 3}
+  - {fileID: 21300000, guid: df33eec035a65c723ddaff3cc5843dd7, type: 3}
+  - {fileID: 21300000, guid: 10e69473831da1ea4f13f27379d7a2d5, type: 3}
+  - {fileID: 21300000, guid: 6bc6eb937733c59c7894f069f5de5371, type: 3}
+  - {fileID: 21300000, guid: b4328ed85187e8b5e050d96263cd7176, type: 3}
+  - {fileID: 21300000, guid: 9f3b075ef00f17b68c6df04c6aeb42cb, type: 3}
+  - {fileID: 21300000, guid: bcff386984e07192979b63bd2a6b7d0b, type: 3}
+  - {fileID: 21300000, guid: af7c4fa23aa7f10f17f9fb32923edd2f, type: 3}
+  - {fileID: 21300000, guid: 2be2863631924ac88826d265ff04ac09, type: 3}
+  - {fileID: 21300000, guid: fdc2ce5ce6f97fb809f24b55e67aeaf5, type: 3}
+  - {fileID: 21300000, guid: 1849bb83077a93e3b9a997334363e5d3, type: 3}
+  - {fileID: 21300000, guid: 270c5128f6a8591b69880f40a1201bd5, type: 3}
+  - {fileID: 21300000, guid: bbbcd95d7a59f89bf5c7b113b49257da, type: 3}
+  - {fileID: 21300000, guid: 81479890bdfba36d5de5c061726cf75b, type: 3}
+  - {fileID: 21300000, guid: 994849ec6383c1312476ee1fa0373742, type: 3}
+  - {fileID: 21300000, guid: 664732b6f45221a038cdbc7549cad534, type: 3}
+  - {fileID: 21300000, guid: ba37ec28cfc064a2453647837d006ae0, type: 3}
+  - {fileID: 21300000, guid: d1c9cb791cb031ab584acc1e5e06f5b9, type: 3}
+  - {fileID: 21300000, guid: ef318e03b3c0b4ce4359eccc8b47c456, type: 3}
+  - {fileID: 21300000, guid: cd4dba28e2f2bd173ad11f56b07ea1a3, type: 3}
+  - {fileID: 21300000, guid: 08822d858b552bcca961a53dd146c225, type: 3}
+  - {fileID: 21300000, guid: 753364657424f2114390d790f63cf6da, type: 3}
+  - {fileID: 21300000, guid: cd6b819faf77da4a59d5ec46a7422f19, type: 3}
+  - {fileID: 21300000, guid: 900b539d148a19c438cfe628147bc615, type: 3}
+  - {fileID: 21300000, guid: 1a2767e14f64fb6f9769617c58003ee5, type: 3}
+  - {fileID: 21300000, guid: 302b8536a61584815e6329e2e817721c, type: 3}
+  - {fileID: 21300000, guid: f3bfefddbc7facea60231966eb28b582, type: 3}
+  - {fileID: 21300000, guid: 883884db6b5e50f563d75631fe99bd2e, type: 3}
+  - {fileID: 21300000, guid: 3a996cbea6224560846feee07d8ee19e, type: 3}
+  - {fileID: 21300000, guid: d44fe39cbbc3b4923f158953f84fbb7b, type: 3}
+  - {fileID: 21300000, guid: 28fb8c7820f98f7220437fb554c7e597, type: 3}
+  - {fileID: 21300000, guid: 2d82c4a9dd5231ca588f958939929531, type: 3}
+  - {fileID: 21300000, guid: 97d8ec29cba817214dca5e2bb596d2ff, type: 3}
+  - {fileID: 21300000, guid: 0767080f484f39e6dc70759059429479, type: 3}
+  - {fileID: 21300000, guid: 4520c41f70507031c43f67715e6f4924, type: 3}
   _audioLectura: {fileID: 8300000, guid: 51a5baa21517f7d43a8b16db834cf17c, type: 3}
   _audioPista: {fileID: 8300000, guid: 168063ffd37c1ca2202d25c381064226, type: 3}
   _audioCorrecciones:
@@ -98,11 +106,11 @@ MonoBehaviour:
   _bienvenidaEtiquetaNivel: Nivel 2
   _bienvenidaNombreNivel: "\xA1Cuido los animales!"
   _bienvenidaSaludo: "\xA1Hola, guardi\xE1n!"
-  _bienvenidaDescripcion: "En este nivel aprender\xE1s a cuidar a los animales de la selva y a proteger su hogar."
+  _bienvenidaDescripcion: "Soy el Mono Curioso. En este nivel aprender\xE1s a cuidar a los animales de la selva y su hogar."
   _bienvenidaImagen: {fileID: 21300000, guid: 88e06cdf121f65745abe57cbfbc174b9, type: 3}
   _bienvenidaAudio: {fileID: 8300000, guid: 1008b8fa042261145ad3deba15b6a7cc, type: 3}
   _bienvenidaVideoSenas: senas_nivel_02_bienvenida.mp4
-  _fuente: {fileID: 11400000, guid: 767ffc8669e62e144951bc56a822d1e6, type: 2}
+  _fuente: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   numeroEscena: 1
   titulo: "Nivel 2 \u2022 Cuido los animales"
   textoProgreso: 1 de 12
@@ -125,5 +133,5 @@ MonoBehaviour:
   textoContinuar: SIGUIENTE RETO
   fondo: {fileID: 21300000, guid: d84eb283f1f0456bfce04484df0c7bd9, type: 3}
   imagenEscena: {fileID: 21300000, guid: 2999d199e58f48348869005c2e815d0e, type: 3}
-  explorador: {fileID: 21300000, guid: 2c32b3bf6bcfade558e5cfe00634d3b2, type: 3}
-  fuente: {fileID: 11400000, guid: 767ffc8669e62e144951bc56a822d1e6, type: 2}
+  explorador: {fileID: 21300000, guid: 26845133233d7cadb1c648837aea4191, type: 3}
+  fuente: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

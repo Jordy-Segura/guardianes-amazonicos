@@ -48,8 +48,14 @@ EditorBuildSettings:
     path: Assets/Scenes/Niveles/Nivel02/Escena04_HU15_JaguarBosque.unity
     guid: de8d13e1c6fe362428e4a0b4c8edf9e5
   - enabled: 1
+    path: Assets/Scenes/Niveles/Nivel02/Escena05_CuidarRioTortugaSabia.unity
+    guid: 73c7dff21da6cea4d8f07b8cc17b3d58
+  - enabled: 1
     path: Assets/Scenes/Niveles/Nivel02/Escena08_HU19_AnimalEscondido.unity
     guid: 4e0c72db305e3304a9d3baefe95c0988
+  - enabled: 1
+    path: Assets/Scenes/Niveles/Nivel02/Escena09_RespetarAnimalesSilvestres.unity
+    guid: 7bca67fccb269f64482eb4f79aa2fa13
   - enabled: 1
     path: Assets/Scenes/Niveles/Nivel02/Escena12_HU23_RecompensaAnimales.unity
     guid: 1c4919beb9c74924a896af1cde9691c3

@@ -93,7 +93,7 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 8300000, guid: ceefdba1789b4a63a46ae1c72d91d422, type: 3}
   _audioFelicitacion: {fileID: 8300000, guid: 43b7acfb533a4db784919bfb3b7eb6f2, type: 3}
-  _videoSenas: 
+  _videoSenas: senas_nivel_01_pregunta_03.mp4
   _mostrarBienvenida: 0
   _bienvenidaEtiquetaNivel: 
   _bienvenidaNombreNivel: 
@@ -102,7 +102,7 @@ MonoBehaviour:
   _bienvenidaImagen: {fileID: 0}
   _bienvenidaAudio: {fileID: 0}
   _bienvenidaVideoSenas: 
-  _fuente: {fileID: 11400000, guid: 767ffc8669e62e144951bc56a822d1e6, type: 2}
+  _fuente: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   numeroEscena: 3
   titulo: "Nivel 1 \u2022 Conozco la selva"
   textoProgreso: 3 de 12
@@ -126,4 +126,4 @@ MonoBehaviour:
   fondo: {fileID: 21300000, guid: b6a590ffb5b48f412f32db0b1482e1b9, type: 3}
   imagenEscena: {fileID: 21300000, guid: 1b6eda37b3364fc4389888ef5ca1247d, type: 3}
   explorador: {fileID: 21300000, guid: 2c32b3bf6bcfade558e5cfe00634d3b2, type: 3}
-  fuente: {fileID: 11400000, guid: 767ffc8669e62e144951bc56a822d1e6, type: 2}
+  fuente: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

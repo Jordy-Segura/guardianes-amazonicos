@@ -40,6 +40,7 @@ namespace GuardianesAmazonicos.Editor
         }
 
         private const string ExploradorPreocupado = "Assets/Art/Characters/ExploradorPreocupado.png";
+        private const string MonoPreocupado = "Assets/Art/Characters/MonoPreocupado.png";
 
         public static readonly Reto[] Retos =
         {
@@ -110,7 +111,7 @@ namespace GuardianesAmazonicos.Editor
                 Nivel = 1,
                 NumeroEscena = 10,
                 Felicitacion = "¡Muy bien! Ese es el loro.",
-                Tarjetas = 4,
+                Tarjetas = 3,
                 RutaAudioLectura = "Assets/Audio/Voice/HU10/lectura_01_10.wav",
                 RutaAudioPista = "Assets/Audio/Voice/HU10/pista_01_10.wav",
                 RutaAudioFelicitacion = "Assets/Audio/Voice/HU10/acierto_01_10.wav",
@@ -118,8 +119,7 @@ namespace GuardianesAmazonicos.Editor
                 {
                     null,
                     "Assets/Audio/Voice/HU10/correccion_guacamayo_01_10.wav",
-                    "Assets/Audio/Voice/HU10/correccion_mono_01_10.wav",
-                    "Assets/Audio/Voice/HU10/correccion_tortuga_01_10.wav"
+                    "Assets/Audio/Voice/HU10/correccion_jaguar_01_10.wav"
                 },
                 Reconstruir = true
             },
@@ -216,7 +216,9 @@ namespace GuardianesAmazonicos.Editor
         {
             TMP_FontAsset fuente = PlantillaUIBuilder.Cargar<TMP_FontAsset>(PlantillaUIBuilder.FUENTE);
             Sprite preocupado = PlantillaUIBuilder.S(ExploradorPreocupado);
+            Sprite monoPreocupado = AssetDatabase.LoadAssetAtPath<Sprite>(MonoPreocupado) ?? preocupado;
             Sprite[] celebracion = BuildAssignedScenes.CargarFotogramasExplorador();
+            Sprite[] celebracionMono = BuildAssignedScenes.CargarFotogramasMono();
 
             if (fuente == null) throw new InvalidOperationException("No se encontró la fuente accesible.");
             if (preocupado == null) throw new InvalidOperationException("No se encontró ExploradorPreocupado.");
@@ -244,17 +246,21 @@ namespace GuardianesAmazonicos.Editor
 
                 if (configuracion.Personaje == null)
                 {
-                    configuracion.Personaje = PlantillaUIBuilder.S("Assets/Art/Characters/Explorador.png");
+                    configuracion.Personaje = PlantillaUIBuilder.S(reto.Nivel == 2
+                        ? "Assets/Art/Characters/Mono.png"
+                        : "Assets/Art/Characters/Explorador.png");
                     cambios.Add("personaje guía");
                 }
                 if (configuracion.PersonajeIncorrecto == null)
                 {
-                    configuracion.PersonajeIncorrecto = preocupado;
+                    configuracion.PersonajeIncorrecto = reto.Nivel == 2 ? monoPreocupado : preocupado;
                     cambios.Add("personaje de error");
                 }
                 if (configuracion.FotogramasCelebracion == null || configuracion.FotogramasCelebracion.Length == 0)
                 {
-                    configuracion.FotogramasCelebracion = celebracion;
+                    configuracion.FotogramasCelebracion = reto.Nivel == 2 && celebracionMono != null && celebracionMono.Length > 0
+                        ? celebracionMono
+                        : celebracion;
                     cambios.Add("fotogramas de celebración");
                 }
 

@@ -1,24 +1,25 @@
 using System;
-using System.IO;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Events;
-using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.Video;
 
 namespace GuardianesAmazonicos.Views
 {
     /// <summary>
-    /// Vista pasiva de la pantalla «Bienvenida e inicio de cada nivel» de la guía:
-    /// tarjeta de presentación, botón ¡Comenzar!, cabecera con Lectura y Señas, y
-    /// ventana de video. La jerarquía se construye en el editor según la plantilla.
+    /// Vista pasiva de bienvenida y cierre de nivel. Delega la reproducción LSEC a
+    /// <see cref="ControladorVideoSenas"/> y el audio/accesibilidad a <see cref="ControladorAudioReto"/>.
     /// </summary>
     public sealed class BienvenidaNivelView : MonoBehaviour, IBienvenidaView
     {
-        private const string NombreVideoBienvenidaSenas = "BienvenidaLSEC.mp4";
+        private const string VIDEO_BIENVENIDA_DEFECTO = "BienvenidaLSEC.mp4";
+        private const string VIDEO_RECOMPENSA_DEFECTO = "senas_nivel_01_recompensa.mp4";
+        private const string MENSAJE_VIDEO_PENDIENTE =
+            "El video de bienvenida en lengua de señas está pendiente de grabación con la intérprete aprobada.";
 
         [Header("Contenido")]
+        [SerializeField] private string _archivoVideoSenas;
         [SerializeField] private TMP_Text _textoProgreso;
         [SerializeField] private TMP_Text _textoEstadoSenas;
 
@@ -41,6 +42,9 @@ namespace GuardianesAmazonicos.Views
         [SerializeField] private CanvasGroup _capaBase;
         [SerializeField] private AnimacionPersonajePNG _animacionPersonaje;
 
+        private readonly ControladorVideoSenas _controladorVideo = new ControladorVideoSenas();
+        private GameObject _panelConfiguracion;
+
         public event Action OnComenzarSolicitado;
         public event Action OnAudioSolicitado;
         public event Action OnSenasSolicitadas;
@@ -51,61 +55,56 @@ namespace GuardianesAmazonicos.Views
         public event Action OnInicioSolicitado;
         public event Action OnConfiguracionSolicitada;
 
-        private GameObject _panelConfiguracion;
-
         public bool ConfiguracionVisible => _panelConfiguracion != null && _panelConfiguracion.activeSelf;
 
         private void OnEnable()
         {
-            Escuchar(_botonComenzar, EmitirComenzar);
-            Escuchar(_botonAudio, EmitirAudio);
-            Escuchar(_botonSenas, EmitirSenas);
-            Escuchar(_botonCerrarSenas, EmitirCerrarSenas);
-            Escuchar(_botonReproducirSenas, EmitirReproducirSenas);
-            Escuchar(_botonRegresar, EmitirRegresar);
-            Escuchar(_botonAvanzar, EmitirAvanzar);
-            Escuchar(_botonInicio, EmitirInicio);
-            Escuchar(_botonConfiguracion, EmitirConfiguracion);
+            ControladorAudioReto.Escuchar(_botonComenzar, EmitirComenzar);
+            ControladorAudioReto.Escuchar(_botonAudio, EmitirAudio);
+            ControladorAudioReto.Escuchar(_botonSenas, EmitirSenas);
+            ControladorAudioReto.Escuchar(_botonCerrarSenas, EmitirCerrarSenas);
+            ControladorAudioReto.Escuchar(_botonReproducirSenas, EmitirReproducirSenas);
+            ControladorAudioReto.Escuchar(_botonRegresar, EmitirRegresar);
+            ControladorAudioReto.Escuchar(_botonAvanzar, EmitirAvanzar);
+            ControladorAudioReto.Escuchar(_botonInicio, EmitirInicio);
+            ControladorAudioReto.Escuchar(_botonConfiguracion, EmitirConfiguracion);
         }
 
         private void OnDisable()
         {
-            Olvidar(_botonComenzar, EmitirComenzar);
-            Olvidar(_botonAudio, EmitirAudio);
-            Olvidar(_botonSenas, EmitirSenas);
-            Olvidar(_botonCerrarSenas, EmitirCerrarSenas);
-            Olvidar(_botonReproducirSenas, EmitirReproducirSenas);
-            Olvidar(_botonRegresar, EmitirRegresar);
-            Olvidar(_botonAvanzar, EmitirAvanzar);
-            Olvidar(_botonInicio, EmitirInicio);
-            Olvidar(_botonConfiguracion, EmitirConfiguracion);
+            ControladorAudioReto.Olvidar(_botonComenzar, EmitirComenzar);
+            ControladorAudioReto.Olvidar(_botonAudio, EmitirAudio);
+            ControladorAudioReto.Olvidar(_botonSenas, EmitirSenas);
+            ControladorAudioReto.Olvidar(_botonCerrarSenas, EmitirCerrarSenas);
+            ControladorAudioReto.Olvidar(_botonReproducirSenas, EmitirReproducirSenas);
+            ControladorAudioReto.Olvidar(_botonRegresar, EmitirRegresar);
+            ControladorAudioReto.Olvidar(_botonAvanzar, EmitirAvanzar);
+            ControladorAudioReto.Olvidar(_botonInicio, EmitirInicio);
+            ControladorAudioReto.Olvidar(_botonConfiguracion, EmitirConfiguracion);
 
-            if (_fuenteAudio != null && _fuenteAudio.isPlaying) _fuenteAudio.Stop();
-            if (_reproductorSenas != null)
-            {
-                _reproductorSenas.prepareCompleted -= ReproducirVideoPreparado;
-                if (_reproductorSenas.isPlaying) _reproductorSenas.Stop();
-            }
+            ControladorAudioReto.Detener(_fuenteAudio);
+            _controladorVideo.Detener(_reproductorSenas, _pantallaVideo);
         }
 
         private void Start()
         {
             PanelConfiguracionAccesibilidad.AplicarPreferencias(_fuenteAudio);
             if (_animacionPersonaje != null) _animacionPersonaje.ReproducirContinuo();
-            RetoSeleccionView.AplicarEstiloBotonLectura(_botonAudio, RetoSeleccionView.ModoLecturaActivo);
+            ControladorAudioReto.AplicarEstiloBotonLectura(_botonAudio, RetoSeleccionView.ModoLecturaActivo);
+
             if (RetoSeleccionView.ModoLecturaActivo && _fuenteAudio != null && _fuenteAudio.clip != null)
             {
-                _fuenteAudio.Stop();
-                _fuenteAudio.Play();
+                ControladorAudioReto.Reproducir(_fuenteAudio, _fuenteAudio.clip);
             }
-            Enfocar(_botonComenzar);
+
+            ControladorAudioReto.EnfocarControl(_botonComenzar);
         }
 
         public void MostrarProgreso(int escenaActual, int totalEscenas)
         {
             if (_textoProgreso != null)
             {
-                _textoProgreso.text = RetoSeleccionView.FormatearProgreso(escenaActual, totalEscenas);
+                _textoProgreso.text = ControladorAudioReto.FormatearProgreso(escenaActual, totalEscenas);
             }
         }
 
@@ -119,166 +118,90 @@ namespace GuardianesAmazonicos.Views
         {
             if (_panelConfiguracion == null)
             {
-                RectTransform raiz = _capaBase != null
-                    ? _capaBase.transform.parent as RectTransform
-                    : transform as RectTransform;
-                _panelConfiguracion = PanelConfiguracionAccesibilidad.Construir(raiz, _fuenteAudio,
-                    CerrarConfiguracion, _textoProgreso != null ? _textoProgreso.font : null);
+                RectTransform raiz = _capaBase != null ? _capaBase.transform.parent as RectTransform : transform as RectTransform;
+                _panelConfiguracion = PanelConfiguracionAccesibilidad.Construir(
+                    raiz, _fuenteAudio, CerrarConfiguracion, _textoProgreso != null ? _textoProgreso.font : null);
             }
 
             if (_panelConfiguracion == null) return;
             _panelConfiguracion.transform.SetAsLastSibling();
             _panelConfiguracion.SetActive(true);
-            if (_capaBase != null)
-            {
-                _capaBase.interactable = false;
-                _capaBase.blocksRaycasts = false;
-            }
-            Enfocar(_panelConfiguracion.GetComponentInChildren<Button>());
+            BloquearCapaBase(true);
+            ControladorAudioReto.EnfocarControl(_panelConfiguracion.GetComponentInChildren<Button>());
         }
 
         public void CerrarConfiguracion()
         {
             if (_panelConfiguracion != null) _panelConfiguracion.SetActive(false);
-            if (_capaBase != null)
-            {
-                _capaBase.interactable = true;
-                _capaBase.blocksRaycasts = true;
-            }
-            Enfocar(_botonConfiguracion);
+            BloquearCapaBase(false);
+            ControladorAudioReto.EnfocarControl(_botonConfiguracion);
         }
 
-        /// <summary>Lectura: activa o desactiva el modo lectura y reproduce o detiene la locución de bienvenida.</summary>
         public void ReproducirBienvenida()
         {
             RetoSeleccionView.ModoLecturaActivo = !RetoSeleccionView.ModoLecturaActivo;
-            RetoSeleccionView.AplicarEstiloBotonLectura(_botonAudio, RetoSeleccionView.ModoLecturaActivo);
+            ControladorAudioReto.AplicarEstiloBotonLectura(_botonAudio, RetoSeleccionView.ModoLecturaActivo);
 
             if (_fuenteAudio == null || _fuenteAudio.clip == null) return;
             if (!RetoSeleccionView.ModoLecturaActivo)
             {
-                if (_fuenteAudio.isPlaying) _fuenteAudio.Stop();
+                ControladorAudioReto.Detener(_fuenteAudio);
                 return;
             }
 
-            _fuenteAudio.Stop();
-            _fuenteAudio.Play();
+            ControladorAudioReto.Reproducir(_fuenteAudio, _fuenteAudio.clip);
         }
 
-        public void DetenerAudio()
-        {
-            if (_fuenteAudio != null && _fuenteAudio.isPlaying) _fuenteAudio.Stop();
-        }
+        public void DetenerAudio() => ControladorAudioReto.Detener(_fuenteAudio);
 
         public void MostrarPanelSenas()
         {
             DetenerAudio();
-            if (_panelSenas != null) _panelSenas.SetActive(true);
-            if (_capaBase != null)
-            {
-                _capaBase.interactable = false;
-                _capaBase.blocksRaycasts = false;
-            }
+            ControladorAudioReto.Activar(_panelSenas, true);
+            BloquearCapaBase(true);
 
-            bool tieneVideo = ConfigurarVideoLocalSenas();
-            if (_botonReproducirSenas != null) _botonReproducirSenas.interactable = tieneVideo;
-            if (_pantallaVideo != null) _pantallaVideo.enabled = false;
-            if (_textoEstadoSenas != null)
-            {
-                _textoEstadoSenas.text = tieneVideo
-                    ? "Toca reproducir para ver la bienvenida en lengua de señas."
-                    : "El video de bienvenida en lengua de señas está pendiente de grabación con la intérprete aprobada.";
-            }
+            bool disponible = _controladorVideo.PrepararYReproducir(
+                _reproductorSenas, _pantallaVideo, _textoEstadoSenas, _botonReproducirSenas,
+                ResolverArchivoVideoSenas(), MENSAJE_VIDEO_PENDIENTE);
 
-            Enfocar(tieneVideo ? _botonReproducirSenas : _botonCerrarSenas);
+            ControladorAudioReto.EnfocarControl(disponible ? _botonReproducirSenas : _botonCerrarSenas);
         }
 
         public void CerrarPanelSenas()
         {
-            if (_reproductorSenas != null && (_reproductorSenas.isPlaying || _reproductorSenas.isPaused))
-            {
-                _reproductorSenas.Stop();
-            }
-
-            if (_pantallaVideo != null) _pantallaVideo.enabled = false;
-            if (_panelSenas != null) _panelSenas.SetActive(false);
-            if (_capaBase != null)
-            {
-                _capaBase.interactable = true;
-                _capaBase.blocksRaycasts = true;
-            }
-
-            Enfocar(_botonComenzar);
+            _controladorVideo.Detener(_reproductorSenas, _pantallaVideo);
+            ControladorAudioReto.Activar(_panelSenas, false);
+            BloquearCapaBase(false);
+            ControladorAudioReto.EnfocarControl(_botonComenzar);
         }
 
-        /// <summary>Reproducir / pausar el video local de LSEC.</summary>
         public void ReproducirVideoSenas()
         {
-            if (_reproductorSenas == null || !ConfigurarVideoLocalSenas()) return;
-
-            if (_reproductorSenas.isPlaying)
-            {
-                _reproductorSenas.Pause();
-                return;
-            }
-
-            if (_pantallaVideo != null) _pantallaVideo.enabled = true;
-            if (_textoEstadoSenas != null) _textoEstadoSenas.text = string.Empty;
-            if (_reproductorSenas.isPrepared)
-            {
-                _reproductorSenas.Play();
-                return;
-            }
-
-            _reproductorSenas.prepareCompleted -= ReproducirVideoPreparado;
-            _reproductorSenas.prepareCompleted += ReproducirVideoPreparado;
-            _reproductorSenas.Prepare();
+            _controladorVideo.AlternarReproduccion(_reproductorSenas, _pantallaVideo, _textoEstadoSenas);
         }
 
-        private bool ConfigurarVideoLocalSenas()
+        private string ResolverArchivoVideoSenas()
         {
-            if (_reproductorSenas == null) return false;
-            if (_reproductorSenas.clip != null) return true;
-
-            string rutaVideo = Path.Combine(Application.streamingAssetsPath, "LSEC", NombreVideoBienvenidaSenas);
-            if (!File.Exists(rutaVideo)) return false;
-
-            _reproductorSenas.source = VideoSource.Url;
-            _reproductorSenas.url = rutaVideo;
-            return true;
+            if (!string.IsNullOrWhiteSpace(_archivoVideoSenas)) return _archivoVideoSenas;
+            bool esRecompensa = SceneManager.GetActiveScene().name.IndexOf("Recompensa", StringComparison.OrdinalIgnoreCase) >= 0;
+            return esRecompensa ? VIDEO_RECOMPENSA_DEFECTO : VIDEO_BIENVENIDA_DEFECTO;
         }
 
-        private void ReproducirVideoPreparado(VideoPlayer reproductor)
+        private void BloquearCapaBase(bool bloquear)
         {
-            reproductor.prepareCompleted -= ReproducirVideoPreparado;
-            reproductor.Play();
+            if (_capaBase == null) return;
+            _capaBase.interactable = !bloquear;
+            _capaBase.blocksRaycasts = !bloquear;
         }
 
-        private static void Enfocar(Selectable control)
-        {
-            if (!Application.isPlaying || control == null || EventSystem.current == null) return;
-            if (!control.gameObject.activeInHierarchy || !control.interactable) return;
-            EventSystem.current.SetSelectedGameObject(control.gameObject);
-        }
-
-        private static void Escuchar(Button boton, UnityAction accion)
-        {
-            if (boton != null) boton.onClick.AddListener(accion);
-        }
-
-        private static void Olvidar(Button boton, UnityAction accion)
-        {
-            if (boton != null) boton.onClick.RemoveListener(accion);
-        }
-
-        private void EmitirComenzar() { OnComenzarSolicitado?.Invoke(); }
-        private void EmitirAudio() { OnAudioSolicitado?.Invoke(); }
-        private void EmitirSenas() { OnSenasSolicitadas?.Invoke(); }
-        private void EmitirCerrarSenas() { OnCerrarSenasSolicitado?.Invoke(); }
-        private void EmitirReproducirSenas() { OnReproducirSenasSolicitado?.Invoke(); }
-        private void EmitirRegresar() { OnRegresarSolicitado?.Invoke(); }
-        private void EmitirAvanzar() { OnAvanzarSolicitado?.Invoke(); }
-        private void EmitirInicio() { OnInicioSolicitado?.Invoke(); }
-        private void EmitirConfiguracion() { OnConfiguracionSolicitada?.Invoke(); }
+        private void EmitirComenzar() => OnComenzarSolicitado?.Invoke();
+        private void EmitirAudio() => OnAudioSolicitado?.Invoke();
+        private void EmitirSenas() => OnSenasSolicitadas?.Invoke();
+        private void EmitirCerrarSenas() => OnCerrarSenasSolicitado?.Invoke();
+        private void EmitirReproducirSenas() => OnReproducirSenasSolicitado?.Invoke();
+        private void EmitirRegresar() => OnRegresarSolicitado?.Invoke();
+        private void EmitirAvanzar() => OnAvanzarSolicitado?.Invoke();
+        private void EmitirInicio() => OnInicioSolicitado?.Invoke();
+        private void EmitirConfiguracion() => OnConfiguracionSolicitada?.Invoke();
     }
 }

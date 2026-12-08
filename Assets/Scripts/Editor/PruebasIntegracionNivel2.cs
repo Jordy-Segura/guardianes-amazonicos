@@ -57,13 +57,17 @@ namespace GuardianesAmazonicos.Editor
 
             int mono = rutas.IndexOf(IntegrarNivel02.EscenaMonoCurioso);
             int jaguar = rutas.IndexOf(BuildSceneHU15.EscenaJaguarBosquePath);
+            int cuidarRio = rutas.IndexOf(BuildNivel02Escena05.RutaEscena);
             int escondido = rutas.IndexOf(BuildSceneHU19.EscenaAnimalEscondidoPath);
+            int respetar = rutas.IndexOf(BuildNivel02Escena09.RutaEscena);
             int recompensa = rutas.IndexOf(BuildSceneHU23.EscenaRecompensaPath);
 
             Assert(mono >= 0, "La escena del Mono Curioso está habilitada en Build Profiles");
             Assert(jaguar > mono, "El jaguar (HU-15) va después del Mono Curioso");
-            Assert(escondido > jaguar, "El animal escondido (HU-19) va después del jaguar (HU-15)");
-            Assert(recompensa > escondido, "La recompensa (HU-23) cierra el Nivel 2 después de HU-19");
+            Assert(cuidarRio > jaguar, "El río de la Tortuga Sabia (HU-16) va después del jaguar (HU-15)");
+            Assert(escondido > cuidarRio, "El animal escondido (HU-19) va después del río (HU-16)");
+            Assert(respetar > escondido, "El respeto animal (HU-20) va después del animal escondido (HU-19)");
+            Assert(recompensa > respetar, "La recompensa (HU-23) cierra el Nivel 2 después de HU-20");
 
             Debug.Log("Integración Nivel 2: orden de escenas verificado.");
         }
@@ -72,14 +76,20 @@ namespace GuardianesAmazonicos.Editor
         {
             RetoSeleccionConfiguracion mono = Cargar(IntegrarNivel02.ConfigMonoCurioso);
             RetoSeleccionConfiguracion jaguar = Cargar(BuildSceneHU15.ConfigJaguarBosquePath);
+            RetoSeleccionConfiguracion cuidarRio = Cargar(IntegrarNivel02.ConfigCuidarRio);
             RetoSeleccionConfiguracion escondido = Cargar(BuildSceneHU19.ConfigAnimalEscondidoPath);
+            RetoSeleccionConfiguracion respetar = Cargar(IntegrarNivel02.ConfigRespetar);
 
             Assert(mono.SiguienteEscena == BuildSceneHU15.NombreEscena,
                 "El Mono Curioso (HU-02 del Nivel 2) enlaza con el jaguar (HU-15)");
-            Assert(jaguar.SiguienteEscena == BuildSceneHU19.NombreEscena,
-                "El jaguar (HU-15) enlaza con el animal escondido (HU-19)");
-            Assert(escondido.SiguienteEscena == BuildSceneHU23.NombreEscena,
-                "El animal escondido (HU-19) enlaza con la recompensa final (HU-23)");
+            Assert(jaguar.SiguienteEscena == IntegrarNivel02.EscenaCuidarRio,
+                "El jaguar (HU-15) enlaza con el río de la Tortuga Sabia (HU-16)");
+            Assert(cuidarRio.SiguienteEscena == BuildSceneHU19.NombreEscena,
+                "El río de la Tortuga Sabia (HU-16) enlaza con el animal escondido (HU-19)");
+            Assert(escondido.SiguienteEscena == IntegrarNivel02.EscenaRespetar,
+                "El animal escondido (HU-19) enlaza con el respeto animal (HU-20)");
+            Assert(respetar.SiguienteEscena == BuildSceneHU23.NombreEscena,
+                "El respeto animal (HU-20) enlaza con la recompensa final (HU-23)");
 
             Debug.Log("Integración Nivel 2: cadena de navegación verificada.");
         }
@@ -87,10 +97,12 @@ namespace GuardianesAmazonicos.Editor
         private static void ProbarContenido()
         {
             Comprobar(BuildSceneHU15.ConfigJaguarBosquePath, BuildSceneHU15.EscenaJaguarBosquePath, 4, true);
+            Comprobar(IntegrarNivel02.ConfigCuidarRio, BuildNivel02Escena05.RutaEscena, 5, true);
             Comprobar(BuildSceneHU19.ConfigAnimalEscondidoPath, BuildSceneHU19.EscenaAnimalEscondidoPath, 8, false);
+            Comprobar(IntegrarNivel02.ConfigRespetar, BuildNivel02Escena09.RutaEscena, 9, true);
             ComprobarRecompensa();
 
-            Debug.Log("Integración Nivel 2: contenido de HU-15, HU-19 y HU-23 verificado.");
+            Debug.Log("Integración Nivel 2: contenido de HU-15, HU-16, HU-19, HU-20 y HU-23 verificado.");
         }
 
         private static void ComprobarRecompensa()

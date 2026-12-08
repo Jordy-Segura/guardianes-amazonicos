@@ -17,13 +17,19 @@ namespace GuardianesAmazonicos.Editor
         public const string TituloNivel = "Nivel 2 \u2022 Cuido los animales";
         public const string ConfigMonoCurioso = "Assets/Scripts/Models/NivelesData/ProtegerHabitatMono.asset";
         public const string EscenaMonoCurioso = "Assets/Scenes/Niveles/Nivel02/Escena01_ProtegerHabitatMono.unity";
+        public const string ConfigCuidarRio = "Assets/Scripts/Models/NivelesData/CuidarRioTortugaSabia.asset";
+        public const string EscenaCuidarRio = "Escena05_CuidarRioTortugaSabia";
+        public const string ConfigRespetar = "Assets/Scripts/Models/NivelesData/RespetarAnimalesSilvestres.asset";
+        public const string EscenaRespetar = "Escena09_RespetarAnimalesSilvestres";
 
         /// <summary>Escenas construidas del Nivel 2, en el orden de la propuesta.</summary>
         public static readonly string[] OrdenEscenas =
         {
             EscenaMonoCurioso,
             BuildSceneHU15.EscenaJaguarBosquePath,
+            BuildNivel02Escena05.RutaEscena,
             BuildSceneHU19.EscenaAnimalEscondidoPath,
+            BuildNivel02Escena09.RutaEscena,
             BuildSceneHU23.EscenaRecompensaPath
         };
 
@@ -115,8 +121,10 @@ namespace GuardianesAmazonicos.Editor
         public static void AplicarEnlacesSiguiente()
         {
             Configurar(ConfigMonoCurioso, 1, BuildSceneHU15.NombreEscena);
-            Configurar(BuildSceneHU15.ConfigJaguarBosquePath, 4, BuildSceneHU19.NombreEscena);
-            Configurar(BuildSceneHU19.ConfigAnimalEscondidoPath, 8, BuildSceneHU23.NombreEscena);
+            Configurar(BuildSceneHU15.ConfigJaguarBosquePath, 4, EscenaCuidarRio);
+            Configurar(ConfigCuidarRio, 5, BuildSceneHU19.NombreEscena);
+            Configurar(BuildSceneHU19.ConfigAnimalEscondidoPath, 8, EscenaRespetar);
+            Configurar(ConfigRespetar, 9, BuildSceneHU23.NombreEscena);
         }
 
         private static void Configurar(string ruta, int escena, string siguiente)
