@@ -43,6 +43,7 @@ namespace GuardianesAmazonicos.Views
         [SerializeField] private AnimacionPersonajePNG _animacionPersonaje;
 
         private readonly ControladorVideoSenas _controladorVideo = new ControladorVideoSenas();
+        private RigSenasGuardian _rigSenas;
         private GameObject _panelConfiguracion;
 
         public event Action OnComenzarSolicitado;
@@ -83,6 +84,7 @@ namespace GuardianesAmazonicos.Views
             ControladorAudioReto.Olvidar(_botonConfiguracion, EmitirConfiguracion);
 
             ControladorAudioReto.Detener(_fuenteAudio);
+            DetenerRigSenas();
             _controladorVideo.Detener(_reproductorSenas, _pantallaVideo);
         }
 
@@ -116,6 +118,7 @@ namespace GuardianesAmazonicos.Views
 
         public void MostrarConfiguracion()
         {
+            DetenerRigSenas();
             if (_panelConfiguracion == null)
             {
                 RectTransform raiz = _capaBase != null ? _capaBase.transform.parent as RectTransform : transform as RectTransform;
@@ -156,6 +159,26 @@ namespace GuardianesAmazonicos.Views
 
         public void MostrarPanelSenas()
         {
+            if (_rigSenas != null && _rigSenas.Activo)
+            {
+                CerrarPanelSenas();
+                return;
+            }
+
+            Image imagenPersonaje = _animacionPersonaje != null ? _animacionPersonaje.GetComponent<Image>() : null;
+            if (imagenPersonaje != null)
+            {
+                TMP_FontAsset fuente = _textoProgreso != null ? _textoProgreso.font : null;
+                _rigSenas = RigSenasGuardian.ObtenerOCrear(imagenPersonaje, _animacionPersonaje, fuente);
+                if (_rigSenas != null)
+                {
+                    ControladorAudioReto.Activar(_panelSenas, false);
+                    _rigSenas.IniciarSecuencia(ResolverArchivoVideoSenas());
+                    ControladorAudioReto.AplicarEstiloBotonLectura(_botonSenas, true);
+                    return;
+                }
+            }
+
             DetenerAudio();
             ControladorAudioReto.Activar(_panelSenas, true);
             BloquearCapaBase(true);
@@ -169,10 +192,24 @@ namespace GuardianesAmazonicos.Views
 
         public void CerrarPanelSenas()
         {
+            DetenerRigSenas();
             _controladorVideo.Detener(_reproductorSenas, _pantallaVideo);
-            ControladorAudioReto.Activar(_panelSenas, false);
-            BloquearCapaBase(false);
+            if (_panelSenas != null && _panelSenas.activeSelf)
+            {
+                ControladorAudioReto.Activar(_panelSenas, false);
+                BloquearCapaBase(false);
+            }
             ControladorAudioReto.EnfocarControl(_botonComenzar);
+        }
+
+        private void DetenerRigSenas()
+        {
+            if (_rigSenas != null)
+            {
+                _rigSenas.Detener();
+            }
+
+            ControladorAudioReto.AplicarEstiloBotonLectura(_botonSenas, false);
         }
 
         public void ReproducirVideoSenas()

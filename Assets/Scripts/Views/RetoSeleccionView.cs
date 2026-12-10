@@ -94,6 +94,7 @@ namespace GuardianesAmazonicos.Views
         [SerializeField] private ReferenciasActividad _ref = new ReferenciasActividad();
 
         private readonly ControladorVideoSenas _controladorVideo = new ControladorVideoSenas();
+        private RigSenasGuardian _rigSenasActivo;
         private UnityAction[] _accionesTarjetas;
         private Coroutine _celebracion;
         private Coroutine _reaccionIncorrecta;
@@ -121,7 +122,9 @@ namespace GuardianesAmazonicos.Views
 
         public bool BienvenidaVisible => _ref.estadoBienvenida != null && _ref.estadoBienvenida.activeSelf;
         public bool PistaVisible => _ref.panelPista != null && _ref.panelPista.activeSelf;
-        public bool SenasVisibles => _ref.panelSenas != null && _ref.panelSenas.activeSelf;
+        public bool SenasVisibles =>
+            (_rigSenasActivo != null && _rigSenasActivo.Activo) ||
+            (_ref.panelSenas != null && _ref.panelSenas.activeSelf);
         public bool RespuestaIncorrectaVisible => _enEstadoIncorrecto;
         public bool EstadoCorrectoVisible => _ref.estadoCorrecto != null && _ref.estadoCorrecto.activeSelf;
         public bool AudioReproduciendose => _ref.fuenteAudio != null && _ref.fuenteAudio.isPlaying;
@@ -161,6 +164,7 @@ namespace GuardianesAmazonicos.Views
         {
             DesregistrarEventos();
             DetenerAudio();
+            DetenerRigSenas();
             _controladorVideo.Detener(_ref.reproductorSenas, _ref.pantallaVideo);
         }
 
@@ -175,6 +179,7 @@ namespace GuardianesAmazonicos.Views
 
         public void MostrarBienvenida(bool visible)
         {
+            DetenerRigSenas();
             ControladorAudioReto.Activar(_ref.estadoBienvenida, visible);
             if (_ref.animacionBienvenida != null)
             {
@@ -219,6 +224,7 @@ namespace GuardianesAmazonicos.Views
 
         public void MostrarIncorrecta(int indice, string explicacion)
         {
+            DetenerRigSenas();
             PermitirBotonesDeApoyoSobreModal(true);
             PrepararTarjetas(INDICE_SIN_SELECCION, indice, INDICE_SIN_SELECCION, true);
             ControladorAudioReto.Activar(_ref.globoPregunta, false);
@@ -232,6 +238,7 @@ namespace GuardianesAmazonicos.Views
 
         public void MostrarCorrecta(int indice, string felicitacion)
         {
+            DetenerRigSenas();
             PermitirBotonesDeApoyoSobreModal(true);
             DesactivarRaycastFondo(_ref.estadoCorrecto, "ResplandorVerde", "FondoResplandor");
             PrepararTarjetas(INDICE_SIN_SELECCION, INDICE_SIN_SELECCION, indice, false);
@@ -292,13 +299,26 @@ namespace GuardianesAmazonicos.Views
         {
             if (!visible)
             {
+                DetenerRigSenas();
                 _controladorVideo.Detener(_ref.reproductorSenas, _ref.pantallaVideo);
-                if (SenasVisibles) BloquearCapaBase(false);
-                ControladorAudioReto.Activar(_ref.panelSenas, false);
+                if (_ref.panelSenas != null && _ref.panelSenas.activeSelf)
+                {
+                    BloquearCapaBase(false);
+                    ControladorAudioReto.Activar(_ref.panelSenas, false);
+                }
                 return;
             }
 
             if (PistaVisible) MostrarPista(false);
+
+            // El mismo Guardián en escena realiza las señas LSEC en su posición actual sin abrir ventana modal
+            if (IniciarRigSenasEnEscena(archivoVideo))
+            {
+                ControladorAudioReto.Activar(_ref.panelSenas, false);
+                ControladorAudioReto.AplicarEstiloBotonLectura(_ref.botonSenas, true);
+                return;
+            }
+
             PermitirBotonesDeApoyoSobreModal(false);
             ControladorAudioReto.Activar(_ref.panelPista, false);
             ControladorAudioReto.Activar(_ref.panelSenas, true);
@@ -309,6 +329,50 @@ namespace GuardianesAmazonicos.Views
                 archivoVideo, MENSAJE_VIDEO_PENDIENTE);
 
             ControladorAudioReto.EnfocarControl(disponible ? _ref.botonReproducirSenas : _ref.botonCerrarSenas);
+        }
+
+        private bool IniciarRigSenasEnEscena(string archivoVideo)
+        {
+            Image imagenObjetivo = null;
+            AnimacionPersonajePNG animacionObjetivo = null;
+
+            if (BienvenidaVisible && _ref.animacionBienvenida != null)
+            {
+                imagenObjetivo = _ref.animacionBienvenida.GetComponent<Image>();
+                animacionObjetivo = _ref.animacionBienvenida;
+            }
+            else if (EstadoCorrectoVisible && _ref.animacionCelebracion != null)
+            {
+                imagenObjetivo = _ref.animacionCelebracion.GetComponent<Image>();
+                animacionObjetivo = _ref.animacionCelebracion;
+            }
+            else if (_ref.imagenPersonajeGuia != null && _ref.imagenPersonajeGuia.gameObject.activeInHierarchy)
+            {
+                imagenObjetivo = _ref.imagenPersonajeGuia;
+                animacionObjetivo = _ref.animacionPersonajeGuia;
+            }
+
+            if (imagenObjetivo == null) return false;
+
+            TMP_FontAsset fuente = _ref.textoProgreso != null ? _ref.textoProgreso.font : null;
+            RigSenasGuardian rig = RigSenasGuardian.ObtenerOCrear(imagenObjetivo, animacionObjetivo, fuente);
+            if (rig == null) return false;
+
+            if (_rigSenasActivo != null && _rigSenasActivo != rig) _rigSenasActivo.Detener();
+            _rigSenasActivo = rig;
+            _rigSenasActivo.IniciarSecuencia(archivoVideo);
+            return true;
+        }
+
+        private void DetenerRigSenas()
+        {
+            if (_rigSenasActivo != null)
+            {
+                _rigSenasActivo.Detener();
+                _rigSenasActivo = null;
+            }
+
+            ControladorAudioReto.AplicarEstiloBotonLectura(_ref.botonSenas, false);
         }
 
         public void AlternarVideo()
@@ -333,6 +397,8 @@ namespace GuardianesAmazonicos.Views
                 CerrarConfiguracion();
                 return;
             }
+
+            DetenerRigSenas();
 
             if (_panelConfiguracion == null)
             {
@@ -456,7 +522,8 @@ namespace GuardianesAmazonicos.Views
                 if (_ref.spritePersonajeNormal != null) _ref.imagenPersonajeGuia.sprite = _ref.spritePersonajeNormal;
             }
 
-            if (_ref.animacionPersonajeGuia != null && Application.isPlaying)
+            if (_ref.animacionPersonajeGuia != null && Application.isPlaying &&
+                (_rigSenasActivo == null || !_rigSenasActivo.Activo))
             {
                 _ref.animacionPersonajeGuia.ReproducirContinuo();
             }
