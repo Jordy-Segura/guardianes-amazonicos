@@ -24,6 +24,9 @@ namespace GuardianesAmazonicos.Views
             PrepararEstilos();
             const float ancho = 760f;
             float x = (Screen.width - ancho) / 2f;
+            GUI.color = new Color(0.82f, 0.95f, 0.84f, 0.98f);
+            GUI.Box(new Rect(0f, 0f, Screen.width, Screen.height), GUIContent.none);
+            GUI.color = Color.white;
             GUI.Box(new Rect(x - 30f, 70f, ancho + 60f, 560f), GUIContent.none);
             GUI.Label(new Rect(x, 95f, ancho, 50f), "Nivel 2 • Reto integrador final", _titulo);
             GUI.Label(new Rect(x, 155f, ancho, 55f), "¿Qué acciones protegen la selva? Selecciona las correctas.", _mensaje);
