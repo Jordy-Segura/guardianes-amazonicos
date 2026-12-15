@@ -28,7 +28,7 @@ Las escenas de actividad y la bienvenida se guardan con la plantilla ya construi
 - Tres animaciones de personaje (`AnimacionPersonajePNG`): guía, celebración y pista. En la bienvenida, al menos la animación del saludo.
 - Paneles independientes `PanelPista` y `PanelSenas`, y `EstadoCorrecto` con el letrero y el personaje animado.
 - Cabecera completa: Lectura, Señas, Ayuda, Regresar, Avanzar, Inicio y Configuración, más el progreso y el título.
-- Tres tarjetas de respuesta de 256 × 307 con borde de selección, error y acierto.
+- Tres tarjetas de respuesta de 256 × 307 con borde de selección, error y acierto. Las actividades de cuatro opciones (HU-07 y HU-10) usan cuatro tarjetas de 240 × 307 en dos filas y no muestran la ilustración de escena.
 - Todos los textos en OpenDyslexic, incluidos los creados por la plantilla.
 
 ## Escenas migradas a la plantilla
@@ -41,7 +41,7 @@ Las escenas HU-04, HU-07, HU-08, HU-11 y HU-12 llegaron de `develop` con vistas 
 
 ## Cómo aplicar y verificar
 
-- **Guardianes > Sahid > Estandarizar escenas de actividad**: normaliza los datos de los seis retos de plantilla, reconstruye las escenas que lo necesiten, reordena Build Profiles, enlaza `Siguiente` y aplica la tipografía.
+- **Guardianes > Sahid > Estandarizar escenas de actividad**: normaliza los datos de los siete retos de plantilla, reconstruye las escenas que lo necesiten, reordena Build Profiles, enlaza `Siguiente` y aplica la tipografía.
 - **Guardianes > Sahid > Verificar estándar de escenas**: audita datos y escenas; falla si algo se sale del estándar.
 - En lote:
 

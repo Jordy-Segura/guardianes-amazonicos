@@ -31,6 +31,9 @@ namespace GuardianesAmazonicos.Editor
             CapturarActividad(BuildAssignedScenes.SceneJaguarPath, "n1_e05_jaguar", carpeta);
             CapturarActividad(BuildAssignedScenes.ScenePlatanoPath, "n1_e09_platano", carpeta);
             CapturarActividad(BuildAssignedScenes.SceneMonoCuriosoPath, "n2_e01_mono", carpeta);
+            CapturarActividad(BuildSceneHU15.EscenaJaguarBosquePath, "n2_e04_jaguar_bosque", carpeta);
+            CapturarActividad(BuildSceneHU19.EscenaAnimalEscondidoPath, "n2_e08_animal_escondido", carpeta);
+            CapturarRecompensa(carpeta);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             Debug.Log("Capturas de la plantilla guardadas en: " + carpeta);
         }
@@ -48,6 +51,18 @@ namespace GuardianesAmazonicos.Editor
             using (Capturador captura = new Capturador(UnityEngine.Object.FindFirstObjectByType<Canvas>(), carpeta, "n1_e01_bienvenida"))
             {
                 captura.Guardar("1_bienvenida");
+                vista.MostrarPanelSenas();
+                captura.Guardar("2_senas");
+            }
+        }
+
+        private static void CapturarRecompensa(string carpeta)
+        {
+            EditorSceneManager.OpenScene(BuildSceneHU23.EscenaRecompensaPath, OpenSceneMode.Single);
+            BienvenidaNivelView vista = UnityEngine.Object.FindFirstObjectByType<BienvenidaNivelView>();
+            using (Capturador captura = new Capturador(UnityEngine.Object.FindFirstObjectByType<Canvas>(), carpeta, "n2_e12_recompensa"))
+            {
+                captura.Guardar("1_recompensa");
                 vista.MostrarPanelSenas();
                 captura.Guardar("2_senas");
             }
