@@ -257,6 +257,7 @@ namespace GuardianesAmazonicos.Presenters
         {
             int nivel = _configuracion.Nivel;
             int escena = _configuracion.NumeroEscena;
+            progreso.ObtenerNivel(nivel).Registrar(escena);
 
             if (nivel == 1)
             {
@@ -298,14 +299,7 @@ namespace GuardianesAmazonicos.Presenters
                 ProgresoEstudianteData progreso = _repositorio.Cargar();
                 int nivel = _configuracion.Nivel;
                 int escena = _configuracion.NumeroEscena;
-                if (nivel == 2) return (escena == 1 && progreso.RetoMonoCuriosoCompletado) || progreso.ProgresoNivel2 >= escena;
-                if (progreso.puntoProgresoActual >= escena) return true;
-                if (escena == 2) return progreso.retoMonoCompletado;
-                if (escena == 3) return progreso.retoGuacamayoCompletado;
-                if (escena == 5) return progreso.retoJaguarCompletado;
-                if (escena == 6) return progreso.retoTortugaCompletado;
-                if (escena == 9) return progreso.retoPlatanoCompletado;
-                return false;
+                return progreso.ObtenerNivel(nivel).EstaCompletada(escena);
             }
             catch (Exception excepcion) when (excepcion is IOException || excepcion is UnauthorizedAccessException || excepcion is ArgumentException)
             {

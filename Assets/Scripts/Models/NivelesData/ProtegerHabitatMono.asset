@@ -16,7 +16,7 @@ MonoBehaviour:
   _numeroEscena: 1
   _totalEscenas: 12
   _tituloNivel: "Nivel 2 \u2022 Cuido los animales"
-  _siguienteEscena: Escena04_HU15_JaguarBosque
+  _siguienteEscena: Escena02_HU14_HogarGuacamayo
   _pregunta: "\xBFQu\xE9 acci\xF3n ayuda a proteger el hogar del Mono Curioso?"
   _opciones:
   - Tirar basura
@@ -28,9 +28,9 @@ MonoBehaviour:
   - {fileID: 21300000, guid: e493ac98972562042a3c14cecdc9d764, type: 3}
   _indiceCorrecto: 1
   _explicacionesIncorrectas:
-  - "\xA1Buen intento! La basura ensucia el bosque y puede lastimar a los animales. Busca la acci\xF3n que cuida su hogar."
+  - "La basura ensucia el bosque y puede lastimar a los animales. Busca la acci\xF3n que cuida su hogar."
   - 
-  - "\xA1Buen intento! Si cortamos los \xE1rboles, el mono pierde su casa. Busca la acci\xF3n que cuida el bosque."
+  - "Si cortamos los \xE1rboles, el mono pierde su casa. Busca la acci\xF3n que cuida el bosque."
   _pista: "Piensa en lo que necesita el mono para vivir: \xE1rboles sanos y un bosque limpio."
   _felicitacion: "\xA1Lo lograste! Cuidar el bosque protege su hogar."
   _imagenEscena: {fileID: 21300000, guid: 2999d199e58f48348869005c2e815d0e, type: 3}
@@ -129,7 +129,7 @@ MonoBehaviour:
   pistaIncorrecta: "Piensa en lo que necesita el mono para vivir: \xE1rboles sanos y un bosque limpio."
   mensajeCorrecto: "\xA1Lo lograste! Cuidar el bosque protege su hogar."
   pronunciaciones: []
-  siguienteEscena: Escena04_HU15_JaguarBosque
+  siguienteEscena: Escena02_HU14_HogarGuacamayo
   textoContinuar: SIGUIENTE RETO
   fondo: {fileID: 21300000, guid: d84eb283f1f0456bfce04484df0c7bd9, type: 3}
   imagenEscena: {fileID: 21300000, guid: 2999d199e58f48348869005c2e815d0e, type: 3}
