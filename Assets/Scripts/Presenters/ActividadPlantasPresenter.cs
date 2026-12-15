@@ -114,6 +114,7 @@ namespace GuardianesAmazonicos.Presenters
             }
 
             _vista.OcultarRetroalimentacion();
+            _vista.PermitirAvanzar(_modelo.RespondidaCorrectamente);
             _vista.MostrarProgreso(_modelo.PuntoProgresoVisible, ActividadPlantasModel.TotalPuntosProgreso);
         }
 
@@ -141,6 +142,7 @@ namespace GuardianesAmazonicos.Presenters
             }
 
             _vista.MostrarProgreso(_modelo.PuntoProgresoVisible, ActividadPlantasModel.TotalPuntosProgreso);
+            _vista.PermitirAvanzar(_modelo.RespondidaCorrectamente);
         }
 
         private void ManejarRespuestaCorrecta(int indice, string mensaje)
@@ -155,6 +157,11 @@ namespace GuardianesAmazonicos.Presenters
 
         private void ManejarSiguienteSolicitado()
         {
+            if (!_modelo.RespondidaCorrectamente)
+            {
+                _vista.MostrarAviso("Primero responde correctamente para continuar.");
+                return;
+            }
             CargarEscena(_nombreEscenaSiguiente);
         }
 
@@ -165,6 +172,11 @@ namespace GuardianesAmazonicos.Presenters
 
         private void ManejarAvanzarSolicitado()
         {
+            if (!_modelo.RespondidaCorrectamente)
+            {
+                _vista.MostrarAviso("Primero responde correctamente para continuar.");
+                return;
+            }
             CargarEscena(_nombreEscenaSiguiente);
         }
 

@@ -318,7 +318,11 @@ namespace GuardianesAmazonicos.Views
 
         public void PermitirAvanzar(bool permitido)
         {
-            if (_ref.botonAvanzar != null) _ref.botonAvanzar.interactable = permitido;
+            if (_ref.botonAvanzar == null) return;
+            _ref.botonAvanzar.interactable = permitido;
+            CanvasGroup grupo = _ref.botonAvanzar.GetComponent<CanvasGroup>();
+            if (grupo == null) grupo = _ref.botonAvanzar.gameObject.AddComponent<CanvasGroup>();
+            grupo.alpha = permitido ? 1f : 0.45f;
         }
 
         public void PermitirRegresar(bool permitido)

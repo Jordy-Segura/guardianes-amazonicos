@@ -106,6 +106,8 @@ namespace GuardianesAmazonicos.Presenters
             _vista.MostrarSenas(false, null);
             if (PermitirBienvenida) _vista.MostrarBienvenida(_configuracion.MostrarBienvenida);
             _vista.PermitirRegresar(NavegacionNiveles.HayAnterior());
+            // Si el reto ya fue completado, se puede reanudar desde aquí sin perder
+            // el avance guardado; un reto nuevo permanece bloqueado.
             _vista.PermitirAvanzar(RetoYaCompletado() && NavegacionNiveles.HaySiguiente(_configuracion.SiguienteEscena));
             _vista.ActualizarEstadoVisualLectura(RetoSeleccionView.ModoLecturaActivo);
             if (RetoSeleccionView.ModoLecturaActivo) ReproducirEstadoActual();
