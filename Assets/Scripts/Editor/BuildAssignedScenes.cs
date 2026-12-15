@@ -250,7 +250,7 @@ namespace GuardianesAmazonicos.Editor
                 "Busca el lugar alto donde las aves construyen su nido.",
                 "El Guacamayo Lector vive entre las ramas de los árboles.",
                 "¡Muy bien! Encontraste el hogar del Guacamayo Lector.", "HU11_Escena_Referencia.png", "senas_nivel_01_pregunta_03.mp4",
-                new[] { "respuesta_02_01_b.png", "respuesta_02_01_a.png", "respuesta_02_01_c.png" });
+                new[] { "respuesta_02_01_a.png", "respuesta_02_01_b.png", "respuesta_02_01_c.png" });
             hogar.ImagenesOpciones = new[]
             {
                 PlantillaUIBuilder.S("Assets/Art/Characters/Guacamayo.png"),
@@ -276,9 +276,8 @@ namespace GuardianesAmazonicos.Editor
         [MenuItem("Guardianes/Generar HU-22 reto integrador final")]
         public static void GenerarHU22()
         {
-            Scene escena = EditorSceneManager.OpenScene(SceneBasuraSelvaPath, OpenSceneMode.Single);
-            GameObject existente = GameObject.Find("RetoIntegradorFinal");
-            if (existente != null) Object.DestroyImmediate(existente);
+            Scene escena = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            PlantillaUIBuilder.CrearCamaraYEventos();
             GameObject reto = new GameObject("RetoIntegradorFinal");
             reto.AddComponent<RetoIntegradorFinalView>();
             EditorSceneManager.SaveScene(escena, SceneRetoFinalPath);
