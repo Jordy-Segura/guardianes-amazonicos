@@ -63,9 +63,6 @@ EditorBuildSettings:
     path: Assets/Scenes/Niveles/Nivel02/Escena09_RespetarAnimalesSilvestres.unity
     guid: 7bca67fccb269f64482eb4f79aa2fa13
   - enabled: 1
-    path: Assets/Scenes/Niveles/Nivel02/Escena11_HU22_RetoIntegrador.unity
-    guid: e9553d26560f15547912dc67cc984d64
-  - enabled: 1
     path: Assets/Scenes/Niveles/Nivel02/Escena12_HU23_RecompensaAnimales.unity
     guid: 1c4919beb9c74924a896af1cde9691c3
   m_configObjects:
