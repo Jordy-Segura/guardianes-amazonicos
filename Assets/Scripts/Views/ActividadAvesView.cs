@@ -295,6 +295,15 @@ namespace GuardianesAmazonicos.Views
             MostrarLetreroExito();
         }
 
+        public void PermitirAvanzar(bool permitido)
+        {
+            if (_botonAvanzar == null) return;
+            _botonAvanzar.interactable = permitido;
+            CanvasGroup grupo = _botonAvanzar.GetComponent<CanvasGroup>();
+            if (grupo == null) grupo = _botonAvanzar.gameObject.AddComponent<CanvasGroup>();
+            grupo.alpha = permitido ? 1f : 0.45f;
+        }
+
         public void MostrarResultadoIncorrecto(int indice, string mensaje)
         {
             AplicarBorde(indice, ColorBordeError);

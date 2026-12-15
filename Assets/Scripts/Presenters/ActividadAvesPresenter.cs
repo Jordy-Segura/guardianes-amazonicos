@@ -105,6 +105,7 @@ namespace GuardianesAmazonicos.Presenters
             }
 
             _vista.OcultarRetroalimentacion();
+            _vista.PermitirAvanzar(_modelo.RespondidaCorrectamente);
             _vista.MostrarProgreso(_modelo.PuntoProgresoVisible, ActividadAvesModel.TotalPuntosProgreso);
         }
 
@@ -132,6 +133,7 @@ namespace GuardianesAmazonicos.Presenters
             }
 
             _vista.MostrarProgreso(_modelo.PuntoProgresoVisible, ActividadAvesModel.TotalPuntosProgreso);
+            _vista.PermitirAvanzar(_modelo.RespondidaCorrectamente);
         }
 
         private void ManejarRespuestaCorrecta(int indice, string mensaje)
