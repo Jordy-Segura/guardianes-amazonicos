@@ -23,9 +23,13 @@ namespace GuardianesAmazonicos.Editor
         private const string ConfigJaguarPath = "Assets/Scripts/Models/NivelesData/RetoJaguar.asset";
         private const string ConfigPlatanoPath = "Assets/Scripts/Models/NivelesData/RetoPlatano.asset";
         private const string ConfigMonoCuriosoPath = "Assets/Scripts/Models/NivelesData/ProtegerHabitatMono.asset";
+        private const string ConfigGuacamayoHogarPath = "Assets/Scripts/Models/NivelesData/RetoHU14HogarGuacamayo.asset";
+        private const string ConfigBasuraSelvaPath = "Assets/Scripts/Models/NivelesData/RetoHU18BasuraSelva.asset";
         public const string SceneJaguarPath = "Assets/Scenes/Niveles/Nivel01/Escena05_IdentificarJaguar.unity";
         public const string ScenePlatanoPath = "Assets/Scenes/Niveles/Nivel01/Escena09_IdentificarPlatano.unity";
         public const string SceneMonoCuriosoPath = "Assets/Scenes/Niveles/Nivel02/Escena01_ProtegerHabitatMono.unity";
+        public const string SceneGuacamayoHogarPath = "Assets/Scenes/Niveles/Nivel01/Escena14_HU14_HogarGuacamayo.unity";
+        public const string SceneBasuraSelvaPath = "Assets/Scenes/Niveles/Nivel01/Escena18_HU18_BasuraSelva.unity";
 
         private const string FondoNivel1 = "Assets/Art/Backgrounds/Niveles/N1_Conozco_la_selva.png";
         private const string FondoNivel2 = "Assets/Art/Backgrounds/Niveles/N2_Cuido_los_animales.png";
@@ -233,6 +237,64 @@ namespace GuardianesAmazonicos.Editor
             PlantillaUIBuilder.Preparar();
             foreach (string ruta in RecursosNuevos) PlantillaUIBuilder.ImportarComoSprite(ruta);
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        }
+
+        [MenuItem("Guardianes/Generar HU-14 y HU-18 (Nivel 1)")]
+        public static void GenerarHU14YHU18()
+        {
+            PrepararRecursos();
+            RetoSeleccionConfiguracion hogar = CrearConfiguracion(ConfigGuacamayoHogarPath);
+            ConfigurarReto(hogar, 14, "Lee el texto y localiza el hogar del Guacamayo Lector. ¿Dónde vive?",
+                new[] { "En los árboles", "En el río", "Debajo de una piedra" }, 0,
+                "Busca el lugar alto donde las aves construyen su nido.",
+                "El Guacamayo Lector vive entre las ramas de los árboles.",
+                "¡Muy bien! Encontraste el hogar del Guacamayo Lector.", "HU11_Escena_Referencia.png", "senas_nivel_01_pregunta_03.mp4",
+                new[] { "respuesta_02_01_b.png", "respuesta_02_01_a.png", "respuesta_02_01_c.png" });
+            hogar.ImagenesOpciones = new[]
+            {
+                PlantillaUIBuilder.S("Assets/Art/Characters/Guacamayo.png"),
+                PlantillaUIBuilder.S("Assets/Art/Characters/Mono.png"),
+                PlantillaUIBuilder.S("Assets/Art/Characters/Tortuga.png")
+            };
+
+            RetoSeleccionConfiguracion basura = CrearConfiguracion(ConfigBasuraSelvaPath);
+            ConfigurarReto(basura, 18, "Observa la escena. ¿Qué acción ayuda a cuidar la selva cuando encuentras basura?",
+                new[] { "Recogerla y ponerla en su lugar", "Dejarla en el suelo", "Tirar más basura" }, 0,
+                "Elige la acción que deja la selva limpia y segura.",
+                "Recoger la basura mantiene limpio el hogar de los animales.",
+                "¡Excelente! Cuidaste la selva y sus animales.", "pregunta_02_01_escena.png", "senas_nivel_02_pregunta_01.mp4",
+                new[] { "respuesta_02_01_b.png", "respuesta_02_01_a.png", "respuesta_02_01_c.png" });
+
+            AssetDatabase.SaveAssets();
+            CrearEscena(SceneGuacamayoHogarPath, hogar);
+            CrearEscena(SceneBasuraSelvaPath, basura);
+            AgregarEscenasBuild(SceneGuacamayoHogarPath, SceneBasuraSelvaPath);
+            Debug.Log("HU-14 y HU-18 generadas con la plantilla estándar.");
+        }
+
+        private static void ConfigurarReto(RetoSeleccionConfiguracion reto, int escena, string pregunta,
+            string[] opciones, int correcta, string pista, string explicacion, string felicitacion,
+            string imagenEscena, string videoSenas, string[] imagenes)
+        {
+            reto.Nivel = 1;
+            reto.NumeroEscena = escena;
+            reto.TituloNivel = "Nivel 1 • Conozco la selva";
+            reto.Pregunta = pregunta;
+            reto.Opciones = opciones;
+            reto.IndiceCorrecto = correcta;
+            reto.ExplicacionesIncorrectas = new[] { string.Empty, explicacion, explicacion };
+            reto.Pista = pista;
+            reto.Felicitacion = felicitacion;
+            reto.ImagenEscena = PlantillaUIBuilder.S(Escenas + imagenEscena);
+            reto.ImagenesOpciones = imagenes.Select(n => PlantillaUIBuilder.S(Respuestas + n)).ToArray();
+            reto.Fondo = PlantillaUIBuilder.S(FondoNivel1);
+            reto.Personaje = PlantillaUIBuilder.S(Explorador);
+            reto.PersonajeIncorrecto = PlantillaUIBuilder.S(ExploradorPreocupado);
+            reto.FotogramasCelebracion = CargarFotogramasExplorador();
+            reto.VideoSenas = videoSenas;
+            reto.MostrarBienvenida = false;
+            reto.Fuente = PlantillaUIBuilder.Cargar<TMPro.TMP_FontAsset>(PlantillaUIBuilder.FUENTE);
+            EditorUtility.SetDirty(reto);
         }
 
         /// <summary>Fotograma central del saludo (brazo levantado) para la bienvenida.</summary>
