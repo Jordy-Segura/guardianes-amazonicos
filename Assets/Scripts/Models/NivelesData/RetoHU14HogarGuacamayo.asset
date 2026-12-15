@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a8f2a5d201d22a45aa80d23b5277c59, type: 3}
   m_Name: RetoHU14HogarGuacamayo
   m_EditorClassIdentifier: Assembly-CSharp::GuardianesAmazonicos.Models.RetoSeleccionConfiguracion
-  _nivel: 1
+  _nivel: 2
   _numeroEscena: 2
   _totalEscenas: 12
   _tituloNivel: "Nivel 2 \u2022 Cuido los animales"

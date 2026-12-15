@@ -289,7 +289,7 @@ namespace GuardianesAmazonicos.Editor
             string[] opciones, int correcta, string pista, string explicacion, string felicitacion,
             string imagenEscena, string videoSenas, string[] imagenes)
         {
-            reto.Nivel = 1;
+            reto.Nivel = 2;
             reto.NumeroEscena = escena;
             reto.TituloNivel = "Nivel 2 • Cuido los animales";
             reto.Pregunta = pregunta;
