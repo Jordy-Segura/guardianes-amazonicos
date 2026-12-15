@@ -106,7 +106,9 @@ namespace GuardianesAmazonicos.Presenters
             _vista.MostrarSenas(false, null);
             if (PermitirBienvenida) _vista.MostrarBienvenida(_configuracion.MostrarBienvenida);
             _vista.PermitirRegresar(NavegacionNiveles.HayAnterior());
-            _vista.PermitirAvanzar(RetoYaCompletado() && NavegacionNiveles.HaySiguiente(_configuracion.SiguienteEscena));
+            // El registro histórico no habilita el salto automático: al abrir una
+            // actividad, el estudiante debe resolverla nuevamente en esta sesión.
+            _vista.PermitirAvanzar(false);
             _vista.ActualizarEstadoVisualLectura(RetoSeleccionView.ModoLecturaActivo);
             if (RetoSeleccionView.ModoLecturaActivo) ReproducirEstadoActual();
         }
@@ -241,7 +243,7 @@ namespace GuardianesAmazonicos.Presenters
 
         protected void Avanzar()
         {
-            if ((_modelo != null && _modelo.Resuelto) || RetoYaCompletado())
+            if (_modelo != null && _modelo.Resuelto)
             {
                 Siguiente();
             }
