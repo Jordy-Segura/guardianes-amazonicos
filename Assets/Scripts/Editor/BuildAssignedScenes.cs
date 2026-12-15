@@ -28,9 +28,9 @@ namespace GuardianesAmazonicos.Editor
         public const string SceneJaguarPath = "Assets/Scenes/Niveles/Nivel01/Escena05_IdentificarJaguar.unity";
         public const string ScenePlatanoPath = "Assets/Scenes/Niveles/Nivel01/Escena09_IdentificarPlatano.unity";
         public const string SceneMonoCuriosoPath = "Assets/Scenes/Niveles/Nivel02/Escena01_ProtegerHabitatMono.unity";
-        public const string SceneGuacamayoHogarPath = "Assets/Scenes/Niveles/Nivel01/Escena14_HU14_HogarGuacamayo.unity";
-        public const string SceneBasuraSelvaPath = "Assets/Scenes/Niveles/Nivel01/Escena18_HU18_BasuraSelva.unity";
-        public const string SceneRetoFinalPath = "Assets/Scenes/Niveles/Nivel01/Escena22_HU22_RetoIntegrador.unity";
+        public const string SceneGuacamayoHogarPath = "Assets/Scenes/Niveles/Nivel02/Escena02_HU14_HogarGuacamayo.unity";
+        public const string SceneBasuraSelvaPath = "Assets/Scenes/Niveles/Nivel02/Escena06_HU18_BasuraSelva.unity";
+        public const string SceneRetoFinalPath = "Assets/Scenes/Niveles/Nivel02/Escena11_HU22_RetoIntegrador.unity";
 
         private const string FondoNivel1 = "Assets/Art/Backgrounds/Niveles/N1_Conozco_la_selva.png";
         private const string FondoNivel2 = "Assets/Art/Backgrounds/Niveles/N2_Cuido_los_animales.png";
@@ -240,12 +240,12 @@ namespace GuardianesAmazonicos.Editor
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         }
 
-        [MenuItem("Guardianes/Generar HU-14 y HU-18 (Nivel 1)")]
+        [MenuItem("Guardianes/Generar HU-14 y HU-18 (Nivel 2)")]
         public static void GenerarHU14YHU18()
         {
             PrepararRecursos();
             RetoSeleccionConfiguracion hogar = CrearConfiguracion(ConfigGuacamayoHogarPath);
-            ConfigurarReto(hogar, 14, "Lee el texto y localiza el hogar del Guacamayo Lector. ¿Dónde vive?",
+            ConfigurarReto(hogar, 2, "Lee el texto y localiza el hogar del Guacamayo Lector. ¿Dónde vive?",
                 new[] { "En los árboles", "En el río", "Debajo de una piedra" }, 0,
                 "Busca el lugar alto donde las aves construyen su nido.",
                 "El Guacamayo Lector vive entre las ramas de los árboles.",
@@ -259,7 +259,7 @@ namespace GuardianesAmazonicos.Editor
             };
 
             RetoSeleccionConfiguracion basura = CrearConfiguracion(ConfigBasuraSelvaPath);
-            ConfigurarReto(basura, 18, "Observa la escena. ¿Qué acción ayuda a cuidar la selva cuando encuentras basura?",
+            ConfigurarReto(basura, 6, "Observa la escena. ¿Qué acción ayuda a cuidar la selva cuando encuentras basura?",
                 new[] { "Recogerla y ponerla en su lugar", "Dejarla en el suelo", "Tirar más basura" }, 0,
                 "Elige la acción que deja la selva limpia y segura.",
                 "Recoger la basura mantiene limpio el hogar de los animales.",
@@ -291,7 +291,7 @@ namespace GuardianesAmazonicos.Editor
         {
             reto.Nivel = 1;
             reto.NumeroEscena = escena;
-            reto.TituloNivel = "Nivel 1 • Conozco la selva";
+            reto.TituloNivel = "Nivel 2 • Cuido los animales";
             reto.Pregunta = pregunta;
             reto.Opciones = opciones;
             reto.IndiceCorrecto = correcta;
@@ -300,7 +300,7 @@ namespace GuardianesAmazonicos.Editor
             reto.Felicitacion = felicitacion;
             reto.ImagenEscena = PlantillaUIBuilder.S(Escenas + imagenEscena);
             reto.ImagenesOpciones = imagenes.Select(n => PlantillaUIBuilder.S(Respuestas + n)).ToArray();
-            reto.Fondo = PlantillaUIBuilder.S(FondoNivel1);
+            reto.Fondo = PlantillaUIBuilder.S(FondoNivel2);
             reto.Personaje = PlantillaUIBuilder.S(Explorador);
             reto.PersonajeIncorrecto = PlantillaUIBuilder.S(ExploradorPreocupado);
             reto.FotogramasCelebracion = CargarFotogramasExplorador();
@@ -357,6 +357,7 @@ namespace GuardianesAmazonicos.Editor
         {
             Scene escena = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             PlantillaUIBuilder.CrearCamaraYEventos();
+            if (Camera.main != null) Camera.main.backgroundColor = new Color(0.12f, 0.48f, 0.62f);
 
             Canvas canvas = PlantillaUIBuilder.CrearCanvas("CanvasActividad");
             RetoSeleccionView.ReferenciasActividad r = new RetoSeleccionView.ReferenciasActividad();

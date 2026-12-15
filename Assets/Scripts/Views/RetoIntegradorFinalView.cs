@@ -25,7 +25,7 @@ namespace GuardianesAmazonicos.Views
             const float ancho = 760f;
             float x = (Screen.width - ancho) / 2f;
             GUI.Box(new Rect(x - 30f, 70f, ancho + 60f, 560f), GUIContent.none);
-            GUI.Label(new Rect(x, 95f, ancho, 50f), "Nivel 1 • Reto integrador final", _titulo);
+            GUI.Label(new Rect(x, 95f, ancho, 50f), "Nivel 2 • Reto integrador final", _titulo);
             GUI.Label(new Rect(x, 155f, ancho, 55f), "¿Qué acciones protegen la selva? Selecciona las correctas.", _mensaje);
             for (int i = 0; i < _opciones.Length; i++)
             {
@@ -54,7 +54,7 @@ namespace GuardianesAmazonicos.Views
         {
             var repositorio = new GuardianesAmazonicos.Persistence.JsonProgresoRepository();
             var progreso = repositorio.Cargar();
-            progreso.ObtenerNivel(1).Registrar(12);
+            progreso.ObtenerNivel(2).Registrar(11);
             repositorio.Guardar(progreso);
         }
 

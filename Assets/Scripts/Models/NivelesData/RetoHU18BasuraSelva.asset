@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: RetoHU18BasuraSelva
   m_EditorClassIdentifier: Assembly-CSharp::GuardianesAmazonicos.Models.RetoSeleccionConfiguracion
   _nivel: 1
-  _numeroEscena: 18
+  _numeroEscena: 6
   _totalEscenas: 12
-  _tituloNivel: "Nivel 1 \u2022 Conozco la selva"
+  _tituloNivel: "Nivel 2 \u2022 Cuido los animales"
   _siguienteEscena: 
   _pregunta: "Observa la escena. \xBFQu\xE9 acci\xF3n ayuda a cuidar la selva cuando encuentras basura?"
   _opciones:
@@ -42,7 +42,7 @@ MonoBehaviour:
     y: 0
     width: 0
     height: 0
-  _fondo: {fileID: 21300000, guid: b6a590ffb5b48f412f32db0b1482e1b9, type: 3}
+  _fondo: {fileID: 21300000, guid: d84eb283f1f0456bfce04484df0c7bd9, type: 3}
   _personaje: {fileID: 21300000, guid: 2c32b3bf6bcfade558e5cfe00634d3b2, type: 3}
   _personajeIncorrecto: {fileID: 21300000, guid: da6c6836ecaa8b84f9b90e49883c0601, type: 3}
   _fotogramasCelebracion:
@@ -103,8 +103,8 @@ MonoBehaviour:
   _bienvenidaAudio: {fileID: 0}
   _bienvenidaVideoSenas: 
   _fuente: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  numeroEscena: 18
-  titulo: "Nivel 1 \u2022 Conozco la selva"
+  numeroEscena: 6
+  titulo: "Nivel 2 \u2022 Cuido los animales"
   textoProgreso: 2 de 2
   pregunta: "Observa la escena. \xBFQu\xE9 acci\xF3n ayuda a cuidar la selva cuando encuentras basura?"
   instruccion: 
@@ -123,7 +123,7 @@ MonoBehaviour:
   pronunciaciones: []
   siguienteEscena: 
   textoContinuar: SIGUIENTE RETO
-  fondo: {fileID: 21300000, guid: b6a590ffb5b48f412f32db0b1482e1b9, type: 3}
+  fondo: {fileID: 21300000, guid: d84eb283f1f0456bfce04484df0c7bd9, type: 3}
   imagenEscena: {fileID: 21300000, guid: 2999d199e58f48348869005c2e815d0e, type: 3}
   explorador: {fileID: 21300000, guid: 2c32b3bf6bcfade558e5cfe00634d3b2, type: 3}
   fuente: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
