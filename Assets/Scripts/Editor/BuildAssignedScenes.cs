@@ -30,6 +30,7 @@ namespace GuardianesAmazonicos.Editor
         public const string SceneMonoCuriosoPath = "Assets/Scenes/Niveles/Nivel02/Escena01_ProtegerHabitatMono.unity";
         public const string SceneGuacamayoHogarPath = "Assets/Scenes/Niveles/Nivel01/Escena14_HU14_HogarGuacamayo.unity";
         public const string SceneBasuraSelvaPath = "Assets/Scenes/Niveles/Nivel01/Escena18_HU18_BasuraSelva.unity";
+        public const string SceneRetoFinalPath = "Assets/Scenes/Niveles/Nivel01/Escena22_HU22_RetoIntegrador.unity";
 
         private const string FondoNivel1 = "Assets/Art/Backgrounds/Niveles/N1_Conozco_la_selva.png";
         private const string FondoNivel2 = "Assets/Art/Backgrounds/Niveles/N2_Cuido_los_animales.png";
@@ -270,6 +271,19 @@ namespace GuardianesAmazonicos.Editor
             CrearEscena(SceneBasuraSelvaPath, basura);
             AgregarEscenasBuild(SceneGuacamayoHogarPath, SceneBasuraSelvaPath);
             Debug.Log("HU-14 y HU-18 generadas con la plantilla estándar.");
+        }
+
+        [MenuItem("Guardianes/Generar HU-22 reto integrador final")]
+        public static void GenerarHU22()
+        {
+            Scene escena = EditorSceneManager.OpenScene(SceneBasuraSelvaPath, OpenSceneMode.Single);
+            GameObject existente = GameObject.Find("RetoIntegradorFinal");
+            if (existente != null) Object.DestroyImmediate(existente);
+            GameObject reto = new GameObject("RetoIntegradorFinal");
+            reto.AddComponent<RetoIntegradorFinalView>();
+            EditorSceneManager.SaveScene(escena, SceneRetoFinalPath);
+            AgregarEscenasBuild(SceneRetoFinalPath);
+            Debug.Log("HU-22 generada con cuatro opciones de selección múltiple.");
         }
 
         private static void ConfigurarReto(RetoSeleccionConfiguracion reto, int escena, string pregunta,

@@ -50,5 +50,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Niveles/Nivel01/Escena18_HU18_BasuraSelva.unity
     guid: 5a3312856b1b5254a81033369183e2b5
+  - enabled: 1
+    path: Assets/Scenes/Niveles/Nivel01/Escena22_HU22_RetoIntegrador.unity
+    guid: e9553d26560f15547912dc67cc984d64
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
