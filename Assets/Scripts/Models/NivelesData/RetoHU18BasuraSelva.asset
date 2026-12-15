@@ -16,7 +16,7 @@ MonoBehaviour:
   _numeroEscena: 6
   _totalEscenas: 12
   _tituloNivel: "Nivel 2 \u2022 Cuido los animales"
-  _siguienteEscena: 
+  _siguienteEscena: Escena08_HU19_AnimalEscondido
   _pregunta: "Observa la escena. \xBFQu\xE9 acci\xF3n ayuda a cuidar la selva cuando encuentras basura?"
   _opciones:
   - Recogerla y ponerla en su lugar
@@ -121,7 +121,7 @@ MonoBehaviour:
   pistaIncorrecta: "Elige la acci\xF3n que deja la selva limpia y segura."
   mensajeCorrecto: "\xA1Excelente! Cuidaste la selva y sus animales."
   pronunciaciones: []
-  siguienteEscena: 
+  siguienteEscena: Escena08_HU19_AnimalEscondido
   textoContinuar: SIGUIENTE RETO
   fondo: {fileID: 21300000, guid: d84eb283f1f0456bfce04484df0c7bd9, type: 3}
   imagenEscena: {fileID: 21300000, guid: 2999d199e58f48348869005c2e815d0e, type: 3}

@@ -223,7 +223,8 @@ namespace GuardianesAmazonicos.Editor
             mono.BienvenidaImagen = PlantillaUIBuilder.S(Escenas + "bienvenida_nivel_02.png");
             mono.BienvenidaAudio = PlantillaUIBuilder.Cargar<AudioClip>(Lectura + "lectura_02_00_bienvenida.wav");
             mono.BienvenidaVideoSenas = "senas_nivel_02_bienvenida.mp4";
-            mono.SiguienteEscena = string.Empty;
+            // El nivel 2 continúa en orden desde la escena 1 hacia HU-14 (escena 2).
+            mono.SiguienteEscena = "Escena02_HU14_HogarGuacamayo";
             mono.Fuente = PlantillaUIBuilder.Cargar<TMPro.TMP_FontAsset>(PlantillaUIBuilder.FUENTE);
             EditorUtility.SetDirty(mono);
 
@@ -251,6 +252,7 @@ namespace GuardianesAmazonicos.Editor
                 "El Guacamayo Lector vive entre las ramas de los árboles.",
                 "¡Muy bien! Encontraste el hogar del Guacamayo Lector.", "HU11_Escena_Referencia.png", "senas_nivel_01_pregunta_03.mp4",
                 new[] { "respuesta_02_01_a.png", "respuesta_02_01_b.png", "respuesta_02_01_c.png" });
+            hogar.SiguienteEscena = "Escena04_HU15_JaguarBosque";
             hogar.ImagenesOpciones = new[]
             {
                 PlantillaUIBuilder.S("Assets/Art/Characters/Guacamayo.png"),
@@ -265,6 +267,7 @@ namespace GuardianesAmazonicos.Editor
                 "Recoger la basura mantiene limpio el hogar de los animales.",
                 "¡Excelente! Cuidaste la selva y sus animales.", "pregunta_02_01_escena.png", "senas_nivel_02_pregunta_01.mp4",
                 new[] { "respuesta_02_01_b.png", "respuesta_02_01_a.png", "respuesta_02_01_c.png" });
+            basura.SiguienteEscena = "Escena08_HU19_AnimalEscondido";
 
             AssetDatabase.SaveAssets();
             CrearEscena(SceneGuacamayoHogarPath, hogar);

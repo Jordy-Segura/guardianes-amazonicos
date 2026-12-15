@@ -16,7 +16,7 @@ MonoBehaviour:
   _numeroEscena: 2
   _totalEscenas: 12
   _tituloNivel: "Nivel 2 \u2022 Cuido los animales"
-  _siguienteEscena: 
+  _siguienteEscena: Escena04_HU15_JaguarBosque
   _pregunta: "Lee el texto y localiza el hogar del Guacamayo Lector. \xBFD\xF3nde vive?"
   _opciones:
   - "En los \xE1rboles"
@@ -121,7 +121,7 @@ MonoBehaviour:
   pistaIncorrecta: Busca el lugar alto donde las aves construyen su nido.
   mensajeCorrecto: "\xA1Muy bien! Encontraste el hogar del Guacamayo Lector."
   pronunciaciones: []
-  siguienteEscena: 
+  siguienteEscena: Escena04_HU15_JaguarBosque
   textoContinuar: SIGUIENTE RETO
   fondo: {fileID: 21300000, guid: d84eb283f1f0456bfce04484df0c7bd9, type: 3}
   imagenEscena: {fileID: 21300000, guid: 9530085e48f072840876ec894727b269, type: 3}
