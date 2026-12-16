@@ -103,6 +103,11 @@ namespace GuardianesAmazonicos.Views
                 raiz, _botonRegresar, _botonAvanzar, _botonInicio, _botonConfiguracion,
                 _textoProgreso != null ? _textoProgreso.font : null);
 
+            if (_capaBase != null)
+            {
+                Mecanicas.EfectosAmbienteSelva.Adjuntar(_capaBase.transform as RectTransform, 14);
+            }
+
             ControladorAudioReto.EnfocarControl(_botonComenzar);
         }
 

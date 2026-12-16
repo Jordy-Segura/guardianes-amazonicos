@@ -38,6 +38,8 @@ namespace GuardianesAmazonicos.Presenters
 
         protected override bool PermitirBienvenida => false;
         protected override string EtiquetaLog => nameof(NecesidadesVitalesPresenter);
+        public int IndiceRondaActual => _indiceRonda;
+        public int TotalRondas => _rondas != null && _rondas.Length > 0 ? _rondas.Length : 1;
 
         public void ConfigurarRondas(RondaNecesidad[] rondas)
         {
@@ -50,6 +52,7 @@ namespace GuardianesAmazonicos.Presenters
             AplicarRondaEnConfiguracion(0);
             base.Start();
             SincronizarVistaConRondaActual();
+            NotificarRondaCambiada(_indiceRonda);
         }
 
         protected override void Comenzar()
@@ -57,7 +60,16 @@ namespace GuardianesAmazonicos.Presenters
             _indiceRonda = 0;
             AplicarRondaEnConfiguracion(0);
             SincronizarVistaConRondaActual();
+            NotificarRondaCambiada(_indiceRonda);
             base.Comenzar();
+        }
+
+        public override void ReportarErrorPorMecanica(int indiceError, string explicacionPersonalizada = null)
+        {
+            string explicacion = !string.IsNullOrWhiteSpace(explicacionPersonalizada)
+                ? explicacionPersonalizada
+                : ObtenerExplicacionIncorrectaRonda(indiceError);
+            base.ReportarErrorPorMecanica(indiceError, explicacion);
         }
 
         protected override void Aceptar()
@@ -111,6 +123,7 @@ namespace GuardianesAmazonicos.Presenters
                 _modelo = new RetoSeleccionModel(_configuracion.IndiceCorrecto, cantidad);
                 _vista.MostrarSinSeleccion();
                 SincronizarVistaConRondaActual();
+                NotificarRondaCambiada(_indiceRonda);
                 _vista.EnfocarTarjeta(0);
                 if (RetoSeleccionView.ModoLecturaActivo) ReproducirEstadoActual();
                 return;

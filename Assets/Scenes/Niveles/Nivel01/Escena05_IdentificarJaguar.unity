@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 28483815}
   - component: {fileID: 28483814}
   - component: {fileID: 28483816}
+  - component: {fileID: 710500001}
   m_Layer: 0
   m_Name: BotonIntentarloDeNuevo
   m_TagString: Untagged
@@ -7612,3 +7613,15 @@ SceneRoots:
   - {fileID: 2086586968}
   - {fileID: 540944397}
   - {fileID: 161890394}
+--- !u!114 &710500001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 28483812}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41e65e38889dd57ab9944f4bd641283f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuardianesAmazonicos.Views.Mecanicas.MecanicaLupaExplorador

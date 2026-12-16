@@ -130,6 +130,7 @@ GameObject:
   - component: {fileID: 35883996}
   - component: {fileID: 35883998}
   - component: {fileID: 35883997}
+  - component: {fileID: 720100001}
   m_Layer: 0
   m_Name: ResplandorVerde
   m_TagString: Untagged
@@ -8768,3 +8769,15 @@ SceneRoots:
   - {fileID: 1212621403}
   - {fileID: 1511060815}
   - {fileID: 2138721243}
+--- !u!114 &720100001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 35883995}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2dc9a4de3894809b5306160a327b8bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuardianesAmazonicos.Views.Mecanicas.MecanicaLimpiarHabitat

@@ -316,6 +316,63 @@ namespace GuardianesAmazonicos.Views
             return img != null ? img.rectTransform : null;
         }
 
+        /// <summary>Devuelve el RectTransform del marco exterior (MarcoImagen) que envuelve la escena.</summary>
+        public RectTransform ObtenerMarcoContenedor()
+        {
+            Transform raiz = _ref.capaActividad != null ? _ref.capaActividad.transform : transform;
+            foreach (Transform t in raiz.GetComponentsInChildren<Transform>(true))
+            {
+                if (t != null && t.name == "MarcoImagen") return t as RectTransform;
+            }
+
+            Image img = BuscarImagenEscena();
+            if (img != null && img.transform.parent is RectTransform padre) return padre;
+            return img != null ? img.rectTransform : null;
+        }
+
+        /// <summary>Devuelve la capa de actividad donde las mecánicas creativas pueden construir sus controles.</summary>
+        public RectTransform ObtenerCapaActividad()
+        {
+            if (_ref.capaActividad != null) return _ref.capaActividad.transform as RectTransform;
+            if (_ref.capaBase != null) return _ref.capaBase.transform as RectTransform;
+            return transform as RectTransform;
+        }
+
+        /// <summary>Devuelve la capa base completa (1920x1080) para efectos ambientales de fondo.</summary>
+        public RectTransform ObtenerCapaBase()
+        {
+            return _ref.capaBase != null ? _ref.capaBase.transform as RectTransform : ObtenerCapaActividad();
+        }
+
+        /// <summary>Devuelve las tarjetas de respuesta actuales para consultar sus sprites o reposicionarlas.</summary>
+        public TarjetaRespuestaVista[] ObtenerTarjetas() => _ref.tarjetas;
+
+        /// <summary>Devuelve el texto del globo de pregunta para adaptarlo a instrucciones dinámicas.</summary>
+        public TMP_Text ObtenerTextoPregunta()
+        {
+            return _ref.globoPregunta != null ? _ref.globoPregunta.GetComponentInChildren<TMP_Text>(true) : null;
+        }
+
+        /// <summary>Oculta o muestra las tarjetas tradicionales y el botón Aceptar cuando una mecánica interactiva toma el control.</summary>
+        public void OcultarTarjetasTradicionales(bool ocultar)
+        {
+            if (_ref.tarjetas != null)
+            {
+                for (int i = 0; i < _ref.tarjetas.Length; i++)
+                {
+                    if (_ref.tarjetas[i] != null && _ref.tarjetas[i].boton != null)
+                    {
+                        _ref.tarjetas[i].boton.gameObject.SetActive(!ocultar);
+                    }
+                }
+            }
+
+            if (ocultar && _ref.botonAceptar != null)
+            {
+                _ref.botonAceptar.gameObject.SetActive(false);
+            }
+        }
+
         private Image BuscarImagenEscena()
         {
             Transform raiz = _ref.capaActividad != null ? _ref.capaActividad.transform : transform;
@@ -323,17 +380,19 @@ namespace GuardianesAmazonicos.Views
             {
                 if (img == null) continue;
                 string nombre = img.gameObject.name;
-                if (nombre == "ImagenEscena" || nombre == "IlustracionEscena" || nombre == "FotoEscena")
+                if (nombre == "ImagenPrincipal" || nombre == "ImagenEscena" || nombre == "IlustracionEscena" || nombre == "FotoEscena")
                 {
                     return img;
                 }
             }
 
-            Transform marco = raiz.Find("MarcoImagen");
-            if (marco != null)
+            foreach (Transform t in raiz.GetComponentsInChildren<Transform>(true))
             {
-                Image[] hijos = marco.GetComponentsInChildren<Image>(true);
-                if (hijos.Length > 1) return hijos[1];
+                if (t != null && t.name == "MarcoImagen")
+                {
+                    Image[] hijos = t.GetComponentsInChildren<Image>(true);
+                    if (hijos.Length > 1) return hijos[1];
+                }
             }
 
             return null;

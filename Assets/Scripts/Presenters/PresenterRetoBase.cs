@@ -24,6 +24,13 @@ namespace GuardianesAmazonicos.Presenters
         protected ServicioProgresoAventura _servicioProgreso;
 
         public RetoSeleccionConfiguracion Configuracion => _configuracion;
+        public bool EstaResuelto => _modelo != null && _modelo.Resuelto;
+
+        public event Action OnReintentoMecanica;
+        public event Action OnMecanicaActivada;
+        public event Action<int> OnRondaCambiada;
+
+        protected void NotificarRondaCambiada(int indiceRonda) => OnRondaCambiada?.Invoke(indiceRonda);
 
         public void Configurar(RetoSeleccionConfiguracion configuracion, RetoSeleccionView vista)
         {
@@ -118,7 +125,52 @@ namespace GuardianesAmazonicos.Presenters
         {
             _vista.DetenerAudio();
             _vista.MostrarBienvenida(false);
+            OnMecanicaActivada?.Invoke();
             if (RetoSeleccionView.ModoLecturaActivo) ReproducirEstadoActual();
+        }
+
+        /// <summary>
+        /// Permite a una mecánica interactiva (lupa, arrastrar a canasta, limpieza, siembra, etc.)
+        /// validar y completar el reto pasando por la lógica centralizada de progreso y audio.
+        /// </summary>
+        public virtual void ResolverPorMecanica(int indiceCorrecto = -1)
+        {
+            if (_modelo == null || _modelo.Resuelto) return;
+            int indice = indiceCorrecto >= 0 ? indiceCorrecto : _configuracion.IndiceCorrecto;
+            _modelo.Seleccionar(indice);
+            Aceptar();
+        }
+
+        /// <summary>
+        /// Permite a una mecánica interactiva reportar un intento incorrecto usando el mismo
+        /// flujo accesible de corrección visual, rostro del guía y voz de retroalimentación.
+        /// </summary>
+        public virtual void ReportarErrorPorMecanica(int indiceError, string explicacionPersonalizada = null)
+        {
+            if (_modelo == null || _modelo.Resuelto) return;
+            int cantidad = _configuracion != null && _configuracion.Opciones != null ? _configuracion.Opciones.Length : 3;
+            int idx = Mathf.Clamp(indiceError, 0, Mathf.Max(0, cantidad - 1));
+            _modelo.Seleccionar(idx);
+            AlFallarRespuesta(idx);
+
+            string explicacion = !string.IsNullOrWhiteSpace(explicacionPersonalizada)
+                ? explicacionPersonalizada
+                : _configuracion.ObtenerExplicacion(idx);
+
+            _vista.MostrarIncorrecta(idx, explicacion);
+            if (RetoSeleccionView.ModoLecturaActivo)
+            {
+                AudioClip clip = ObtenerAudioError(idx);
+                if (clip != null) _vista.ReproducirAudio(clip);
+            }
+        }
+
+        /// <summary>Reproduce el nombre hablado de una opción cuando el modo lectura está encendido.</summary>
+        public virtual void ReproducirPronunciacionOpcion(int indice)
+        {
+            if (!RetoSeleccionView.ModoLecturaActivo) return;
+            AudioClip clip = ObtenerAudioOpcion(indice);
+            if (clip != null) _vista.ReproducirAudio(clip);
         }
 
         protected virtual void SeleccionarTarjeta(int indice)
@@ -174,6 +226,7 @@ namespace GuardianesAmazonicos.Presenters
             _modelo.Reintentar();
             AlReintentar();
             _vista.MostrarSinSeleccion();
+            OnReintentoMecanica?.Invoke();
             _vista.EnfocarTarjeta(0);
             if (RetoSeleccionView.ModoLecturaActivo) ReproducirEstadoActual();
         }

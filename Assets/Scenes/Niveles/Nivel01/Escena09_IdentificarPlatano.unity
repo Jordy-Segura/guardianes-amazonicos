@@ -130,6 +130,7 @@ GameObject:
   - component: {fileID: 35883996}
   - component: {fileID: 35883998}
   - component: {fileID: 35883997}
+  - component: {fileID: 710900001}
   m_Layer: 0
   m_Name: Progreso
   m_TagString: Untagged
@@ -7612,3 +7613,15 @@ SceneRoots:
   - {fileID: 66596555}
   - {fileID: 302483608}
   - {fileID: 2138721243}
+--- !u!114 &710900001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 35883995}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2cff048add70bb39fae135b71755bbfb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuardianesAmazonicos.Views.Mecanicas.MecanicaCosechaCanasta

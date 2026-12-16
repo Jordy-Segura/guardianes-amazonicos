@@ -17,12 +17,19 @@ namespace GuardianesAmazonicos.Presenters
 
         private AnimacionCrecimientoArboles _animacionArboles;
         private Coroutine _secuenciaAcierto;
+        private bool _arbolesYaSembradosEnVivo;
 
         protected override string EtiquetaLog => nameof(ProtegerHabitatArbolesPresenter);
+        public Sprite SpriteArbolCreciente => _spriteArbolCreciente;
 
         public void ConfigurarSpriteArbol(Sprite spriteArbol)
         {
             _spriteArbolCreciente = spriteArbol;
+        }
+
+        public void MarcarArbolesSembradosEnVivo(bool valor)
+        {
+            _arbolesYaSembradosEnVivo = valor;
         }
 
         protected override void Awake()
@@ -53,7 +60,7 @@ namespace GuardianesAmazonicos.Presenters
                 GuardarProgreso();
                 string felicitacion = GestorRetroalimentacionReto.ResolverFelicitacion(_configuracion.Felicitacion);
 
-                if (_animacionArboles != null)
+                if (!_arbolesYaSembradosEnVivo && _animacionArboles != null)
                 {
                     _animacionArboles.Reproducir(_vista.ObtenerMarcoEscena());
                 }
@@ -65,7 +72,7 @@ namespace GuardianesAmazonicos.Presenters
 
                 _vista.PermitirAvanzar(NavegacionNiveles.HaySiguiente(_configuracion.SiguienteEscena));
 
-                if (!Application.isPlaying)
+                if (!Application.isPlaying || _arbolesYaSembradosEnVivo)
                 {
                     _vista.MostrarCorrecta(indice, felicitacion);
                     return;

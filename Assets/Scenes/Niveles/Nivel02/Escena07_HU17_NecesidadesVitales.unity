@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 81767168}
   - component: {fileID: 81767167}
   - component: {fileID: 81767169}
+  - component: {fileID: 720700001}
   m_Layer: 0
   m_Name: BotonConfiguracion
   m_TagString: Untagged
@@ -7721,3 +7722,15 @@ SceneRoots:
   - {fileID: 964965250}
   - {fileID: 1190613249}
   - {fileID: 1505022717}
+--- !u!114 &720700001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 81767165}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 593bdd75f83a3f5e9cbc707b3290a4d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuardianesAmazonicos.Views.Mecanicas.MecanicaEntregarNecesidad
