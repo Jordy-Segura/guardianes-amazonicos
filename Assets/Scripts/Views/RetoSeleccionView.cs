@@ -5,6 +5,7 @@ using GuardianesAmazonicos.Presenters;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.Video;
 
@@ -175,6 +176,36 @@ namespace GuardianesAmazonicos.Views
             PanelConfiguracionAccesibilidad.AgregarBotonSalirEnCabecera(
                 raiz, _ref.botonRegresar, _ref.botonAvanzar, _ref.botonInicio, _ref.botonConfiguracion,
                 _ref.textoProgreso != null ? _ref.textoProgreso.font : null);
+            AsegurarMecanicaPorEscena();
+        }
+
+        private void AsegurarMecanicaPorEscena()
+        {
+            if (GetComponent<Mecanicas.MecanicaRetoBase>() != null ||
+                FindAnyObjectByType<Mecanicas.MecanicaRetoBase>() != null)
+            {
+                return;
+            }
+
+            string escena = SceneManager.GetActiveScene().name;
+            switch (escena)
+            {
+                case "Escena05_IdentificarJaguar":
+                    gameObject.AddComponent<Mecanicas.MecanicaLupaExplorador>();
+                    break;
+                case "Escena09_IdentificarPlatano":
+                    gameObject.AddComponent<Mecanicas.MecanicaCosechaCanasta>();
+                    break;
+                case "Escena01_ProtegerHabitatMono":
+                    gameObject.AddComponent<Mecanicas.MecanicaLimpiarHabitat>();
+                    break;
+                case "Escena07_HU17_NecesidadesVitales":
+                    gameObject.AddComponent<Mecanicas.MecanicaEntregarNecesidad>();
+                    break;
+                case "Escena10_HU21_ProtegerHabitatArboles":
+                    gameObject.AddComponent<Mecanicas.MecanicaReforestacionInteractiva>();
+                    break;
+            }
         }
 
         // ----- Estados visuales de la actividad -----

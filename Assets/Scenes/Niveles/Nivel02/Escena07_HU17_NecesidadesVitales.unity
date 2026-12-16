@@ -131,7 +131,6 @@ GameObject:
   - component: {fileID: 81767168}
   - component: {fileID: 81767167}
   - component: {fileID: 81767169}
-  - component: {fileID: 720700001}
   m_Layer: 0
   m_Name: BotonConfiguracion
   m_TagString: Untagged
@@ -5614,6 +5613,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 720700001}
   - component: {fileID: 1505022717}
   - component: {fileID: 1505022716}
   - component: {fileID: 1505022715}
@@ -7728,7 +7728,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 81767165}
+  m_GameObject: {fileID: 1505022713}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 593bdd75f83a3f5e9cbc707b3290a4d1, type: 3}

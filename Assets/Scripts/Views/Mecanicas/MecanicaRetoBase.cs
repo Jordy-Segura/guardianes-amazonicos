@@ -14,6 +14,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
     /// progreso, configuración y salida) mientras reemplaza la selección pasiva repetitiva por
     /// interacciones táctiles variadas.
     /// </summary>
+    [DefaultExecutionOrder(50)]
     public abstract class MecanicaRetoBase : MonoBehaviour
     {
         protected static readonly Color CremaPanel = new Color(1f, 0.985f, 0.92f, 0.96f);
@@ -36,12 +37,15 @@ namespace GuardianesAmazonicos.Views.Mecanicas
 
         protected virtual void Start()
         {
-            StartCoroutine(InicializarAlFinalDelPrimerFrame());
+            InicializarMecanica();
+            if (!_inicializada)
+            {
+                StartCoroutine(InicializarAlFinalDelPrimerFrame());
+            }
         }
 
         private IEnumerator InicializarAlFinalDelPrimerFrame()
         {
-            // Esperar un frame para que PresenterRetoBase.Start() y RetoSeleccionView.Start() concluyan
             yield return null;
             InicializarMecanica();
         }
@@ -50,7 +54,9 @@ namespace GuardianesAmazonicos.Views.Mecanicas
         {
             if (_inicializada) return;
             Presenter = GetComponent<PresenterRetoBase>();
+            if (Presenter == null) Presenter = FindAnyObjectByType<PresenterRetoBase>();
             Vista = GetComponent<RetoSeleccionView>();
+            if (Vista == null) Vista = FindAnyObjectByType<RetoSeleccionView>();
             if (Presenter == null || Vista == null || Configuracion == null) return;
 
             _inicializada = true;

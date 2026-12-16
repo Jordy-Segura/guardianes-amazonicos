@@ -4,6 +4,9 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 namespace GuardianesAmazonicos.Views.Mecanicas
 {
@@ -143,10 +146,8 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             float dt = Time.unscaledDeltaTime;
             float limiteX = Mathf.Max(140f, (_arena.rect.width * 0.5f) - 96f);
 
-            // Soporte de teclado (flechas o A/D)
-            float ejeTeclado = 0f;
-            if (Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A)) ejeTeclado -= 1f;
-            if (Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D)) ejeTeclado += 1f;
+            // Soporte de teclado compatible con Unity 6 Input System (flechas o A/D)
+            float ejeTeclado = LeerEjeHorizontalTeclado();
             if (Mathf.Abs(ejeTeclado) > 0.01f)
             {
                 _canastaXObjetivo += ejeTeclado * 620f * dt;
@@ -367,6 +368,23 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             }
             yield return new WaitForSecondsRealtime(PanelConfiguracionAccesibilidad.MovimientoReducidoActivo ? 0.2f : 0.75f);
             CompletarReto(_indicePlatano);
+        }
+
+        private static float LeerEjeHorizontalTeclado()
+        {
+            float eje = 0f;
+#if ENABLE_INPUT_SYSTEM
+            Keyboard kb = Keyboard.current;
+            if (kb != null)
+            {
+                if (kb.leftArrowKey.isPressed || kb.aKey.isPressed) eje -= 1f;
+                if (kb.rightArrowKey.isPressed || kb.dKey.isPressed) eje += 1f;
+            }
+#elif ENABLE_LEGACY_INPUT_MANAGER
+            if (Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A)) eje -= 1f;
+            if (Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D)) eje += 1f;
+#endif
+            return eje;
         }
 
         private sealed class ControladorCanastaPuntero : MonoBehaviour, IPointerMoveHandler, IPointerDownHandler
