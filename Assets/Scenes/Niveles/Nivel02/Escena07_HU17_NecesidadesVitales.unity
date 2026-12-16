@@ -2542,7 +2542,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Observa la tarjeta con frutas y hojas frescas que los animales pueden comer."
+  m_text: "Observa la tarjeta con pl\xE1tanos, papaya y frutas frescas que el mono puede comer."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -3169,7 +3169,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 1f7b70e6973e583488a00eb8e9c6bf63, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 22006bbf78a9857b9f4cbe741ae770f8, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -4069,7 +4069,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Los animales de la selva necesitan alimento, agua y un lugar seguro. \xBFCu\xE1l tarjeta muestra el alimento natural?"
+  m_text: "Los animales de la selva necesitan alimento, agua y un lugar seguro. \xBFQu\xE9 necesita este mono para alimentarse?"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -5639,88 +5639,88 @@ MonoBehaviour:
   _configuracion: {fileID: 11400000, guid: 96c41998ccbbf04f0262fd4a1eb1b29a, type: 2}
   _vista: {fileID: 1505022715}
   _rondas:
-  - pregunta: "Los animales de la selva necesitan alimento, agua y un lugar seguro. \xBFCu\xE1l tarjeta muestra el alimento natural?"
-    pista: "Observa la tarjeta con frutas y hojas frescas que los animales pueden comer."
-    explicacionCorrecta: "\xA1Muy bien! Las frutas y hojas frescas son el alimento que da energ\xEDa a los animales."
-    imagenAnimal: {fileID: 21300000, guid: 810a29d3ef5986148b3f371a2c2a5210, type: 3}
+  - pregunta: "Los animales de la selva necesitan alimento, agua y un lugar seguro. \xBFQu\xE9 necesita este mono para alimentarse?"
+    pista: "Observa la tarjeta con pl\xE1tanos, papaya y frutas frescas que el mono puede comer."
+    explicacionCorrecta: "\xA1Muy bien! Las frutas frescas de la selva son el alimento que da energ\xEDa al mono."
+    imagenAnimal: {fileID: 21300000, guid: 9d170c3024eeca87892fa0f8ab88bd95, type: 3}
     imagenesTarjetas:
     - {fileID: 21300000, guid: b77057839cdcbe07458f60bfb148b52a, type: 3}
     - {fileID: 21300000, guid: f725895b98c7f554fa9a2970e58dbe3a, type: 3}
-    - {fileID: 21300000, guid: 1f7b70e6973e583488a00eb8e9c6bf63, type: 3}
+    - {fileID: 21300000, guid: 22006bbf78a9857b9f4cbe741ae770f8, type: 3}
     etiquetasTarjetas:
-    - "Alimento natural"
-    - "Tirar basura"
-    - "Piedra"
+    - "Frutas de la selva"
+    - "Basura"
+    - "Jaula"
     indiceCorrecto: 0
     explicacionesIncorrectas:
     - 
-    - "La basura no es alimento y puede enfermar a los animales. Busca las frutas y hojas frescas."
-    - "La piedra no es alimento para los animales. Busca la tarjeta con frutas y hojas frescas."
+    - "La basura no es alimento y puede enfermar al mono. Busca las frutas frescas de la selva."
+    - "Una jaula no es alimento para el mono. Busca la tarjeta con frutas frescas de la selva."
     audioPregunta: {fileID: 8300000, guid: a0dce4910a0388195235a1b8e1b86a9e, type: 3}
     audioPista: {fileID: 8300000, guid: 44920f394247efaa8f99368aeca94faf, type: 3}
     audioAcierto: {fileID: 8300000, guid: d434f2b3dfea916a891651c81e953e06, type: 3}
     audioCorrecciones:
     - {fileID: 0}
     - {fileID: 8300000, guid: ec8ea332538017a677385435dc301392, type: 3}
-    - {fileID: 8300000, guid: fdca97ac529437a34b2391805b2bdfa3, type: 3}
+    - {fileID: 8300000, guid: 29520db5fd86ee90a26686b824184d94, type: 3}
     audioOpciones:
     - {fileID: 8300000, guid: 851068a12e1c486f7f91fed4b598a51e, type: 3}
-    - {fileID: 8300000, guid: b5987dd288a14c72a0cc9658124fb08b, type: 3}
-    - {fileID: 8300000, guid: 17f2530c51f16238fe7c9064d5655400, type: 3}
-  - pregunta: "\xA1Muy bien! Ahora observa a la tortuga. \xBFCu\xE1l tarjeta muestra el agua limpia que necesita para vivir?"
-    pista: "Busca la imagen donde se ve agua limpia y fresca del r\xEDo amaz\xF3nico."
-    explicacionCorrecta: "\xA1Excelente! El agua limpia del r\xEDo es vital para que los animales beban y vivan sanos."
+    - {fileID: 8300000, guid: 9521c86806ab1daf5d32cbae5f4ccaed, type: 3}
+    - {fileID: 8300000, guid: cb3c73fa866d919ffec397498de9f210, type: 3}
+  - pregunta: "\xA1Muy bien! Ahora observa a la tortuga. \xBFQu\xE9 necesita para hidratarse y vivir sana?"
+    pista: "Busca la tarjeta con el agua cristalina del r\xEDo amaz\xF3nico."
+    explicacionCorrecta: "\xA1Excelente! El agua limpia del r\xEDo es vital para que la tortuga y los animales vivan sanos."
     imagenAnimal: {fileID: 21300000, guid: 00f4c4051263cbb4fbb74e96b1fb09d6, type: 3}
     imagenesTarjetas:
-    - {fileID: 21300000, guid: 1f7b70e6973e583488a00eb8e9c6bf63, type: 3}
-    - {fileID: 21300000, guid: ff8011b12aeda344bab244317a256e54, type: 3}
     - {fileID: 21300000, guid: f725895b98c7f554fa9a2970e58dbe3a, type: 3}
+    - {fileID: 21300000, guid: 2cd56bfc6f9851381a215ac21b1b9e73, type: 3}
+    - {fileID: 21300000, guid: 22006bbf78a9857b9f4cbe741ae770f8, type: 3}
     etiquetasTarjetas:
-    - "Piedra"
+    - "Basura"
     - "Agua limpia"
-    - "Tirar basura"
+    - "Jaula"
     indiceCorrecto: 1
     explicacionesIncorrectas:
-    - "La piedra no hidrata a la tortuga. Busca la tarjeta con el agua limpia del r\xEDo."
+    - "La basura contamina el agua y lastima a la tortuga. Busca el agua limpia del r\xEDo."
     - 
-    - "La basura contamina el agua y hace da\xF1o a la tortuga. Busca el agua limpia del r\xEDo."
+    - "Una jaula no hidrata a la tortuga. Busca la tarjeta con agua limpia del r\xEDo."
     audioPregunta: {fileID: 8300000, guid: c536c20b55e64cd996dd5846033a98ca, type: 3}
     audioPista: {fileID: 8300000, guid: c27888578bfd8a7c8ca41247ce6f2221, type: 3}
     audioAcierto: {fileID: 8300000, guid: 9d53949c274e4e5d3f625b9670565d58, type: 3}
     audioCorrecciones:
-    - {fileID: 8300000, guid: fdca97ac529437a34b2391805b2bdfa3, type: 3}
-    - {fileID: 0}
     - {fileID: 8300000, guid: ec8ea332538017a677385435dc301392, type: 3}
+    - {fileID: 0}
+    - {fileID: 8300000, guid: 29520db5fd86ee90a26686b824184d94, type: 3}
     audioOpciones:
-    - {fileID: 8300000, guid: 17f2530c51f16238fe7c9064d5655400, type: 3}
+    - {fileID: 8300000, guid: 9521c86806ab1daf5d32cbae5f4ccaed, type: 3}
     - {fileID: 8300000, guid: c1960cb11706d712cca2d222226a8683, type: 3}
-    - {fileID: 8300000, guid: b5987dd288a14c72a0cc9658124fb08b, type: 3}
-  - pregunta: "\xA1Excelente! Por \xFAltimo, el jaguar necesita descansar protegido. \xBFCu\xE1l tarjeta muestra un lugar seguro en la selva?"
+    - {fileID: 8300000, guid: cb3c73fa866d919ffec397498de9f210, type: 3}
+  - pregunta: "\xA1Excelente! Por \xFAltimo, observa al jaguar. \xBFD\xF3nde tiene un lugar seguro para vivir?"
     pista: "Busca la tarjeta con \xE1rboles frondosos y sombra que brindan refugio seguro."
-    explicacionCorrecta: "\xA1Lo lograste! Un bosque tranquilo y frondoso es el lugar seguro que protege a los animales."
+    explicacionCorrecta: "\xA1Lo lograste! Un bosque tranquilo y frondoso es el lugar seguro que protege al jaguar."
     imagenAnimal: {fileID: 21300000, guid: 8e5d29d3ef5986148b3f371a2c2a5249, type: 3}
     imagenesTarjetas:
-    - {fileID: 21300000, guid: f725895b98c7f554fa9a2970e58dbe3a, type: 3}
+    - {fileID: 21300000, guid: 22006bbf78a9857b9f4cbe741ae770f8, type: 3}
     - {fileID: 21300000, guid: e493ac98972562042a3c14cecdc9d764, type: 3}
     - {fileID: 21300000, guid: f48f3fb5b4983c9fdf81326c55f8921f, type: 3}
     etiquetasTarjetas:
-    - "Tirar basura"
+    - "Jaula"
     - "Talar \xE1rboles"
     - "Lugar seguro"
     indiceCorrecto: 2
     explicacionesIncorrectas:
-    - "La basura contamina el bosque y lastima al jaguar. Busca el lugar seguro entre los \xE1rboles."
+    - "La jaula encierra al jaguar y no lo deja vivir libre. Busca el lugar seguro entre los \xE1rboles."
     - "Talar \xE1rboles destruye el hogar del jaguar. Busca el bosque frondoso que brinda refugio seguro."
     - 
     audioPregunta: {fileID: 8300000, guid: 9fccd31b6db36e3f589987622b3922e6, type: 3}
     audioPista: {fileID: 8300000, guid: 8ba40416a4907fc2c5d16543f386b204, type: 3}
     audioAcierto: {fileID: 8300000, guid: 45a463604489ccb703c86a7358ed9c20, type: 3}
     audioCorrecciones:
-    - {fileID: 8300000, guid: ec8ea332538017a677385435dc301392, type: 3}
+    - {fileID: 8300000, guid: 29520db5fd86ee90a26686b824184d94, type: 3}
     - {fileID: 8300000, guid: 4529ae20c35d7bac4a7dbe07ae339174, type: 3}
     - {fileID: 0}
     audioOpciones:
-    - {fileID: 8300000, guid: b5987dd288a14c72a0cc9658124fb08b, type: 3}
+    - {fileID: 8300000, guid: cb3c73fa866d919ffec397498de9f210, type: 3}
     - {fileID: 8300000, guid: 9a26b2207c8cc58e8441a29e51be6517, type: 3}
     - {fileID: 8300000, guid: e50d365734a6072aedd29e0d1be2277a, type: 3}
 --- !u!114 &1505022715
@@ -6993,7 +6993,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 810a29d3ef5986148b3f371a2c2a5210, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 9d170c3024eeca87892fa0f8ab88bd95, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
