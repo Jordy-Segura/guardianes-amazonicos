@@ -115,6 +115,7 @@ namespace GuardianesAmazonicos.Models
                 return false;
             }
 
+            _progreso.ObtenerNivel(1).Registrar(PuntoProgresoEscena);
             RespondidaCorrectamente = true;
             _progreso.totalPuntosProgreso = TotalPuntosProgreso;
             _progreso.puntoProgresoActual = Math.Max(_progreso.puntoProgresoActual, PuntoProgresoEscena);

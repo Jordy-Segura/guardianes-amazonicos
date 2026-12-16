@@ -41,7 +41,8 @@ namespace GuardianesAmazonicos.Models
 
             _progreso.bienvenidaSelvaCompletada = true;
             _progreso.aventuraIniciada = true;
-            _progreso.puntoProgresoActual = 1;
+            _progreso.ObtenerNivel(1).Registrar(1);
+            _progreso.puntoProgresoActual = Math.Max(_progreso.puntoProgresoActual, 1);
             _progreso.totalPuntosProgreso = TotalPuntosProgreso;
             _progreso.fechaInicioUtc = DateTime.UtcNow.ToString("O");
         }

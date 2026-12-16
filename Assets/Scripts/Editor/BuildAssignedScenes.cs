@@ -23,9 +23,14 @@ namespace GuardianesAmazonicos.Editor
         private const string ConfigJaguarPath = "Assets/Scripts/Models/NivelesData/RetoJaguar.asset";
         private const string ConfigPlatanoPath = "Assets/Scripts/Models/NivelesData/RetoPlatano.asset";
         private const string ConfigMonoCuriosoPath = "Assets/Scripts/Models/NivelesData/ProtegerHabitatMono.asset";
+        private const string ConfigGuacamayoHogarPath = "Assets/Scripts/Models/NivelesData/RetoHU14HogarGuacamayo.asset";
+        private const string ConfigBasuraSelvaPath = "Assets/Scripts/Models/NivelesData/RetoHU18BasuraSelva.asset";
         public const string SceneJaguarPath = "Assets/Scenes/Niveles/Nivel01/Escena05_IdentificarJaguar.unity";
         public const string ScenePlatanoPath = "Assets/Scenes/Niveles/Nivel01/Escena09_IdentificarPlatano.unity";
         public const string SceneMonoCuriosoPath = "Assets/Scenes/Niveles/Nivel02/Escena01_ProtegerHabitatMono.unity";
+        public const string SceneGuacamayoHogarPath = "Assets/Scenes/Niveles/Nivel02/Escena02_HU14_HogarGuacamayo.unity";
+        public const string SceneBasuraSelvaPath = "Assets/Scenes/Niveles/Nivel02/Escena06_HU18_BasuraSelva.unity";
+        public const string SceneRetoFinalPath = "Assets/Scenes/Niveles/Nivel02/Escena11_HU22_RetoIntegrador.unity";
 
         private const string FondoNivel1 = "Assets/Art/Backgrounds/Niveles/N1_Conozco_la_selva.png";
         private const string FondoNivel2 = "Assets/Art/Backgrounds/Niveles/N2_Cuido_los_animales.png";
@@ -218,7 +223,8 @@ namespace GuardianesAmazonicos.Editor
             mono.BienvenidaImagen = PlantillaUIBuilder.S(Escenas + "bienvenida_nivel_02.png");
             mono.BienvenidaAudio = PlantillaUIBuilder.Cargar<AudioClip>(Lectura + "lectura_02_00_bienvenida.wav");
             mono.BienvenidaVideoSenas = "senas_nivel_02_bienvenida.mp4";
-            mono.SiguienteEscena = string.Empty;
+            // El nivel 2 continúa en orden desde la escena 1 hacia HU-14 (escena 2).
+            mono.SiguienteEscena = "Escena02_HU14_HogarGuacamayo";
             mono.Fuente = PlantillaUIBuilder.Cargar<TMPro.TMP_FontAsset>(PlantillaUIBuilder.FUENTE);
             EditorUtility.SetDirty(mono);
 
@@ -233,6 +239,78 @@ namespace GuardianesAmazonicos.Editor
             PlantillaUIBuilder.Preparar();
             foreach (string ruta in RecursosNuevos) PlantillaUIBuilder.ImportarComoSprite(ruta);
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        }
+
+        [MenuItem("Guardianes/Generar HU-14 y HU-18 (Nivel 2)")]
+        public static void GenerarHU14YHU18()
+        {
+            PrepararRecursos();
+            RetoSeleccionConfiguracion hogar = CrearConfiguracion(ConfigGuacamayoHogarPath);
+            ConfigurarReto(hogar, 2, "Lee el texto y localiza el hogar del Guacamayo Lector. ¿Dónde vive?",
+                new[] { "En los árboles", "En el río", "Debajo de una piedra" }, 0,
+                "Busca el lugar alto donde las aves construyen su nido.",
+                "El Guacamayo Lector vive entre las ramas de los árboles.",
+                "¡Muy bien! Encontraste el hogar del Guacamayo Lector.", "HU11_Escena_Referencia.png", "senas_nivel_01_pregunta_03.mp4",
+                new[] { "respuesta_02_01_a.png", "respuesta_02_01_b.png", "respuesta_02_01_c.png" });
+            hogar.SiguienteEscena = "Escena04_HU15_JaguarBosque";
+            hogar.ImagenesOpciones = new[]
+            {
+                PlantillaUIBuilder.S("Assets/Art/Characters/Guacamayo.png"),
+                PlantillaUIBuilder.S("Assets/Art/Characters/Mono.png"),
+                PlantillaUIBuilder.S("Assets/Art/Characters/Tortuga.png")
+            };
+
+            RetoSeleccionConfiguracion basura = CrearConfiguracion(ConfigBasuraSelvaPath);
+            ConfigurarReto(basura, 6, "Observa la escena. ¿Qué acción ayuda a cuidar la selva cuando encuentras basura?",
+                new[] { "Recogerla y ponerla en su lugar", "Dejarla en el suelo", "Tirar más basura" }, 0,
+                "Elige la acción que deja la selva limpia y segura.",
+                "Recoger la basura mantiene limpio el hogar de los animales.",
+                "¡Excelente! Cuidaste la selva y sus animales.", "pregunta_02_01_escena.png", "senas_nivel_02_pregunta_01.mp4",
+                new[] { "respuesta_02_01_b.png", "respuesta_02_01_a.png", "respuesta_02_01_c.png" });
+            basura.SiguienteEscena = "Escena08_HU19_AnimalEscondido";
+
+            AssetDatabase.SaveAssets();
+            CrearEscena(SceneGuacamayoHogarPath, hogar);
+            CrearEscena(SceneBasuraSelvaPath, basura);
+            AgregarEscenasBuild(SceneGuacamayoHogarPath, SceneBasuraSelvaPath);
+            Debug.Log("HU-14 y HU-18 generadas con la plantilla estándar.");
+        }
+
+        [MenuItem("Guardianes/Generar HU-22 reto integrador final")]
+        public static void GenerarHU22()
+        {
+            Scene escena = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            PlantillaUIBuilder.CrearCamaraYEventos();
+            GameObject reto = new GameObject("RetoIntegradorFinal");
+            reto.AddComponent<RetoIntegradorFinalView>();
+            EditorSceneManager.SaveScene(escena, SceneRetoFinalPath);
+            AgregarEscenasBuild(SceneRetoFinalPath);
+            Debug.Log("HU-22 generada con cuatro opciones de selección múltiple.");
+        }
+
+        private static void ConfigurarReto(RetoSeleccionConfiguracion reto, int escena, string pregunta,
+            string[] opciones, int correcta, string pista, string explicacion, string felicitacion,
+            string imagenEscena, string videoSenas, string[] imagenes)
+        {
+            reto.Nivel = 2;
+            reto.NumeroEscena = escena;
+            reto.TituloNivel = "Nivel 2 • Cuido los animales";
+            reto.Pregunta = pregunta;
+            reto.Opciones = opciones;
+            reto.IndiceCorrecto = correcta;
+            reto.ExplicacionesIncorrectas = new[] { string.Empty, explicacion, explicacion };
+            reto.Pista = pista;
+            reto.Felicitacion = felicitacion;
+            reto.ImagenEscena = PlantillaUIBuilder.S(Escenas + imagenEscena);
+            reto.ImagenesOpciones = imagenes.Select(n => PlantillaUIBuilder.S(Respuestas + n)).ToArray();
+            reto.Fondo = PlantillaUIBuilder.S(FondoNivel2);
+            reto.Personaje = PlantillaUIBuilder.S(Explorador);
+            reto.PersonajeIncorrecto = PlantillaUIBuilder.S(ExploradorPreocupado);
+            reto.FotogramasCelebracion = CargarFotogramasExplorador();
+            reto.VideoSenas = videoSenas;
+            reto.MostrarBienvenida = false;
+            reto.Fuente = PlantillaUIBuilder.Cargar<TMPro.TMP_FontAsset>(PlantillaUIBuilder.FUENTE);
+            EditorUtility.SetDirty(reto);
         }
 
         /// <summary>Fotograma central del saludo (brazo levantado) para la bienvenida.</summary>
@@ -282,6 +360,7 @@ namespace GuardianesAmazonicos.Editor
         {
             Scene escena = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             PlantillaUIBuilder.CrearCamaraYEventos();
+            if (Camera.main != null) Camera.main.backgroundColor = new Color(0.12f, 0.48f, 0.62f);
 
             Canvas canvas = PlantillaUIBuilder.CrearCanvas("CanvasActividad");
             RetoSeleccionView.ReferenciasActividad r = new RetoSeleccionView.ReferenciasActividad();
@@ -386,11 +465,17 @@ namespace GuardianesAmazonicos.Editor
                 datos.FindProperty("_vista").objectReferenceValue == null)
                 throw new System.InvalidOperationException("La escena quedó sin referencias del reto: " + ruta);
 
+            RetoSeleccionConfiguracion configuracion =
+                datos.FindProperty("_configuracion").objectReferenceValue as RetoSeleccionConfiguracion;
             int tarjetas = escena.GetRootGameObjects()
                 .SelectMany(objeto => objeto.GetComponentsInChildren<Button>(true))
                 .Count(boton => boton.name.StartsWith("Respuesta"));
-            if (tarjetas != RetoSeleccionConfiguracion.CANTIDAD_OPCIONES)
-                throw new System.InvalidOperationException("La plantilla debe tener tres tarjetas de respuesta: " + ruta);
+            int esperadas = configuracion != null && configuracion.Opciones != null
+                ? configuracion.Opciones.Length
+                : RetoSeleccionConfiguracion.CANTIDAD_OPCIONES;
+            if (tarjetas != esperadas)
+                throw new System.InvalidOperationException(
+                    "La plantilla debe tener " + esperadas + " tarjetas de respuesta: " + ruta);
         }
 
         public static void AgregarEscenasBuild(params string[] rutas)
