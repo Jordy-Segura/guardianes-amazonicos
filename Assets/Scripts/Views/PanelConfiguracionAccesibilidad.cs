@@ -150,6 +150,137 @@ namespace GuardianesAmazonicos.Views
 #endif
         }
 
+        /// <summary>
+        /// Agrega el botón circular ilustrado de Salir en la esquina superior derecha
+        /// (mismo tamaño 84x84 y estilo que Regresar/Avanzar/Inicio/Configuración)
+        /// desplazando los 4 botones existentes 100 px a la izquierda para conservar el espaciado.
+        /// </summary>
+        public static void AgregarBotonSalirEnCabecera(
+            RectTransform raizCanvas,
+            Button botonRegresar,
+            Button botonAvanzar,
+            Button botonInicio,
+            Button botonConfiguracion,
+            TMP_FontAsset fuente = null)
+        {
+            if (botonConfiguracion == null) return;
+            Transform padreCabecera = botonConfiguracion.transform.parent;
+            if (padreCabecera == null || padreCabecera.Find("BotonSalir") != null) return;
+
+            MoverBotonCabecera(botonRegresar, 1406f);
+            MoverBotonCabecera(botonAvanzar, 1506f);
+            MoverBotonCabecera(botonInicio, 1606f);
+            MoverBotonCabecera(botonConfiguracion, 1706f);
+
+            RectTransform rectCfg = botonConfiguracion.transform as RectTransform;
+            GameObject goSalir = new GameObject("BotonSalir", typeof(RectTransform), typeof(Image), typeof(Button));
+            goSalir.transform.SetParent(padreCabecera, false);
+            RectTransform rectSalir = goSalir.transform as RectTransform;
+            rectSalir.anchorMin = rectCfg != null ? rectCfg.anchorMin : new Vector2(0f, 1f);
+            rectSalir.anchorMax = rectCfg != null ? rectCfg.anchorMax : new Vector2(0f, 1f);
+            rectSalir.pivot = rectCfg != null ? rectCfg.pivot : new Vector2(0f, 1f);
+            rectSalir.anchoredPosition = new Vector2(1806f, rectCfg != null ? rectCfg.anchoredPosition.y : -12f);
+            rectSalir.sizeDelta = rectCfg != null ? rectCfg.sizeDelta : new Vector2(84f, 84f);
+
+            Image imgSalir = goSalir.GetComponent<Image>();
+            Sprite spriteSalir = Resources.Load<Sprite>("UI/BotonSalir");
+            if (spriteSalir != null)
+            {
+                imgSalir.sprite = spriteSalir;
+                imgSalir.preserveAspect = true;
+                imgSalir.color = Color.white;
+            }
+            else
+            {
+                imgSalir.color = RojoSalir;
+            }
+
+            Button botonSalir = goSalir.GetComponent<Button>();
+            botonSalir.targetGraphic = imgSalir;
+
+            RectTransform contenedorModal = raizCanvas;
+            if (contenedorModal == null)
+            {
+                Canvas canvas = botonConfiguracion.GetComponentInParent<Canvas>();
+                contenedorModal = canvas != null ? canvas.rootCanvas.transform as RectTransform : padreCabecera as RectTransform;
+            }
+
+            GameObject modalSalir = null;
+            botonSalir.onClick.AddListener(() =>
+            {
+                if (modalSalir == null)
+                {
+                    modalSalir = ConstruirModalConfirmarSalir(contenedorModal, fuente);
+                }
+
+                if (modalSalir != null)
+                {
+                    modalSalir.transform.SetAsLastSibling();
+                    modalSalir.SetActive(true);
+                }
+            });
+        }
+
+        private static void MoverBotonCabecera(Button boton, float posX)
+        {
+            if (boton == null || !(boton.transform is RectTransform rect)) return;
+            rect.anchoredPosition = new Vector2(posX, rect.anchoredPosition.y);
+        }
+
+        private static GameObject ConstruirModalConfirmarSalir(RectTransform raiz, TMP_FontAsset fuente)
+        {
+            if (raiz == null) return null;
+            if (fuente == null) fuente = TMP_Settings.defaultFontAsset;
+
+            GameObject panelGo = new GameObject("PanelConfirmarSalir", typeof(RectTransform), typeof(Image));
+            panelGo.transform.SetParent(raiz, false);
+            RectTransform panel = panelGo.transform as RectTransform;
+            panel.anchorMin = Vector2.zero;
+            panel.anchorMax = Vector2.one;
+            panel.offsetMin = Vector2.zero;
+            panel.offsetMax = Vector2.zero;
+
+            Canvas canvasModal = panelGo.AddComponent<Canvas>();
+            canvasModal.overrideSorting = true;
+            canvasModal.sortingOrder = 60;
+            panelGo.AddComponent<GraphicRaycaster>();
+
+            Image fondo = panelGo.GetComponent<Image>();
+            fondo.color = FondoModal;
+            fondo.raycastTarget = true;
+
+            GameObject tarjetaGo = new GameObject("TarjetaConfirmarSalir", typeof(RectTransform), typeof(Image));
+            tarjetaGo.transform.SetParent(panel, false);
+            RectTransform tarjeta = tarjetaGo.transform as RectTransform;
+            tarjeta.anchorMin = new Vector2(0.5f, 0.5f);
+            tarjeta.anchorMax = new Vector2(0.5f, 0.5f);
+            tarjeta.pivot = new Vector2(0.5f, 0.5f);
+            tarjeta.anchoredPosition = Vector2.zero;
+            tarjeta.sizeDelta = new Vector2(740f, 340f);
+            tarjetaGo.GetComponent<Image>().color = FondoTarjeta;
+
+            Outline borde = tarjetaGo.AddComponent<Outline>();
+            borde.effectColor = new Color32(0xF4, 0xC6, 0x3E, 0xFF);
+            borde.effectDistance = new Vector2(4f, -4f);
+
+            CrearTexto(tarjeta, "TituloSalir", "¿SALIR DEL JUEGO?", new Vector2(0f, -34f), new Vector2(740f, 60f),
+                36f, Tinta, TextAlignmentOptions.Center, fuente);
+            CrearTexto(tarjeta, "MensajeSalir", "Tu avance queda guardado.\n¿Seguro que deseas cerrar el juego?",
+                new Vector2(40f, -108f), new Vector2(660f, 88f), 24f, new Color(0.24f, 0.30f, 0.26f, 1f),
+                TextAlignmentOptions.Center, fuente);
+
+            Button botonSeguir = CrearBoton(tarjeta, "SeguirJugando", "SEGUIR JUGANDO",
+                new Vector2(56f, -226f), new Vector2(300f, 76f), fuente, VerdeBoton);
+            botonSeguir.onClick.AddListener(() => panelGo.SetActive(false));
+
+            Button botonConfirmar = CrearBoton(tarjeta, "ConfirmarSalirJuego", "SÍ, SALIR",
+                new Vector2(384f, -226f), new Vector2(300f, 76f), fuente, RojoSalir);
+            botonConfirmar.onClick.AddListener(SalirDelJuego);
+
+            panelGo.SetActive(false);
+            return panelGo;
+        }
+
         /// <summary>Aplica las preferencias guardadas al audio y a las animaciones actuales.</summary>
         public static void AplicarPreferencias(AudioSource fuenteAudio)
         {

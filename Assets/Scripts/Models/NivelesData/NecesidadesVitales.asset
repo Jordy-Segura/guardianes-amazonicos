@@ -24,7 +24,7 @@ MonoBehaviour:
   - "Lugar seguro"
   _imagenesOpciones:
   - {fileID: 21300000, guid: b77057839cdcbe07458f60bfb148b52a, type: 3}
-  - {fileID: 21300000, guid: 99092e7ff61eefcdce87ab8e861c00ec, type: 3}
+  - {fileID: 21300000, guid: f725895b98c7f554fa9a2970e58dbe3a, type: 3}
   - {fileID: 21300000, guid: f48f3fb5b4983c9fdf81326c55f8921f, type: 3}
   _indiceCorrecto: 0
   _explicacionesIncorrectas:
@@ -33,7 +33,7 @@ MonoBehaviour:
   - "El lugar seguro es importante, pero ahora buscamos el alimento natural del mono."
   _pista: "Observa la tarjeta con frutas y hojas frescas que los animales pueden comer."
   _felicitacion: "\xA1Muy bien! Las frutas y hojas frescas son el alimento que da energ\xEDa a los animales de la selva."
-  _imagenEscena: {fileID: 21300000, guid: 2999d199e58f48348869005c2e815d0e, type: 3}
+  _imagenEscena: {fileID: 21300000, guid: ac457869539da904995d86d38870d3c0, type: 3}
   _mostrarImagenEscena: 1
   _elementoEscena: {fileID: 0}
   _rectElementoEscena:
@@ -99,7 +99,7 @@ MonoBehaviour:
   _bienvenidaNombreNivel: "\xBFQu\xE9 necesitan los animales?"
   _bienvenidaSaludo: "\xA1Hola, guardi\xE1n!"
   _bienvenidaDescripcion: "Todos los animales de la selva necesitan alimento, agua limpia y un lugar seguro para vivir. \xA1Vamos a descubrir cada necesidad!"
-  _bienvenidaImagen: {fileID: 21300000, guid: 2999d199e58f48348869005c2e815d0e, type: 3}
+  _bienvenidaImagen: {fileID: 21300000, guid: ac457869539da904995d86d38870d3c0, type: 3}
   _bienvenidaAudio: {fileID: 8300000, guid: fb8ab1884216c3720aa4df549519f4aa, type: 3}
   _bienvenidaVideoSenas: senas_nivel_02_pregunta_07.mp4
   _fuente: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -114,7 +114,7 @@ MonoBehaviour:
   - "Lugar seguro"
   imagenes:
   - {fileID: 21300000, guid: b77057839cdcbe07458f60bfb148b52a, type: 3}
-  - {fileID: 21300000, guid: 99092e7ff61eefcdce87ab8e861c00ec, type: 3}
+  - {fileID: 21300000, guid: f725895b98c7f554fa9a2970e58dbe3a, type: 3}
   - {fileID: 21300000, guid: f48f3fb5b4983c9fdf81326c55f8921f, type: 3}
   atlasDosPorDos: {fileID: 0}
   indiceCorrecto: 0
@@ -127,6 +127,6 @@ MonoBehaviour:
   siguienteEscena: Escena08_HU19_AnimalEscondido
   textoContinuar: SIGUIENTE NECESIDAD
   fondo: {fileID: 21300000, guid: d84eb283f1f0456bfce04484df0c7bd9, type: 3}
-  imagenEscena: {fileID: 21300000, guid: 2999d199e58f48348869005c2e815d0e, type: 3}
+  imagenEscena: {fileID: 21300000, guid: ac457869539da904995d86d38870d3c0, type: 3}
   explorador: {fileID: 21300000, guid: 2c32b3bf6bcfade558e5cfe00634d3b2, type: 3}
   fuente: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

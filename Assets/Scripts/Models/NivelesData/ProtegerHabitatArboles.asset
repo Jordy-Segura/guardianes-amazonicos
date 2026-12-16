@@ -23,8 +23,8 @@ MonoBehaviour:
   - "Talar \xE1rboles"
   - "Arrojar desechos al r\xEDo"
   _imagenesOpciones:
-  - {fileID: 21300000, guid: 17d66405960661e425602041d1ee824a, type: 3}
-  - {fileID: 21300000, guid: 36d995858516f9bff9cbd1561e810759, type: 3}
+  - {fileID: 21300000, guid: ff47baf75c4cbf249b050cfe78e50b3b, type: 3}
+  - {fileID: 21300000, guid: e493ac98972562042a3c14cecdc9d764, type: 3}
   - {fileID: 21300000, guid: f9627fd80268e4e84b5d2a6f0319bdd7, type: 3}
   _indiceCorrecto: 0
   _explicacionesIncorrectas:
@@ -113,8 +113,8 @@ MonoBehaviour:
   - "Talar \xE1rboles"
   - "Arrojar desechos al r\xEDo"
   imagenes:
-  - {fileID: 21300000, guid: 17d66405960661e425602041d1ee824a, type: 3}
-  - {fileID: 21300000, guid: 36d995858516f9bff9cbd1561e810759, type: 3}
+  - {fileID: 21300000, guid: ff47baf75c4cbf249b050cfe78e50b3b, type: 3}
+  - {fileID: 21300000, guid: e493ac98972562042a3c14cecdc9d764, type: 3}
   - {fileID: 21300000, guid: f9627fd80268e4e84b5d2a6f0319bdd7, type: 3}
   atlasDosPorDos: {fileID: 0}
   indiceCorrecto: 0

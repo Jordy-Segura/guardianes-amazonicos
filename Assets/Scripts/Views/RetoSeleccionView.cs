@@ -94,7 +94,6 @@ namespace GuardianesAmazonicos.Views
         [SerializeField] private ReferenciasActividad _ref = new ReferenciasActividad();
 
         private readonly ControladorVideoSenas _controladorVideo = new ControladorVideoSenas();
-        private RecuadroSenasFlotante _recuadroSenas;
         private UnityAction[] _accionesTarjetas;
         private Coroutine _celebracion;
         private Coroutine _reaccionIncorrecta;
@@ -122,9 +121,7 @@ namespace GuardianesAmazonicos.Views
 
         public bool BienvenidaVisible => _ref.estadoBienvenida != null && _ref.estadoBienvenida.activeSelf;
         public bool PistaVisible => _ref.panelPista != null && _ref.panelPista.activeSelf;
-        public bool SenasVisibles =>
-            (_recuadroSenas != null && _recuadroSenas.Visible) ||
-            (_ref.panelSenas != null && _ref.panelSenas.activeSelf);
+        public bool SenasVisibles => _ref.panelSenas != null && _ref.panelSenas.activeSelf;
         public bool RespuestaIncorrectaVisible => _enEstadoIncorrecto;
         public bool EstadoCorrectoVisible => _ref.estadoCorrecto != null && _ref.estadoCorrecto.activeSelf;
         public bool AudioReproduciendose => _ref.fuenteAudio != null && _ref.fuenteAudio.isPlaying;
@@ -164,7 +161,6 @@ namespace GuardianesAmazonicos.Views
         {
             DesregistrarEventos();
             DetenerAudio();
-            OcultarRecuadroSenas();
             _controladorVideo.Detener(_ref.reproductorSenas, _ref.pantallaVideo);
         }
 
@@ -175,13 +171,16 @@ namespace GuardianesAmazonicos.Views
             ConstructorInterfazReto.AjustarTarjetasSinTexto(_ref.tarjetas, cfg);
             ConstructorInterfazReto.UnificarTipografiaYEstilo(this, _ref, cfg != null ? cfg.Fuente : null);
             PanelConfiguracionAccesibilidad.AplicarPreferencias(_ref.fuenteAudio);
+            RectTransform raiz = _ref.capaBase != null ? _ref.capaBase.transform.parent as RectTransform : transform as RectTransform;
+            PanelConfiguracionAccesibilidad.AgregarBotonSalirEnCabecera(
+                raiz, _ref.botonRegresar, _ref.botonAvanzar, _ref.botonInicio, _ref.botonConfiguracion,
+                _ref.textoProgreso != null ? _ref.textoProgreso.font : null);
         }
 
         // ----- Estados visuales de la actividad -----
 
         public void MostrarBienvenida(bool visible)
         {
-            OcultarRecuadroSenas();
             ControladorAudioReto.Activar(_ref.estadoBienvenida, visible);
             if (_ref.animacionBienvenida != null)
             {
@@ -239,7 +238,6 @@ namespace GuardianesAmazonicos.Views
 
         public void MostrarCorrecta(int indice, string felicitacion)
         {
-            OcultarRecuadroSenas();
             PermitirBotonesDeApoyoSobreModal(true);
             DesactivarRaycastFondo(_ref.estadoCorrecto, "ResplandorVerde", "FondoResplandor");
             PrepararTarjetas(INDICE_SIN_SELECCION, INDICE_SIN_SELECCION, indice, false);
@@ -392,28 +390,13 @@ namespace GuardianesAmazonicos.Views
         {
             if (!visible)
             {
-                OcultarRecuadroSenas();
                 _controladorVideo.Detener(_ref.reproductorSenas, _ref.pantallaVideo);
-                if (_ref.panelSenas != null && _ref.panelSenas.activeSelf)
-                {
-                    BloquearCapaBase(false);
-                    ControladorAudioReto.Activar(_ref.panelSenas, false);
-                }
+                if (SenasVisibles) BloquearCapaBase(false);
+                ControladorAudioReto.Activar(_ref.panelSenas, false);
                 return;
             }
 
             if (PistaVisible) MostrarPista(false);
-
-            TMP_FontAsset fuente = _ref.textoProgreso != null ? _ref.textoProgreso.font : null;
-            _recuadroSenas = RecuadroSenasFlotante.ObtenerOCrear(transform, fuente, AlCerrarRecuadroSenas);
-            if (_recuadroSenas != null)
-            {
-                ControladorAudioReto.Activar(_ref.panelSenas, false);
-                _recuadroSenas.Mostrar(archivoVideo, BienvenidaVisible);
-                ControladorAudioReto.AplicarEstiloBotonLectura(_ref.botonSenas, true);
-                return;
-            }
-
             PermitirBotonesDeApoyoSobreModal(false);
             ControladorAudioReto.Activar(_ref.panelPista, false);
             ControladorAudioReto.Activar(_ref.panelSenas, true);
@@ -426,25 +409,8 @@ namespace GuardianesAmazonicos.Views
             ControladorAudioReto.EnfocarControl(disponible ? _ref.botonReproducirSenas : _ref.botonCerrarSenas);
         }
 
-        private void OcultarRecuadroSenas()
-        {
-            if (_recuadroSenas != null) _recuadroSenas.Ocultar();
-            ControladorAudioReto.AplicarEstiloBotonLectura(_ref.botonSenas, false);
-        }
-
-        private void AlCerrarRecuadroSenas()
-        {
-            ControladorAudioReto.AplicarEstiloBotonLectura(_ref.botonSenas, false);
-        }
-
         public void AlternarVideo()
         {
-            if (_recuadroSenas != null && _recuadroSenas.Visible)
-            {
-                _recuadroSenas.AlternarPausa();
-                return;
-            }
-
             _controladorVideo.AlternarReproduccion(_ref.reproductorSenas, _ref.pantallaVideo, _ref.textoEstadoSenas);
         }
 
@@ -469,8 +435,6 @@ namespace GuardianesAmazonicos.Views
                 CerrarConfiguracion();
                 return;
             }
-
-            OcultarRecuadroSenas();
 
             if (_panelConfiguracion == null)
             {

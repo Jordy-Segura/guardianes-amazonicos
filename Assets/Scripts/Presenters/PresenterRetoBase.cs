@@ -242,13 +242,8 @@ namespace GuardianesAmazonicos.Presenters
 
         protected void AbrirSenas()
         {
-            if (_vista.SenasVisibles)
-            {
-                CerrarSenas();
-                return;
-            }
-
             string video = _vista.BienvenidaVisible ? _configuracion.BienvenidaVideoSenas : _configuracion.VideoSenas;
+            _vista.DetenerAudio();
             _vista.MostrarSenas(true, video);
         }
 

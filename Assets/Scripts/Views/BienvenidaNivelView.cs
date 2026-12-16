@@ -43,7 +43,6 @@ namespace GuardianesAmazonicos.Views
         [SerializeField] private AnimacionPersonajePNG _animacionPersonaje;
 
         private readonly ControladorVideoSenas _controladorVideo = new ControladorVideoSenas();
-        private RecuadroSenasFlotante _recuadroSenas;
         private GameObject _panelConfiguracion;
 
         public event Action OnComenzarSolicitado;
@@ -84,7 +83,6 @@ namespace GuardianesAmazonicos.Views
             ControladorAudioReto.Olvidar(_botonConfiguracion, EmitirConfiguracion);
 
             ControladorAudioReto.Detener(_fuenteAudio);
-            OcultarRecuadroSenas();
             _controladorVideo.Detener(_reproductorSenas, _pantallaVideo);
         }
 
@@ -99,53 +97,12 @@ namespace GuardianesAmazonicos.Views
                 ControladorAudioReto.Reproducir(_fuenteAudio, _fuenteAudio.clip);
             }
 
+            RectTransform raiz = _capaBase != null ? _capaBase.transform.parent as RectTransform : transform as RectTransform;
+            PanelConfiguracionAccesibilidad.AgregarBotonSalirEnCabecera(
+                raiz, _botonRegresar, _botonAvanzar, _botonInicio, _botonConfiguracion,
+                _textoProgreso != null ? _textoProgreso.font : null);
+
             ControladorAudioReto.EnfocarControl(_botonComenzar);
-            CrearBotonSalirEnInicio();
-        }
-
-        private void CrearBotonSalirEnInicio()
-        {
-            if (SceneManager.GetActiveScene().buildIndex != 0) return;
-            RectTransform padre = _capaBase != null ? _capaBase.transform as RectTransform : transform as RectTransform;
-            if (padre == null || padre.Find("BotonSalirJuego") != null) return;
-
-            TMP_FontAsset fuente = _textoProgreso != null ? _textoProgreso.font : TMP_Settings.defaultFontAsset;
-            GameObject go = new GameObject("BotonSalirJuego", typeof(RectTransform), typeof(Image), typeof(Button));
-            go.transform.SetParent(padre, false);
-            RectTransform rect = go.transform as RectTransform;
-            rect.anchorMin = new Vector2(1f, 0f);
-            rect.anchorMax = new Vector2(1f, 0f);
-            rect.pivot = new Vector2(1f, 0f);
-            rect.anchoredPosition = new Vector2(-36f, 28f);
-            rect.sizeDelta = new Vector2(190f, 64f);
-
-            Image img = go.GetComponent<Image>();
-            img.color = new Color32(0xC2, 0x3B, 0x2E, 0xFF);
-
-            Outline borde = go.AddComponent<Outline>();
-            borde.effectColor = new Color32(0xF4, 0xC6, 0x3E, 0xFF);
-            borde.effectDistance = new Vector2(3f, -3f);
-
-            Button boton = go.GetComponent<Button>();
-            boton.targetGraphic = img;
-            boton.onClick.AddListener(MostrarConfiguracion);
-
-            GameObject goTxt = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI));
-            goTxt.transform.SetParent(rect, false);
-            RectTransform rt = goTxt.transform as RectTransform;
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.offsetMin = Vector2.zero;
-            rt.offsetMax = Vector2.zero;
-
-            TMP_Text tmp = goTxt.GetComponent<TextMeshProUGUI>();
-            if (fuente != null) tmp.font = fuente;
-            tmp.text = "Salir";
-            tmp.fontSize = 28f;
-            tmp.fontStyle = FontStyles.Bold;
-            tmp.color = Color.white;
-            tmp.alignment = TextAlignmentOptions.Center;
-            tmp.raycastTarget = false;
         }
 
         public void MostrarProgreso(int escenaActual, int totalEscenas)
@@ -164,7 +121,6 @@ namespace GuardianesAmazonicos.Views
 
         public void MostrarConfiguracion()
         {
-            OcultarRecuadroSenas();
             if (_panelConfiguracion == null)
             {
                 RectTransform raiz = _capaBase != null ? _capaBase.transform.parent as RectTransform : transform as RectTransform;
@@ -214,22 +170,6 @@ namespace GuardianesAmazonicos.Views
 
         public void MostrarPanelSenas()
         {
-            if (_recuadroSenas != null && _recuadroSenas.Visible)
-            {
-                CerrarPanelSenas();
-                return;
-            }
-
-            TMP_FontAsset fuente = _textoProgreso != null ? _textoProgreso.font : null;
-            _recuadroSenas = RecuadroSenasFlotante.ObtenerOCrear(transform, fuente, AlCerrarRecuadroSenas);
-            if (_recuadroSenas != null)
-            {
-                ControladorAudioReto.Activar(_panelSenas, false);
-                _recuadroSenas.Mostrar(ResolverArchivoVideoSenas(), true);
-                ControladorAudioReto.AplicarEstiloBotonLectura(_botonSenas, true);
-                return;
-            }
-
             DetenerAudio();
             ControladorAudioReto.Activar(_panelSenas, true);
             BloquearCapaBase(true);
@@ -243,35 +183,14 @@ namespace GuardianesAmazonicos.Views
 
         public void CerrarPanelSenas()
         {
-            OcultarRecuadroSenas();
             _controladorVideo.Detener(_reproductorSenas, _pantallaVideo);
-            if (_panelSenas != null && _panelSenas.activeSelf)
-            {
-                ControladorAudioReto.Activar(_panelSenas, false);
-                BloquearCapaBase(false);
-            }
+            ControladorAudioReto.Activar(_panelSenas, false);
+            BloquearCapaBase(false);
             ControladorAudioReto.EnfocarControl(_botonComenzar);
-        }
-
-        private void OcultarRecuadroSenas()
-        {
-            if (_recuadroSenas != null) _recuadroSenas.Ocultar();
-            ControladorAudioReto.AplicarEstiloBotonLectura(_botonSenas, false);
-        }
-
-        private void AlCerrarRecuadroSenas()
-        {
-            ControladorAudioReto.AplicarEstiloBotonLectura(_botonSenas, false);
         }
 
         public void ReproducirVideoSenas()
         {
-            if (_recuadroSenas != null && _recuadroSenas.Visible)
-            {
-                _recuadroSenas.AlternarPausa();
-                return;
-            }
-
             _controladorVideo.AlternarReproduccion(_reproductorSenas, _pantallaVideo, _textoEstadoSenas);
         }
 
