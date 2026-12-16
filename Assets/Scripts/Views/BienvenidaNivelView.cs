@@ -89,6 +89,7 @@ namespace GuardianesAmazonicos.Views
         private void Start()
         {
             PanelConfiguracionAccesibilidad.AplicarPreferencias(_fuenteAudio);
+            UnificarTipografia();
             if (_animacionPersonaje != null) _animacionPersonaje.ReproducirContinuo();
             ControladorAudioReto.AplicarEstiloBotonLectura(_botonAudio, RetoSeleccionView.ModoLecturaActivo);
 
@@ -103,6 +104,24 @@ namespace GuardianesAmazonicos.Views
                 _textoProgreso != null ? _textoProgreso.font : null);
 
             ControladorAudioReto.EnfocarControl(_botonComenzar);
+        }
+
+        private void UnificarTipografia()
+        {
+            TMP_FontAsset fuenteOficial = EstiloInterfazJuego.ResolverFuenteOficial(
+                _textoProgreso != null ? _textoProgreso.font : null);
+            if (fuenteOficial == null) return;
+
+            Canvas canvas = GetComponentInChildren<Canvas>(true);
+            if (canvas == null && _capaBase != null) canvas = _capaBase.GetComponentInParent<Canvas>();
+            if (canvas == null) return;
+
+            foreach (TMP_Text tmp in canvas.GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (tmp == null) continue;
+                tmp.font = fuenteOficial;
+                if (tmp.overflowMode == TextOverflowModes.Ellipsis) tmp.overflowMode = TextOverflowModes.Truncate;
+            }
         }
 
         public void MostrarProgreso(int escenaActual, int totalEscenas)

@@ -22,10 +22,11 @@ namespace GuardianesAmazonicos.Views
         private const string RUTA_BOTON_VERDE = "UI/BotonPildoraVerde";
         private const string RUTA_BOTON_ROJO = "UI/BotonPildoraRoja";
         private const string RUTA_BOTON_DORADO = "UI/BotonPildoraDorada";
+        private const string RUTA_FUENTE_OFICIAL = "Fonts & Materials/LiberationSans SDF";
 
         public static readonly Color FondoOscurecido = new Color(0.03f, 0.12f, 0.08f, 0.72f);
-        public static readonly Color TintaOscura = new Color32(0x1E, 0x35, 0x1E, 0xFF);
-        public static readonly Color TintaSuave = new Color32(0x3B, 0x4E, 0x3A, 0xFF);
+        public static readonly Color TintaOscura = new Color32(0x24, 0x1B, 0x0E, 0xFF);
+        public static readonly Color TintaSuave = new Color32(0x3B, 0x33, 0x26, 0xFF);
         public static readonly Color VerdeRespaldo = new Color(0.16f, 0.56f, 0.22f, 1f);
         public static readonly Color RojoRespaldo = new Color(0.80f, 0.24f, 0.18f, 1f);
         public static readonly Color DoradoRespaldo = new Color(0.92f, 0.68f, 0.14f, 1f);
@@ -34,6 +35,19 @@ namespace GuardianesAmazonicos.Views
         private static Sprite _botonVerde;
         private static Sprite _botonRojo;
         private static Sprite _botonDorado;
+        private static TMP_FontAsset _fuenteOficial;
+
+        /// <summary>Devuelve siempre la tipografía oficial unificada del juego (LiberationSans SDF).</summary>
+        public static TMP_FontAsset ResolverFuenteOficial(TMP_FontAsset preferida = null)
+        {
+            if (_fuenteOficial == null)
+            {
+                _fuenteOficial = Resources.Load<TMP_FontAsset>(RUTA_FUENTE_OFICIAL);
+            }
+
+            if (_fuenteOficial != null) return _fuenteOficial;
+            return preferida != null ? preferida : TMP_Settings.defaultFontAsset;
+        }
 
         public static GameObject CrearContenedorModal(
             RectTransform raiz,
@@ -172,7 +186,8 @@ namespace GuardianesAmazonicos.Views
 
             TMP_Text tmp = go.GetComponent<TextMeshProUGUI>();
             tmp.text = texto;
-            if (fuente != null) tmp.font = fuente;
+            TMP_FontAsset fuenteFinal = ResolverFuenteOficial(fuente);
+            if (fuenteFinal != null) tmp.font = fuenteFinal;
             tmp.fontSize = tamanoFuente;
             tmp.fontSizeMin = 14f;
             tmp.fontSizeMax = tamanoFuente;
@@ -180,7 +195,7 @@ namespace GuardianesAmazonicos.Views
             tmp.overflowMode = TextOverflowModes.Truncate;
             tmp.color = color;
             tmp.alignment = alineacion;
-            tmp.fontStyle = FontStyles.Bold;
+            tmp.fontStyle = relativo ? FontStyles.Bold : FontStyles.Normal;
             tmp.raycastTarget = false;
             return tmp;
         }

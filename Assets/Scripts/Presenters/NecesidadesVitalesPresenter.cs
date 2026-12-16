@@ -36,7 +36,7 @@ namespace GuardianesAmazonicos.Presenters
 
         private int _indiceRonda;
 
-        protected override bool PermitirBienvenida => true;
+        protected override bool PermitirBienvenida => false;
         protected override string EtiquetaLog => nameof(NecesidadesVitalesPresenter);
 
         public void ConfigurarRondas(RondaNecesidad[] rondas)

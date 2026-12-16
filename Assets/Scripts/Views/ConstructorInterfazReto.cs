@@ -81,9 +81,8 @@ namespace GuardianesAmazonicos.Views
             RetoSeleccionView.ReferenciasActividad referencias,
             TMP_FontAsset fuentePreferida)
         {
-            TMP_FontAsset fuente = fuentePreferida != null
-                ? fuentePreferida
-                : (referencias.textoProgreso != null ? referencias.textoProgreso.font : null);
+            TMP_FontAsset fuente = EstiloInterfazJuego.ResolverFuenteOficial(
+                fuentePreferida != null ? fuentePreferida : (referencias.textoProgreso != null ? referencias.textoProgreso.font : null));
 
             if (referencias.botonRegresar != null && !referencias.botonRegresar.gameObject.activeSelf)
             {

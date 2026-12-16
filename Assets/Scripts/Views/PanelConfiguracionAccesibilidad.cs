@@ -23,13 +23,14 @@ namespace GuardianesAmazonicos.Views
             TMP_FontAsset fuente = null)
         {
             if (raiz == null) return null;
-            if (fuente == null) fuente = TMP_Settings.defaultFontAsset;
+            fuente = EstiloInterfazJuego.ResolverFuenteOficial(fuente);
 
             GameObject panelGo = EstiloInterfazJuego.CrearContenedorModal(
                 raiz, "PanelConfiguracion", "TarjetaConfiguracion", new Vector2(920f, 670f), 55, out RectTransform tarjeta);
 
-            EstiloInterfazJuego.CrearTexto(tarjeta, "Titulo", "CONFIGURACIÓN", new Vector2(80f, -44f), new Vector2(760f, 64f),
-                40f, EstiloInterfazJuego.TintaOscura, TextAlignmentOptions.Center, fuente);
+            TMP_Text titulo = EstiloInterfazJuego.CrearTexto(tarjeta, "Titulo", "Configuración", new Vector2(80f, -44f), new Vector2(760f, 64f),
+                42f, EstiloInterfazJuego.TintaOscura, TextAlignmentOptions.Center, fuente);
+            titulo.fontStyle = FontStyles.Bold;
             EstiloInterfazJuego.CrearTexto(tarjeta, "Subtitulo", "Ajusta la experiencia a tus necesidades",
                 new Vector2(80f, -110f), new Vector2(760f, 44f), 22f, EstiloInterfazJuego.TintaSuave,
                 TextAlignmentOptions.Center, fuente);
@@ -220,13 +221,14 @@ namespace GuardianesAmazonicos.Views
         private static GameObject ConstruirModalConfirmarSalir(RectTransform raiz, TMP_FontAsset fuente)
         {
             if (raiz == null) return null;
-            if (fuente == null) fuente = TMP_Settings.defaultFontAsset;
+            fuente = EstiloInterfazJuego.ResolverFuenteOficial(fuente);
 
             GameObject panelGo = EstiloInterfazJuego.CrearContenedorModal(
                 raiz, "PanelConfirmarSalir", "TarjetaConfirmarSalir", new Vector2(780f, 410f), 60, out RectTransform tarjeta);
 
-            EstiloInterfazJuego.CrearTexto(tarjeta, "TituloSalir", "¿SALIR DEL JUEGO?", new Vector2(70f, -54f),
-                new Vector2(640f, 64f), 38f, EstiloInterfazJuego.TintaOscura, TextAlignmentOptions.Center, fuente);
+            TMP_Text tituloSalir = EstiloInterfazJuego.CrearTexto(tarjeta, "TituloSalir", "¿Salir del juego?", new Vector2(70f, -54f),
+                new Vector2(640f, 64f), 40f, EstiloInterfazJuego.TintaOscura, TextAlignmentOptions.Center, fuente);
+            tituloSalir.fontStyle = FontStyles.Bold;
             EstiloInterfazJuego.CrearTexto(tarjeta, "MensajeSalir", "Tu avance queda guardado.\n¿Seguro que deseas cerrar el juego?",
                 new Vector2(70f, -134f), new Vector2(640f, 92f), 25f, EstiloInterfazJuego.TintaSuave,
                 TextAlignmentOptions.Center, fuente);
