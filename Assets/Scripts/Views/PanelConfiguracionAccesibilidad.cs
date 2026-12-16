@@ -21,6 +21,8 @@ namespace GuardianesAmazonicos.Views
         private static readonly Color FondoModal = new Color(0.03f, 0.10f, 0.08f, 0.72f);
         private static readonly Color FondoTarjeta = new Color(1f, 0.972f, 0.91f, 1f);
         private static readonly Color VerdeBoton = new Color(0.16f, 0.42f, 0.24f, 1f);
+        private static readonly Color RojoSalir = new Color(0.76f, 0.23f, 0.18f, 1f);
+        private static readonly Color GrisCancelar = new Color(0.42f, 0.46f, 0.43f, 1f);
         private static readonly Color Tinta = new Color(0.12f, 0.18f, 0.14f, 1f);
         private static readonly Color TextoBoton = Color.white;
 
@@ -57,7 +59,7 @@ namespace GuardianesAmazonicos.Views
             tarjeta.anchorMax = new Vector2(0.5f, 0.5f);
             tarjeta.pivot = new Vector2(0.5f, 0.5f);
             tarjeta.anchoredPosition = Vector2.zero;
-            tarjeta.sizeDelta = new Vector2(900f, 620f);
+            tarjeta.sizeDelta = new Vector2(900f, 680f);
             tarjetaGo.GetComponent<Image>().color = FondoTarjeta;
 
             CrearTexto(tarjeta, "Titulo", "CONFIGURACIÓN", new Vector2(0f, -28f), new Vector2(900f, 70f),
@@ -99,7 +101,7 @@ namespace GuardianesAmazonicos.Views
                 });
 
             Button cerrar = CrearBoton(tarjeta, "CerrarConfiguracion", "GUARDAR Y CERRAR",
-                new Vector2(250f, -490f), new Vector2(400f, 84f), fuente);
+                new Vector2(70f, -430f), new Vector2(370f, 84f), fuente);
             cerrar.onClick.AddListener(() =>
             {
                 PlayerPrefs.Save();
@@ -107,8 +109,45 @@ namespace GuardianesAmazonicos.Views
                 alCerrar?.Invoke();
             });
 
+            // Botón de salir del juego con confirmación rápida para evitar cierres accidentales
+            GameObject cajaConfirmacion = new GameObject("ConfirmacionSalir", typeof(RectTransform));
+            cajaConfirmacion.transform.SetParent(tarjeta, false);
+            RectTransform rectConf = cajaConfirmacion.transform as RectTransform;
+            rectConf.anchorMin = new Vector2(0f, 1f);
+            rectConf.anchorMax = new Vector2(0f, 1f);
+            rectConf.pivot = new Vector2(0f, 1f);
+            rectConf.anchoredPosition = new Vector2(70f, -536f);
+            rectConf.sizeDelta = new Vector2(760f, 110f);
+
+            CrearTexto(rectConf, "PreguntaSalir", "¿Seguro que deseas salir del juego?",
+                new Vector2(0f, 0f), new Vector2(760f, 38f), 24f, Tinta, TextAlignmentOptions.Center, fuente);
+
+            Button botonConfirmarSalir = CrearBoton(rectConf, "ConfirmarSalir", "SÍ, SALIR",
+                new Vector2(120f, -44f), new Vector2(240f, 64f), fuente, RojoSalir);
+            botonConfirmarSalir.onClick.AddListener(SalirDelJuego);
+
+            Button botonCancelarSalir = CrearBoton(rectConf, "CancelarSalir", "CANCELAR",
+                new Vector2(400f, -44f), new Vector2(240f, 64f), fuente, GrisCancelar);
+            botonCancelarSalir.onClick.AddListener(() => cajaConfirmacion.SetActive(false));
+            cajaConfirmacion.SetActive(false);
+
+            Button salir = CrearBoton(tarjeta, "SalirDelJuego", "SALIR DEL JUEGO",
+                new Vector2(460f, -430f), new Vector2(370f, 84f), fuente, RojoSalir);
+            salir.onClick.AddListener(() => cajaConfirmacion.SetActive(!cajaConfirmacion.activeSelf));
+
             panelGo.SetActive(false);
             return panelGo;
+        }
+
+        /// <summary>Guarda preferencias y cierra la aplicación (o detiene Play Mode en Unity Editor).</summary>
+        public static void SalirDelJuego()
+        {
+            PlayerPrefs.Save();
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
         }
 
         /// <summary>Aplica las preferencias guardadas al audio y a las animaciones actuales.</summary>
@@ -148,7 +187,7 @@ namespace GuardianesAmazonicos.Views
         }
 
         private static Button CrearBoton(RectTransform padre, string nombre, string texto, Vector2 pos,
-            Vector2 size, TMP_FontAsset fuente)
+            Vector2 size, TMP_FontAsset fuente, Color? colorFondo = null)
         {
             GameObject go = new GameObject(nombre, typeof(RectTransform), typeof(Image), typeof(Button));
             go.transform.SetParent(padre, false);
@@ -160,7 +199,7 @@ namespace GuardianesAmazonicos.Views
             rect.sizeDelta = size;
 
             Image imagen = go.GetComponent<Image>();
-            imagen.color = VerdeBoton;
+            imagen.color = colorFondo ?? VerdeBoton;
             imagen.raycastTarget = true;
 
             Button boton = go.GetComponent<Button>();

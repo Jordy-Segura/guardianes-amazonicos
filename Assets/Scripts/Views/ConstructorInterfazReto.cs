@@ -23,15 +23,33 @@ namespace GuardianesAmazonicos.Views
         {
             if (tarjetas == null) return;
             bool cuatroTarjetas = tarjetas.Length == 4;
+            bool mostrarTextoOpciones = configuracion != null && configuracion.Nivel >= 2;
 
             for (int i = 0; i < tarjetas.Length; i++)
             {
                 RetoSeleccionView.TarjetaRespuestaVista tarjeta = tarjetas[i];
                 if (tarjeta == null) continue;
 
-                if (tarjeta.nombre != null && tarjeta.nombre.gameObject.activeSelf)
+                if (tarjeta.nombre != null)
                 {
-                    tarjeta.nombre.gameObject.SetActive(false);
+                    if (mostrarTextoOpciones && configuracion.Opciones != null && i < configuracion.Opciones.Length &&
+                        !string.IsNullOrWhiteSpace(configuracion.Opciones[i]))
+                    {
+                        tarjeta.nombre.text = configuracion.Opciones[i];
+                        tarjeta.nombre.gameObject.SetActive(true);
+                        RectTransform rectNombre = tarjeta.nombre.rectTransform;
+                        ConfigurarRectTopLeft(rectNombre, new Vector2(12f, -228f), new Vector2(232f, 68f));
+                        tarjeta.nombre.fontSize = 22f;
+                        tarjeta.nombre.fontSizeMin = 15f;
+                        tarjeta.nombre.fontSizeMax = 22f;
+                        tarjeta.nombre.enableAutoSizing = true;
+                        tarjeta.nombre.textWrappingMode = TextWrappingModes.Normal;
+                        tarjeta.nombre.alignment = TextAlignmentOptions.Center;
+                    }
+                    else if (!mostrarTextoOpciones && tarjeta.nombre.gameObject.activeSelf)
+                    {
+                        tarjeta.nombre.gameObject.SetActive(false);
+                    }
                 }
 
                 if (!cuatroTarjetas && tarjeta.boton != null &&
@@ -51,7 +69,9 @@ namespace GuardianesAmazonicos.Views
 
                 RectTransform rect = tarjeta.ilustracion.rectTransform;
                 if (rect.parent != null && rect.parent.name == "RecorteIlustracionRedondeado") continue;
-                ConfigurarRectTopLeft(rect, new Vector2(20f, -28f), new Vector2(216f, 250f));
+                Vector2 posImg = mostrarTextoOpciones ? new Vector2(28f, -18f) : new Vector2(20f, -28f);
+                Vector2 tamImg = mostrarTextoOpciones ? new Vector2(200f, 204f) : new Vector2(216f, 250f);
+                ConfigurarRectTopLeft(rect, posImg, tamImg);
                 tarjeta.ilustracion.preserveAspect = true;
             }
         }

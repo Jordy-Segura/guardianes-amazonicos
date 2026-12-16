@@ -86,13 +86,13 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 460d555543aa3189e1339c6bf10de6a6, type: 3}
   - {fileID: 21300000, guid: ebb05fd8c773ec88d78b5e433069c07f, type: 3}
   - {fileID: 21300000, guid: b0eca3a47b2994172294ce52a6a4f4c0, type: 3}
-  _audioLectura: {fileID: 0}
-  _audioPista: {fileID: 0}
+  _audioLectura: {fileID: 8300000, guid: d69f58e5571dfc92ff9ac50c34185f33, type: 3}
+  _audioPista: {fileID: 8300000, guid: ae62d566a8acfafab37f1c92c9d44740, type: 3}
   _audioCorrecciones:
   - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  _audioFelicitacion: {fileID: 0}
+  - {fileID: 8300000, guid: 1a7fdbedc65115a5d72b9a37eefe5563, type: 3}
+  - {fileID: 8300000, guid: 081db4b6f34a7c5270337b10d224627f, type: 3}
+  _audioFelicitacion: {fileID: 8300000, guid: 2a02d25083c159aa895dcebf668c23c1, type: 3}
   _videoSenas: senas_nivel_02_pregunta_04.mp4
   _mostrarBienvenida: 0
   _bienvenidaEtiquetaNivel: 
@@ -120,7 +120,11 @@ MonoBehaviour:
   indiceCorrecto: 0
   pistaIncorrecta: "El jaguar es un animal libre: necesita \xE1rboles, sombra y espacio para caminar y cazar."
   mensajeCorrecto: "\xA1Muy bien! El bosque protegido es el hogar del jaguar y respeta su vida libre."
-  pronunciaciones: []
+  pronunciaciones:
+  - {fileID: 8300000, guid: 1e1554908b5bfd30e0317d7c1a6f11ab, type: 3}
+  - {fileID: 8300000, guid: ae0f25bbf9756ef5e5eed9c1c4462a74, type: 3}
+  - {fileID: 8300000, guid: a5ab543355de41627e78adf6f5637afe, type: 3}
+
   siguienteEscena: Escena05_CuidarRioTortugaSabia
   textoContinuar: SIGUIENTE RETO
   fondo: {fileID: 21300000, guid: d84eb283f1f0456bfce04484df0c7bd9, type: 3}

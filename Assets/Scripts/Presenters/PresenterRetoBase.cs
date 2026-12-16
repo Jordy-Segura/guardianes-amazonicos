@@ -120,12 +120,27 @@ namespace GuardianesAmazonicos.Presenters
             if (RetoSeleccionView.ModoLecturaActivo) ReproducirEstadoActual();
         }
 
-        protected void SeleccionarTarjeta(int indice)
+        protected virtual void SeleccionarTarjeta(int indice)
         {
-            if (_modelo.Seleccionar(indice)) _vista.MostrarSeleccion(indice);
+            if (!_modelo.Seleccionar(indice)) return;
+            _vista.MostrarSeleccion(indice);
+
+            if (RetoSeleccionView.ModoLecturaActivo)
+            {
+                AudioClip clipOpcion = ObtenerAudioOpcion(indice);
+                if (clipOpcion != null) _vista.ReproducirAudio(clipOpcion);
+            }
         }
 
-        protected void Aceptar()
+        protected virtual AudioClip ObtenerAudioOpcion(int indice)
+        {
+            if (_configuracion == null || _configuracion.pronunciaciones == null) return null;
+            return indice >= 0 && indice < _configuracion.pronunciaciones.Length
+                ? _configuracion.pronunciaciones[indice]
+                : null;
+        }
+
+        protected virtual void Aceptar()
         {
             if (!_modelo.HaySeleccion || _modelo.Resuelto) return;
             int indice = _modelo.IndiceSeleccionado;
@@ -164,7 +179,7 @@ namespace GuardianesAmazonicos.Presenters
             if (RetoSeleccionView.ModoLecturaActivo) ReproducirEstadoActual();
         }
 
-        protected void Siguiente()
+        protected virtual void Siguiente()
         {
             _vista.DetenerAudio();
             if (!NavegacionNiveles.CargarSiguiente(_configuracion.SiguienteEscena))

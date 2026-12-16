@@ -100,6 +100,52 @@ namespace GuardianesAmazonicos.Views
             }
 
             ControladorAudioReto.EnfocarControl(_botonComenzar);
+            CrearBotonSalirEnInicio();
+        }
+
+        private void CrearBotonSalirEnInicio()
+        {
+            if (SceneManager.GetActiveScene().buildIndex != 0) return;
+            RectTransform padre = _capaBase != null ? _capaBase.transform as RectTransform : transform as RectTransform;
+            if (padre == null || padre.Find("BotonSalirJuego") != null) return;
+
+            TMP_FontAsset fuente = _textoProgreso != null ? _textoProgreso.font : TMP_Settings.defaultFontAsset;
+            GameObject go = new GameObject("BotonSalirJuego", typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(padre, false);
+            RectTransform rect = go.transform as RectTransform;
+            rect.anchorMin = new Vector2(1f, 0f);
+            rect.anchorMax = new Vector2(1f, 0f);
+            rect.pivot = new Vector2(1f, 0f);
+            rect.anchoredPosition = new Vector2(-36f, 28f);
+            rect.sizeDelta = new Vector2(190f, 64f);
+
+            Image img = go.GetComponent<Image>();
+            img.color = new Color32(0xC2, 0x3B, 0x2E, 0xFF);
+
+            Outline borde = go.AddComponent<Outline>();
+            borde.effectColor = new Color32(0xF4, 0xC6, 0x3E, 0xFF);
+            borde.effectDistance = new Vector2(3f, -3f);
+
+            Button boton = go.GetComponent<Button>();
+            boton.targetGraphic = img;
+            boton.onClick.AddListener(MostrarConfiguracion);
+
+            GameObject goTxt = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI));
+            goTxt.transform.SetParent(rect, false);
+            RectTransform rt = goTxt.transform as RectTransform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+
+            TMP_Text tmp = goTxt.GetComponent<TextMeshProUGUI>();
+            if (fuente != null) tmp.font = fuente;
+            tmp.text = "Salir";
+            tmp.fontSize = 28f;
+            tmp.fontStyle = FontStyles.Bold;
+            tmp.color = Color.white;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.raycastTarget = false;
         }
 
         public void MostrarProgreso(int escenaActual, int totalEscenas)
@@ -156,6 +202,15 @@ namespace GuardianesAmazonicos.Views
         }
 
         public void DetenerAudio() => ControladorAudioReto.Detener(_fuenteAudio);
+
+        /// <summary>Reproduce la locución configurada sin invertir el estado del botón Lectura.</summary>
+        public void ReproducirAudioActualSinAlternar()
+        {
+            if (_fuenteAudio != null && _fuenteAudio.clip != null)
+            {
+                ControladorAudioReto.Reproducir(_fuenteAudio, _fuenteAudio.clip);
+            }
+        }
 
         public void MostrarPanelSenas()
         {

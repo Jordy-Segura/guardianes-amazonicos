@@ -86,13 +86,13 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 460d555543aa3189e1339c6bf10de6a6, type: 3}
   - {fileID: 21300000, guid: ebb05fd8c773ec88d78b5e433069c07f, type: 3}
   - {fileID: 21300000, guid: b0eca3a47b2994172294ce52a6a4f4c0, type: 3}
-  _audioLectura: {fileID: 0}
-  _audioPista: {fileID: 0}
+  _audioLectura: {fileID: 8300000, guid: 2042e95f89eab39afdb48994cba0c1ea, type: 3}
+  _audioPista: {fileID: 8300000, guid: 073041b29ef2312fb1b6945ff7eff83a, type: 3}
   _audioCorrecciones:
   - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  _audioFelicitacion: {fileID: 0}
+  - {fileID: 8300000, guid: f10e138c6b753e8ebef41da5ec09426c, type: 3}
+  - {fileID: 8300000, guid: 2eb533574779d4b4cb64766fec364740, type: 3}
+  _audioFelicitacion: {fileID: 8300000, guid: c385af2a6c50a06926040c5d22483ba4, type: 3}
   _videoSenas: senas_nivel_02_pregunta_08.mp4
   _mostrarBienvenida: 0
   _bienvenidaEtiquetaNivel: 
@@ -120,7 +120,11 @@ MonoBehaviour:
   indiceCorrecto: 0
   pistaIncorrecta: "F\xEDjate en las manchas de su cuerpo y en que camina por la selva."
   mensajeCorrecto: "\xA1Muy bien! Las pistas te ayudaron a encontrar al jaguar."
-  pronunciaciones: []
+  pronunciaciones:
+  - {fileID: 8300000, guid: dfaa45138e0d59c3753c5c4a9548ac28, type: 3}
+  - {fileID: 8300000, guid: e134a7debbaab09d977a954dfe54be74, type: 3}
+  - {fileID: 8300000, guid: ddf5d2effa56cd219361fe08656066a6, type: 3}
+
   siguienteEscena: Escena09_RespetarAnimalesSilvestres
   textoContinuar: SIGUIENTE RETO
   fondo: {fileID: 21300000, guid: d84eb283f1f0456bfce04484df0c7bd9, type: 3}

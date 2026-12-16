@@ -170,8 +170,10 @@ namespace GuardianesAmazonicos.Views
 
         private void Start()
         {
-            ConstructorInterfazReto.AjustarTarjetasSinTexto(_ref.tarjetas);
-            ConstructorInterfazReto.UnificarTipografiaYEstilo(this, _ref, null);
+            PresenterRetoBase presenter = GetComponent<PresenterRetoBase>();
+            RetoSeleccionConfiguracion cfg = presenter != null ? presenter.Configuracion : null;
+            ConstructorInterfazReto.AjustarTarjetasSinTexto(_ref.tarjetas, cfg);
+            ConstructorInterfazReto.UnificarTipografiaYEstilo(this, _ref, cfg != null ? cfg.Fuente : null);
             PanelConfiguracionAccesibilidad.AplicarPreferencias(_ref.fuenteAudio);
         }
 
@@ -262,6 +264,98 @@ namespace GuardianesAmazonicos.Views
         public void MostrarAvisoSinSiguiente(string mensaje)
         {
             if (_ref.textoFelicitacion != null) _ref.textoFelicitacion.text = mensaje;
+        }
+
+        /// <summary>
+        /// Actualiza dinámicamente enunciado, pista, imagen principal, tarjetas y texto del
+        /// botón continuar para retos con múltiples rondas (por ejemplo HU-17).
+        /// </summary>
+        public void ActualizarContenidoRonda(
+            string pregunta,
+            string textoPista,
+            Sprite imagenEscena,
+            Sprite[] imagenesTarjetas,
+            string textoBotonSiguiente,
+            string[] etiquetasTarjetas = null)
+        {
+            if (_ref.globoPregunta != null)
+            {
+                TMP_Text textoPregunta = _ref.globoPregunta.GetComponentInChildren<TMP_Text>(true);
+                if (textoPregunta != null && !string.IsNullOrEmpty(pregunta)) textoPregunta.text = pregunta;
+            }
+
+            if (_ref.panelPista != null && !string.IsNullOrEmpty(textoPista))
+            {
+                foreach (TMP_Text tmp in _ref.panelPista.GetComponentsInChildren<TMP_Text>(true))
+                {
+                    if (tmp != null && tmp.gameObject.name.IndexOf("Pista", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        tmp.text = textoPista;
+                        break;
+                    }
+                }
+            }
+
+            if (imagenEscena != null)
+            {
+                Image imgMarco = BuscarImagenEscena();
+                if (imgMarco != null) imgMarco.sprite = imagenEscena;
+            }
+
+            if (_ref.tarjetas != null)
+            {
+                for (int i = 0; i < _ref.tarjetas.Length; i++)
+                {
+                    if (_ref.tarjetas[i] == null) continue;
+                    if (imagenesTarjetas != null && i < imagenesTarjetas.Length &&
+                        _ref.tarjetas[i].ilustracion != null && imagenesTarjetas[i] != null)
+                    {
+                        _ref.tarjetas[i].ilustracion.sprite = imagenesTarjetas[i];
+                    }
+                    if (etiquetasTarjetas != null && i < etiquetasTarjetas.Length &&
+                        _ref.tarjetas[i].nombre != null && !string.IsNullOrWhiteSpace(etiquetasTarjetas[i]))
+                    {
+                        _ref.tarjetas[i].nombre.text = etiquetasTarjetas[i];
+                        _ref.tarjetas[i].nombre.gameObject.SetActive(true);
+                    }
+                }
+            }
+
+            if (_ref.botonSiguiente != null && !string.IsNullOrEmpty(textoBotonSiguiente))
+            {
+                TMP_Text txtBtn = _ref.botonSiguiente.GetComponentInChildren<TMP_Text>(true);
+                if (txtBtn != null) txtBtn.text = textoBotonSiguiente;
+            }
+        }
+
+        /// <summary>Devuelve el RectTransform del marco de escena principal para animaciones contextuales.</summary>
+        public RectTransform ObtenerMarcoEscena()
+        {
+            Image img = BuscarImagenEscena();
+            return img != null ? img.rectTransform : null;
+        }
+
+        private Image BuscarImagenEscena()
+        {
+            Transform raiz = _ref.capaActividad != null ? _ref.capaActividad.transform : transform;
+            foreach (Image img in raiz.GetComponentsInChildren<Image>(true))
+            {
+                if (img == null) continue;
+                string nombre = img.gameObject.name;
+                if (nombre == "ImagenEscena" || nombre == "IlustracionEscena" || nombre == "FotoEscena")
+                {
+                    return img;
+                }
+            }
+
+            Transform marco = raiz.Find("MarcoImagen");
+            if (marco != null)
+            {
+                Image[] hijos = marco.GetComponentsInChildren<Image>(true);
+                if (hijos.Length > 1) return hijos[1];
+            }
+
+            return null;
         }
 
         public void MostrarPista(bool visible)

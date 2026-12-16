@@ -94,6 +94,11 @@ namespace GuardianesAmazonicos.Presenters
             if (_panelRecompensa != null) _panelRecompensa.SetActive(true);
             if (_animacionRecompensa != null) _animacionRecompensa.Reproducir(true);
 
+            if (RetoSeleccionView.ModoLecturaActivo)
+            {
+                _vista.ReproducirAudioActualSinAlternar();
+            }
+
             Enfocar(_botonContinuar);
         }
 
