@@ -43,7 +43,7 @@ namespace GuardianesAmazonicos.Views
         [SerializeField] private AnimacionPersonajePNG _animacionPersonaje;
 
         private readonly ControladorVideoSenas _controladorVideo = new ControladorVideoSenas();
-        private RigSenasGuardian _rigSenas;
+        private RecuadroSenasFlotante _recuadroSenas;
         private GameObject _panelConfiguracion;
 
         public event Action OnComenzarSolicitado;
@@ -84,7 +84,7 @@ namespace GuardianesAmazonicos.Views
             ControladorAudioReto.Olvidar(_botonConfiguracion, EmitirConfiguracion);
 
             ControladorAudioReto.Detener(_fuenteAudio);
-            DetenerRigSenas();
+            OcultarRecuadroSenas();
             _controladorVideo.Detener(_reproductorSenas, _pantallaVideo);
         }
 
@@ -118,7 +118,7 @@ namespace GuardianesAmazonicos.Views
 
         public void MostrarConfiguracion()
         {
-            DetenerRigSenas();
+            OcultarRecuadroSenas();
             if (_panelConfiguracion == null)
             {
                 RectTransform raiz = _capaBase != null ? _capaBase.transform.parent as RectTransform : transform as RectTransform;
@@ -159,24 +159,20 @@ namespace GuardianesAmazonicos.Views
 
         public void MostrarPanelSenas()
         {
-            if (_rigSenas != null && _rigSenas.Activo)
+            if (_recuadroSenas != null && _recuadroSenas.Visible)
             {
                 CerrarPanelSenas();
                 return;
             }
 
-            Image imagenPersonaje = _animacionPersonaje != null ? _animacionPersonaje.GetComponent<Image>() : null;
-            if (imagenPersonaje != null)
+            TMP_FontAsset fuente = _textoProgreso != null ? _textoProgreso.font : null;
+            _recuadroSenas = RecuadroSenasFlotante.ObtenerOCrear(transform, fuente, AlCerrarRecuadroSenas);
+            if (_recuadroSenas != null)
             {
-                TMP_FontAsset fuente = _textoProgreso != null ? _textoProgreso.font : null;
-                _rigSenas = RigSenasGuardian.ObtenerOCrear(imagenPersonaje, _animacionPersonaje, fuente);
-                if (_rigSenas != null)
-                {
-                    ControladorAudioReto.Activar(_panelSenas, false);
-                    _rigSenas.IniciarSecuencia(ResolverArchivoVideoSenas());
-                    ControladorAudioReto.AplicarEstiloBotonLectura(_botonSenas, true);
-                    return;
-                }
+                ControladorAudioReto.Activar(_panelSenas, false);
+                _recuadroSenas.Mostrar(ResolverArchivoVideoSenas(), true);
+                ControladorAudioReto.AplicarEstiloBotonLectura(_botonSenas, true);
+                return;
             }
 
             DetenerAudio();
@@ -192,7 +188,7 @@ namespace GuardianesAmazonicos.Views
 
         public void CerrarPanelSenas()
         {
-            DetenerRigSenas();
+            OcultarRecuadroSenas();
             _controladorVideo.Detener(_reproductorSenas, _pantallaVideo);
             if (_panelSenas != null && _panelSenas.activeSelf)
             {
@@ -202,18 +198,25 @@ namespace GuardianesAmazonicos.Views
             ControladorAudioReto.EnfocarControl(_botonComenzar);
         }
 
-        private void DetenerRigSenas()
+        private void OcultarRecuadroSenas()
         {
-            if (_rigSenas != null)
-            {
-                _rigSenas.Detener();
-            }
+            if (_recuadroSenas != null) _recuadroSenas.Ocultar();
+            ControladorAudioReto.AplicarEstiloBotonLectura(_botonSenas, false);
+        }
 
+        private void AlCerrarRecuadroSenas()
+        {
             ControladorAudioReto.AplicarEstiloBotonLectura(_botonSenas, false);
         }
 
         public void ReproducirVideoSenas()
         {
+            if (_recuadroSenas != null && _recuadroSenas.Visible)
+            {
+                _recuadroSenas.AlternarPausa();
+                return;
+            }
+
             _controladorVideo.AlternarReproduccion(_reproductorSenas, _pantallaVideo, _textoEstadoSenas);
         }
 

@@ -90,6 +90,11 @@ namespace GuardianesAmazonicos.Views
             string ruta = Path.Combine(Application.streamingAssetsPath, CARPETA_LSEC, archivoVideo);
             if (!File.Exists(ruta)) return false;
 
+            if (!string.Equals(reproductor.url, ruta, System.StringComparison.OrdinalIgnoreCase))
+            {
+                reproductor.Stop();
+            }
+
             reproductor.source = VideoSource.Url;
             reproductor.url = ruta;
             reproductor.isLooping = true;
