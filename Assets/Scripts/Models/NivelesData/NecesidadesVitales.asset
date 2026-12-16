@@ -17,7 +17,7 @@ MonoBehaviour:
   _totalEscenas: 12
   _tituloNivel: "Nivel 2 \u2022 Cuido los animales"
   _siguienteEscena: Escena08_HU19_AnimalEscondido
-  _pregunta: "Los animales de la selva necesitan alimento, agua y un lugar seguro. \xBFQu\xE9 necesita este mono para alimentarse?"
+  _pregunta: "\xA1Une las parejas! Conecta con una l\xEDnea cada animal con su alimento, agua limpia o lugar seguro."
   _opciones:
   - "Frutas de la selva"
   - "Basura"
@@ -114,7 +114,7 @@ MonoBehaviour:
   numeroEscena: 7
   titulo: "Nivel 2 \u2022 Cuido los animales"
   textoProgreso: 7 de 12
-  pregunta: "Los animales de la selva necesitan alimento, agua y un lugar seguro. \xBFQu\xE9 necesita este mono para alimentarse?"
+  pregunta: "\xA1Une las parejas! Conecta con una l\xEDnea cada animal con su alimento, agua limpia o lugar seguro."
   instruccion: 
   opciones:
   - "Frutas de la selva"

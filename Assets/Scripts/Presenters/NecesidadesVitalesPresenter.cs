@@ -40,6 +40,7 @@ namespace GuardianesAmazonicos.Presenters
         protected override string EtiquetaLog => nameof(NecesidadesVitalesPresenter);
         public int IndiceRondaActual => _indiceRonda;
         public int TotalRondas => _rondas != null && _rondas.Length > 0 ? _rondas.Length : 1;
+        public RondaNecesidad[] ObtenerRondas() => _rondas;
 
         public void ConfigurarRondas(RondaNecesidad[] rondas)
         {
@@ -70,6 +71,34 @@ namespace GuardianesAmazonicos.Presenters
                 ? explicacionPersonalizada
                 : ObtenerExplicacionIncorrectaRonda(indiceError);
             base.ReportarErrorPorMecanica(indiceError, explicacion);
+        }
+
+        /// <summary>
+        /// Completa las 3 necesidades vitales de una sola vez cuando la mecánica de unir parejas
+        /// resuelve Alimento, Agua y Lugar seguro en un mismo tablero interactivo.
+        /// </summary>
+        public void CompletarTodasLasNecesidades(string felicitacionFinal = null)
+        {
+            if (_modelo == null || _modelo.Resuelto) return;
+            if (_rondas != null && _rondas.Length > 0)
+            {
+                _indiceRonda = _rondas.Length - 1;
+            }
+
+            GuardarProgreso();
+            string mensaje = !string.IsNullOrWhiteSpace(felicitacionFinal)
+                ? felicitacionFinal
+                : "¡Fantástico! Conectaste a cada animal con su alimento, agua limpia y lugar seguro.";
+
+            _modelo.Seleccionar(_configuracion.IndiceCorrecto);
+            _modelo.Confirmar();
+            _vista.ActualizarContenidoRonda(null, null, null, null, "SIGUIENTE RETO");
+            _vista.MostrarCorrecta(_configuracion.IndiceCorrecto, mensaje);
+            if (RetoSeleccionView.ModoLecturaActivo)
+            {
+                _vista.ReproducirAudio(ObtenerAudioAcierto());
+            }
+            _vista.PermitirAvanzar(NavegacionNiveles.HaySiguiente(_configuracion.SiguienteEscena));
         }
 
         protected override void Aceptar()

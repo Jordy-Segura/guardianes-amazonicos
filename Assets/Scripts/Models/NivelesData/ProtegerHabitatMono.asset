@@ -17,7 +17,7 @@ MonoBehaviour:
   _totalEscenas: 12
   _tituloNivel: "Nivel 2 \u2022 Cuido los animales"
   _siguienteEscena: Escena02_HU14_HogarGuacamayo
-  _pregunta: "\xBFQu\xE9 acci\xF3n ayuda a proteger el hogar del Mono Curioso?"
+  _pregunta: "\xA1Misi\xF3n rescate! Recicla la basura, toca 3 veces el hacha para detenerla y riega el brote."
   _opciones:
   - Tirar basura
   - Cuidar el bosque
@@ -114,7 +114,7 @@ MonoBehaviour:
   numeroEscena: 1
   titulo: "Nivel 2 \u2022 Cuido los animales"
   textoProgreso: 1 de 12
-  pregunta: "\xBFQu\xE9 acci\xF3n ayuda a proteger el hogar del Mono Curioso?"
+  pregunta: "\xA1Misi\xF3n rescate! Recicla la basura, toca 3 veces el hacha para detenerla y riega el brote."
   instruccion: 
   opciones:
   - Tirar basura

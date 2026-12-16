@@ -4070,7 +4070,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Observa la selva. \xBFQu\xE9 acci\xF3n ayuda a proteger los espacios naturales donde viven los animales amaz\xF3nicos?"
+  m_text: "\xA1Clasifica y reforesta! Decide si cada acci\xF3n cuida o da\xF1a la selva para hacer crecer \xE1rboles."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

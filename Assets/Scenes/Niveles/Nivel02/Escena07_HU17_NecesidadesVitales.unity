@@ -4070,7 +4070,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Los animales de la selva necesitan alimento, agua y un lugar seguro. \xBFQu\xE9 necesita este mono para alimentarse?"
+  m_text: "\xA1Une las parejas! Conecta con una l\xEDnea cada animal con su alimento, agua limpia o lugar seguro."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -5640,7 +5640,7 @@ MonoBehaviour:
   _configuracion: {fileID: 11400000, guid: 96c41998ccbbf04f0262fd4a1eb1b29a, type: 2}
   _vista: {fileID: 1505022715}
   _rondas:
-  - pregunta: "Los animales de la selva necesitan alimento, agua y un lugar seguro. \xBFQu\xE9 necesita este mono para alimentarse?"
+  - pregunta: "\xA1Une las parejas! Conecta con una l\xEDnea cada animal con su alimento, agua limpia o lugar seguro."
     pista: "Observa la tarjeta con pl\xE1tanos, papaya y frutas frescas que el mono puede comer."
     explicacionCorrecta: "\xA1Muy bien! Las frutas frescas de la selva son el alimento que da energ\xEDa al mono."
     imagenAnimal: {fileID: 21300000, guid: 9d170c3024eeca87892fa0f8ab88bd95, type: 3}

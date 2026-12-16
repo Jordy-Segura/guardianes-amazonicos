@@ -1,253 +1,355 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace GuardianesAmazonicos.Views.Mecanicas
 {
     /// <summary>
-    /// Mecánica creativa para Nivel 1 · Escena 5 (HU-05: Identificar al jaguar).
-    /// Convierte la escena de la selva en un gran tablero interactivo de exploración
-    /// con una lupa mágica que sigue el cursor/toque; el estudiante busca y toca
-    /// directamente al jaguar entre los animales de la selva.
+    /// Minijuego creativo para Nivel 1 · Escena 5 (HU-05: Identificar al jaguar).
+    /// Combina dos mecánicas distintas (nada de opción múltiple):
+    /// Fase 1 — Escondite en la selva: apartar los arbustos de hojas tropicales hasta descubrir al jaguar.
+    /// Fase 2 — Rompecabezas de sílabas: armar el nombre «JA - GUAR» ordenando fichas de sílabas.
     /// </summary>
     public sealed class MecanicaLupaExplorador : MecanicaRetoBase
     {
-        private struct ZonaAnimal
+        private struct ArbustoEscondite
         {
             public int indiceOpcion;
-            public string nombre;
+            public string animal;
+            public bool esJaguar;
             public Vector2 anchorMin;
             public Vector2 anchorMax;
-            public bool esCorrecto;
             public RectTransform rect;
-            public Image anillo;
+            public bool apartado;
         }
 
-        private ZonaAnimal[] _zonas;
-        private RectTransform _marcoContenedor;
-        private RectTransform _lupaRect;
+        private static readonly string[] FICHAS_SILABAS = { "GUAR", "MO", "JA", "LO" };
+        private static readonly string[] PALABRA_OBJETIVO = { "JA", "GUAR" };
+
+        private RectTransform _tablero;
+        private ArbustoEscondite[] _arbustos;
         private TMP_Text _bannerTexto;
-        private bool _lupaSiguiendoCursor;
+        private GameObject _panelSilabas;
+        private TMP_Text[] _textosCasillas;
+        private Image[] _fondosCasillas;
+        private Button[] _botonesFichas;
+        private int _pasoSilaba;
+        private bool _jaguarEncontrado;
         private bool _resueltoLocal;
 
         protected override void ConstruirMecanica()
         {
-            _marcoContenedor = Vista.ObtenerMarcoContenedor();
-            if (_marcoContenedor == null) return;
+            // Expandir el marco de la selva para protagonizar el juego de escondite
+            RedimensionarMarcoYEscena(new Vector2(855f, -165f), new Vector2(968f, 515f), marcoBloqueaRaycast: false);
 
-            // Ampliar el tablero de la selva y su marco dorado juntos
-            RedimensionarMarcoYEscena(new Vector2(835f, -172f), new Vector2(1005f, 676f));
+            _tablero = Vista.ObtenerMarcoEscena();
+            if (_tablero == null) _tablero = Vista.ObtenerMarcoContenedor();
+            if (_tablero == null) return;
 
-            RectTransform tablero = Vista.ObtenerMarcoEscena();
-            if (tablero == null) tablero = _marcoContenedor;
+            Sprite spriteArbusto = CargarProp("prop_brote_semilla");
+            Sprite spriteArbol = Resources.Load<Sprite>("Mecanicas/prop_anillo");
 
-            // Zona interactiva que detecta movimiento de la lupa sobre toda la selva
-            DetectorMovimientoLupa detector = tablero.gameObject.GetComponent<DetectorMovimientoLupa>();
-            if (detector == null) detector = tablero.gameObject.AddComponent<DetectorMovimientoLupa>();
-            detector.Inicializar(tablero, MoverLupaA);
-
-            Sprite spriteAnillo = CargarProp("prop_anillo");
-            _zonas = new[]
+            _arbustos = new[]
             {
-                new ZonaAnimal
+                new ArbustoEscondite
                 {
                     indiceOpcion = 0,
-                    nombre = "Mono",
-                    anchorMin = new Vector2(0.05f, 0.42f),
-                    anchorMax = new Vector2(0.33f, 0.89f),
-                    esCorrecto = false
+                    animal = "Mono",
+                    esJaguar = false,
+                    anchorMin = new Vector2(0.03f, 0.36f),
+                    anchorMax = new Vector2(0.35f, 0.92f)
                 },
-                new ZonaAnimal
+                new ArbustoEscondite
                 {
                     indiceOpcion = 1,
-                    nombre = "Jaguar",
-                    anchorMin = new Vector2(0.35f, 0.14f),
-                    anchorMax = new Vector2(0.68f, 0.67f),
-                    esCorrecto = true
+                    animal = "Jaguar",
+                    esJaguar = true,
+                    anchorMin = new Vector2(0.35f, 0.12f),
+                    anchorMax = new Vector2(0.68f, 0.72f)
                 },
-                new ZonaAnimal
+                new ArbustoEscondite
                 {
                     indiceOpcion = 2,
-                    nombre = "Guacamayo",
-                    anchorMin = new Vector2(0.71f, 0.25f),
-                    anchorMax = new Vector2(0.95f, 0.88f),
-                    esCorrecto = false
+                    animal = "Guacamayo",
+                    esJaguar = false,
+                    anchorMin = new Vector2(0.68f, 0.22f),
+                    anchorMax = new Vector2(0.97f, 0.90f)
                 }
             };
 
-            for (int i = 0; i < _zonas.Length; i++)
+            // Crear 3 arbustos frondosos que ocultan a los animales para el juego de escondite
+            for (int i = 0; i < _arbustos.Length; i++)
             {
                 int idx = i;
-                GameObject go = new GameObject("ZonaAnimal_" + _zonas[i].nombre, typeof(RectTransform), typeof(Image), typeof(Button));
-                go.transform.SetParent(tablero, false);
+                GameObject go = new GameObject("ArbustoEscondite_" + i, typeof(RectTransform), typeof(Image), typeof(Button), typeof(Outline));
+                go.transform.SetParent(_tablero, false);
                 RectTransform rt = go.transform as RectTransform;
-                rt.anchorMin = _zonas[i].anchorMin;
-                rt.anchorMax = _zonas[i].anchorMax;
+                rt.anchorMin = _arbustos[i].anchorMin;
+                rt.anchorMax = _arbustos[i].anchorMax;
                 rt.offsetMin = Vector2.zero;
                 rt.offsetMax = Vector2.zero;
 
-                Image hit = go.GetComponent<Image>();
-                hit.color = new Color(1f, 1f, 1f, 0.004f);
-                hit.raycastTarget = true;
+                Image bg = go.GetComponent<Image>();
+                bg.sprite = Resources.Load<Sprite>("UI/Sprites/PlacaTituloNivel");
+                bg.type = bg.sprite != null ? Image.Type.Sliced : Image.Type.Simple;
+                bg.color = i == 1
+                    ? new Color(0.14f, 0.56f, 0.22f, 0.96f)
+                    : new Color(0.18f, 0.62f, 0.26f, 0.96f);
+                bg.raycastTarget = true;
 
-                // Anillo de detección suave
-                GameObject anilloGo = new GameObject("AnilloDeteccion", typeof(RectTransform), typeof(Image));
-                anilloGo.transform.SetParent(rt, false);
-                RectTransform art = anilloGo.transform as RectTransform;
-                art.anchorMin = new Vector2(0.06f, 0.06f);
-                art.anchorMax = new Vector2(0.94f, 0.94f);
-                art.offsetMin = Vector2.zero;
-                art.offsetMax = Vector2.zero;
+                Outline outl = go.GetComponent<Outline>();
+                outl.effectColor = new Color(0.07f, 0.28f, 0.10f, 0.85f);
+                outl.effectDistance = new Vector2(4f, -4f);
 
-                Image imgAnillo = anilloGo.GetComponent<Image>();
-                imgAnillo.sprite = spriteAnillo;
-                imgAnillo.preserveAspect = true;
-                imgAnillo.color = new Color(1f, 0.95f, 0.45f, 0.0f);
-                imgAnillo.raycastTarget = false;
+                // Icono de hojas/brote encima del arbusto
+                if (spriteArbusto != null)
+                {
+                    GameObject hojaGo = new GameObject("HojasArbusto", typeof(RectTransform), typeof(Image));
+                    hojaGo.transform.SetParent(rt, false);
+                    RectTransform hrt = hojaGo.transform as RectTransform;
+                    hrt.anchorMin = new Vector2(0.15f, 0.30f);
+                    hrt.anchorMax = new Vector2(0.85f, 0.92f);
+                    hrt.offsetMin = Vector2.zero;
+                    hrt.offsetMax = Vector2.zero;
+                    Image imgH = hojaGo.GetComponent<Image>();
+                    imgH.sprite = spriteArbusto;
+                    imgH.preserveAspect = true;
+                    imgH.raycastTarget = false;
+                }
+
+                // Texto «¿Quién está aquí?»
+                GameObject txtGo = new GameObject("TextoArbusto", typeof(RectTransform), typeof(TextMeshProUGUI));
+                txtGo.transform.SetParent(rt, false);
+                RectTransform trt = txtGo.transform as RectTransform;
+                trt.anchorMin = new Vector2(0.06f, 0.06f);
+                trt.anchorMax = new Vector2(0.94f, 0.30f);
+                trt.offsetMin = Vector2.zero;
+                trt.offsetMax = Vector2.zero;
+                TextMeshProUGUI tmp = txtGo.GetComponent<TextMeshProUGUI>();
+                tmp.font = Fuente;
+                tmp.text = "¡Toca las hojas!";
+                tmp.fontSize = 23f;
+                tmp.fontSizeMin = 15f;
+                tmp.fontSizeMax = 23f;
+                tmp.enableAutoSizing = true;
+                tmp.fontStyle = FontStyles.Bold;
+                tmp.alignment = TextAlignmentOptions.Center;
+                tmp.color = new Color(1f, 0.97f, 0.82f, 1f);
+                tmp.raycastTarget = false;
 
                 Button btn = go.GetComponent<Button>();
-                btn.transition = Selectable.Transition.None;
-                btn.onClick.AddListener(() => AlTocarAnimal(idx));
+                btn.onClick.AddListener(() => AlApartarArbusto(idx));
 
-                HoverZonaAnimal hover = go.AddComponent<HoverZonaAnimal>();
-                hover.Inicializar(encima =>
-                {
-                    if (_resueltoLocal || imgAnillo == null) return;
-                    imgAnillo.color = encima
-                        ? new Color(1f, 0.92f, 0.28f, 0.85f)
-                        : new Color(1f, 0.95f, 0.45f, 0.0f);
-                });
-
-                _zonas[i].rect = rt;
-                _zonas[i].anillo = imgAnillo;
+                _arbustos[i].rect = rt;
             }
 
-            // Lupa de explorador sobre la selva
-            GameObject lupaGo = new GameObject("LupaExplorador", typeof(RectTransform), typeof(Image));
-            lupaGo.transform.SetParent(tablero, false);
-            _lupaRect = lupaGo.transform as RectTransform;
-            _lupaRect.anchorMin = new Vector2(0.5f, 0.5f);
-            _lupaRect.anchorMax = new Vector2(0.5f, 0.5f);
-            _lupaRect.pivot = new Vector2(0.39f, 0.61f); // Centro exacto del cristal de prop_lupa_explorador
-            _lupaRect.sizeDelta = new Vector2(215f, 215f);
-            _lupaRect.anchoredPosition = new Vector2(-120f, 40f);
-
-            Image imgLupa = lupaGo.GetComponent<Image>();
-            imgLupa.sprite = CargarProp("prop_lupa_explorador");
-            imgLupa.preserveAspect = true;
-            imgLupa.raycastTarget = false;
-
-            // Banner de instrucción creativo debajo del tablero
+            // Banner superior de instrucciones de fase
             _bannerTexto = CrearBannerInstruccion(
                 ContenedorMecanica,
-                new Vector2(860f, -878f),
-                new Vector2(955f, 82f),
-                "Explora la selva con la lupa y toca al JAGUAR");
+                new Vector2(855f, -694f),
+                new Vector2(968f, 64f),
+                "Paso 1: Aparta las hojas de la selva para encontrar al JAGUAR escondido");
+
+            // Construir el panel de Rompecabezas de Sílabas (se revela en la Fase 2)
+            ConstruirPanelSilabas();
+            _panelSilabas.SetActive(false);
         }
 
         private void Update()
         {
-            if (_lupaRect == null || _resueltoLocal || _lupaSiguiendoCursor) return;
-            if (PanelConfiguracionAccesibilidad.MovimientoReducidoActivo) return;
-
-            // Movimiento suave de invitación mientras el niño aún no mueve el cursor sobre la selva
+            if (_arbustos == null || PanelConfiguracionAccesibilidad.MovimientoReducidoActivo) return;
             float t = Time.unscaledTime;
-            _lupaRect.anchoredPosition = new Vector2(
-                Mathf.Sin(t * 0.95f) * 230f,
-                Mathf.Cos(t * 1.35f) * 85f);
-        }
-
-        private void MoverLupaA(Vector2 posicionLocalEnTablero)
-        {
-            if (_lupaRect == null || _resueltoLocal) return;
-            _lupaSiguiendoCursor = true;
-            _lupaRect.anchoredPosition = posicionLocalEnTablero;
-        }
-
-        private void AlTocarAnimal(int indiceZona)
-        {
-            if (_resueltoLocal || Presenter.EstaResuelto || _zonas == null || indiceZona < 0 || indiceZona >= _zonas.Length) return;
-
-            ZonaAnimal zona = _zonas[indiceZona];
-            Presenter.ReproducirPronunciacionOpcion(zona.indiceOpcion);
-
-            if (zona.esCorrecto)
+            for (int i = 0; i < _arbustos.Length; i++)
             {
-                _resueltoLocal = true;
-                if (zona.anillo != null) zona.anillo.color = new Color(0.28f, 0.95f, 0.38f, 0.95f);
-                if (_bannerTexto != null) _bannerTexto.text = "¡Excelente! Encontraste al JAGUAR en la selva";
+                if (_arbustos[i].apartado || _arbustos[i].rect == null) continue;
+                float balanceo = Mathf.Sin(t * 2.4f + i * 1.3f) * 2.5f;
+                _arbustos[i].rect.localEulerAngles = new Vector3(0f, 0f, balanceo);
+            }
+        }
 
-                if (_lupaRect != null && zona.rect != null)
+        private void AlApartarArbusto(int indice)
+        {
+            if (_resueltoLocal || _arbustos == null || indice < 0 || indice >= _arbustos.Length) return;
+            if (_arbustos[indice].apartado) return;
+
+            _arbustos[indice].apartado = true;
+            StartCoroutine(AnimarApartarHojas(_arbustos[indice]));
+
+            if (_arbustos[indice].esJaguar)
+            {
+                _jaguarEncontrado = true;
+                if (Efectos != null && _tablero != null)
                 {
-                    _lupaRect.position = zona.rect.position;
+                    Efectos.LanzarDestellos(_tablero, Vector2.zero, new Color(1f, 0.90f, 0.25f, 1f), 16);
                 }
-
-                if (Efectos != null && zona.rect != null)
+                if (_bannerTexto != null)
                 {
-                    Efectos.LanzarDestellos(zona.rect, Vector2.zero, new Color(1f, 0.90f, 0.25f, 1f), 16);
+                    _bannerTexto.text = "¡Lo encontraste! Paso 2: Toca las sílabas en orden para formar JA - GUAR";
                 }
-
-                StartCoroutine(CompletarTrasBrillo(zona.indiceOpcion));
+                if (_panelSilabas != null) _panelSilabas.SetActive(true);
                 return;
             }
 
-            if (zona.anillo != null) zona.anillo.color = new Color(0.95f, 0.25f, 0.22f, 0.92f);
-            if (_bannerTexto != null) _bannerTexto.text = "Ese es el " + zona.nombre + ". ¡Sigue buscando al jaguar con manchas!";
-            ReportarError(zona.indiceOpcion);
-        }
-
-        private IEnumerator CompletarTrasBrillo(int indiceCorrecto)
-        {
-            float espera = PanelConfiguracionAccesibilidad.MovimientoReducidoActivo ? 0.15f : 0.65f;
-            yield return new WaitForSecondsRealtime(espera);
-            CompletarReto(indiceCorrecto);
-        }
-
-        protected override void AlReintentar()
-        {
-            _resueltoLocal = false;
-            if (_zonas != null)
+            // Descubrió otro animal: mensaje cariñoso sin castigo y sigue buscando
+            Presenter.ReproducirPronunciacionOpcion(_arbustos[indice].indiceOpcion);
+            if (_bannerTexto != null)
             {
-                for (int i = 0; i < _zonas.Length; i++)
+                _bannerTexto.text = "¡Hola, " + _arbustos[indice].animal + "! Ese no es el jaguar. Aparta otras hojas para encontrarlo.";
+            }
+        }
+
+        private IEnumerator AnimarApartarHojas(ArbustoEscondite arbusto)
+        {
+            RectTransform rt = arbusto.rect;
+            if (rt == null) yield break;
+
+            Button btn = rt.GetComponent<Button>();
+            if (btn != null) btn.interactable = false;
+
+            CanvasGroup cg = rt.GetComponent<CanvasGroup>();
+            if (cg == null) cg = rt.gameObject.AddComponent<CanvasGroup>();
+
+            Vector2 inicio = rt.anchoredPosition;
+            Vector2 desplazamiento = arbusto.indiceOpcion == 0
+                ? new Vector2(-130f, 40f)
+                : (arbusto.indiceOpcion == 2 ? new Vector2(130f, 40f) : new Vector2(0f, 120f));
+            float dur = PanelConfiguracionAccesibilidad.MovimientoReducidoActivo ? 0.14f : 0.42f;
+            float t = 0f;
+
+            while (t < dur)
+            {
+                t += Time.unscaledDeltaTime;
+                float u = Mathf.Clamp01(t / dur);
+                rt.anchoredPosition = inicio + desplazamiento * u;
+                rt.localScale = Vector3.one * Mathf.Lerp(1f, 0.4f, u);
+                cg.alpha = 1f - u;
+                yield return null;
+            }
+
+            rt.gameObject.SetActive(false);
+        }
+
+        private void ConstruirPanelSilabas()
+        {
+            _panelSilabas = new GameObject("PanelRompecabezasSilabas", typeof(RectTransform));
+            _panelSilabas.transform.SetParent(ContenedorMecanica, false);
+            RectTransform prt = ConfigurarTopLeft(_panelSilabas.transform as RectTransform, new Vector2(855f, -772f), new Vector2(968f, 224f));
+
+            // 2 casillas de palabra arriba: [ ___ ]  +  [ ___ ]
+            _textosCasillas = new TMP_Text[2];
+            _fondosCasillas = new Image[2];
+            for (int i = 0; i < 2; i++)
+            {
+                GameObject slotGo = new GameObject("CasillaSilaba_" + i, typeof(RectTransform), typeof(Image), typeof(Outline));
+                slotGo.transform.SetParent(prt, false);
+                ConfigurarTopLeft(slotGo.transform as RectTransform, new Vector2(215f + i * 285f, -4f), new Vector2(252f, 88f));
+
+                Image bg = slotGo.GetComponent<Image>();
+                bg.sprite = Resources.Load<Sprite>("UI/Sprites/PlacaTituloNivel");
+                bg.type = bg.sprite != null ? Image.Type.Sliced : Image.Type.Simple;
+                bg.color = new Color(1f, 0.98f, 0.90f, 0.98f);
+                _fondosCasillas[i] = bg;
+
+                Outline o = slotGo.GetComponent<Outline>();
+                o.effectColor = BordeDorado;
+                o.effectDistance = new Vector2(3f, -3f);
+
+                GameObject tGo = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI));
+                tGo.transform.SetParent(slotGo.transform, false);
+                RectTransform trt = tGo.transform as RectTransform;
+                trt.anchorMin = Vector2.zero;
+                trt.anchorMax = Vector2.one;
+                trt.offsetMin = Vector2.zero;
+                trt.offsetMax = Vector2.zero;
+                TextMeshProUGUI tmp = tGo.GetComponent<TextMeshProUGUI>();
+                tmp.font = Fuente;
+                tmp.text = "___";
+                tmp.fontSize = 42f;
+                tmp.fontStyle = FontStyles.Bold;
+                tmp.alignment = TextAlignmentOptions.Center;
+                tmp.color = new Color(0.55f, 0.45f, 0.25f, 0.85f);
+                _textosCasillas[i] = tmp;
+            }
+
+            // 4 fichas de sílabas grandes y coloridas abajo
+            _botonesFichas = new Button[FICHAS_SILABAS.Length];
+            for (int i = 0; i < FICHAS_SILABAS.Length; i++)
+            {
+                int idx = i;
+                string silaba = FICHAS_SILABAS[i];
+                Button btn = EstiloInterfazJuego.CrearBotonPildora(
+                    prt,
+                    "FichaSilaba_" + silaba,
+                    silaba,
+                    new Vector2(44f + i * 226f, -112f),
+                    new Vector2(204f, 86f),
+                    EstiloInterfazJuego.VarianteBoton.Dorado,
+                    Fuente,
+                    36f);
+                btn.onClick.AddListener(() => AlTocarSilaba(idx, silaba));
+                _botonesFichas[i] = btn;
+            }
+        }
+
+        private void AlTocarSilaba(int indiceFicha, string silaba)
+        {
+            if (_resueltoLocal || !_jaguarEncontrado || _pasoSilaba >= PALABRA_OBJETIVO.Length) return;
+
+            if (silaba == PALABRA_OBJETIVO[_pasoSilaba])
+            {
+                _textosCasillas[_pasoSilaba].text = silaba;
+                _textosCasillas[_pasoSilaba].color = VerdeSelva;
+                _fondosCasillas[_pasoSilaba].color = new Color(0.78f, 0.98f, 0.74f, 1f);
+                _botonesFichas[indiceFicha].interactable = false;
+
+                if (Efectos != null)
                 {
-                    if (_zonas[i].anillo != null) _zonas[i].anillo.color = new Color(1f, 0.95f, 0.45f, 0f);
+                    Efectos.LanzarDestellos(_fondosCasillas[_pasoSilaba].rectTransform, Vector2.zero, VerdeBrillo, 10);
                 }
-            }
-            if (_bannerTexto != null) _bannerTexto.text = "Explora la selva con la lupa y toca al JAGUAR";
-        }
 
-        private sealed class DetectorMovimientoLupa : MonoBehaviour, IPointerMoveHandler, IPointerEnterHandler
-        {
-            private RectTransform _tablero;
-            private System.Action<Vector2> _alMover;
-
-            public void Inicializar(RectTransform tablero, System.Action<Vector2> alMover)
-            {
-                _tablero = tablero;
-                _alMover = alMover;
-            }
-
-            public void OnPointerEnter(PointerEventData eventData) => Reportar(eventData);
-            public void OnPointerMove(PointerEventData eventData) => Reportar(eventData);
-
-            private void Reportar(PointerEventData eventData)
-            {
-                if (_tablero == null || _alMover == null) return;
-                if (RectTransformUtility.ScreenPointToLocalPointInRectangle(_tablero, eventData.position, eventData.enterEventCamera, out Vector2 local))
+                _pasoSilaba++;
+                if (_pasoSilaba >= PALABRA_OBJETIVO.Length)
                 {
-                    _alMover(local);
+                    _resueltoLocal = true;
+                    if (_bannerTexto != null) _bannerTexto.text = "¡JA - GUAR! ¡Formaste su nombre y lo encontraste!";
+                    StartCoroutine(CelebrarFinal());
                 }
+                else
+                {
+                    if (_bannerTexto != null) _bannerTexto.text = "¡Muy bien! Ahora toca la segunda sílaba para completar JA - GUAR";
+                }
+                return;
             }
+
+            // Sílaba equivocada: pista amable instantánea sin perder lo avanzado
+            if (_bannerTexto != null)
+            {
+                _bannerTexto.text = _pasoSilaba == 0
+                    ? "¡Casi! El nombre del jaguar empieza con la sílaba JA"
+                    : "¡Casi! Después de JA sigue la sílaba GUAR para formar JA-GUAR";
+            }
+            StartCoroutine(SacudirBoton(_botonesFichas[indiceFicha].transform as RectTransform));
         }
 
-        private sealed class HoverZonaAnimal : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+        private IEnumerator SacudirBoton(RectTransform rt)
         {
-            private System.Action<bool> _alCambiar;
-            public void Inicializar(System.Action<bool> alCambiar) => _alCambiar = alCambiar;
-            public void OnPointerEnter(PointerEventData eventData) => _alCambiar?.Invoke(true);
-            public void OnPointerExit(PointerEventData eventData) => _alCambiar?.Invoke(false);
+            if (rt == null || PanelConfiguracionAccesibilidad.MovimientoReducidoActivo) yield break;
+            Vector2 origen = rt.anchoredPosition;
+            float t = 0f;
+            while (t < 0.28f)
+            {
+                t += Time.unscaledDeltaTime;
+                rt.anchoredPosition = origen + new Vector2(Mathf.Sin(t * 45f) * 11f * (1f - t / 0.28f), 0f);
+                yield return null;
+            }
+            rt.anchoredPosition = origen;
+        }
+
+        private IEnumerator CelebrarFinal()
+        {
+            yield return new WaitForSecondsRealtime(PanelConfiguracionAccesibilidad.MovimientoReducidoActivo ? 0.2f : 0.65f);
+            CompletarReto(Configuracion.IndiceCorrecto);
         }
     }
 }

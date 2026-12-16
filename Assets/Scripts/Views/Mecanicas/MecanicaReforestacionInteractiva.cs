@@ -8,183 +8,249 @@ using UnityEngine.UI;
 namespace GuardianesAmazonicos.Views.Mecanicas
 {
     /// <summary>
-    /// Mecánica creativa para Nivel 2 · Escena 10 (HU-21: Proteger el hábitat sembrando árboles).
-    /// Convierte el claro de tierra fértil en un mini-juego interactivo de reforestación:
-    /// el estudiante arrastra (o toca y coloca) un brote verde en cada uno de los 3 puntos
-    /// de siembra y ve crecer en vivo un árbol amazónico real en cada lugar, evitando
-    /// acciones dañinas como talar árboles o arrojar desechos al río.
+    /// Juego de «Clasificación Ecológica (¿Cuida ✅ o Daña ❌?) + Reforestación en Vivo»
+    /// para Nivel 2 · Escena 10 (HU-21: Proteger el hábitat sembrando árboles).
+    /// En lugar de selección múltiple, aparecen 4 cartas una por una; el estudiante decide
+    /// deslizando la carta (izquierda = Daña ❌, derecha = Cuida ✅) o tocando el botón
+    /// correspondiente. ¡Cada clasificación correcta hace brotar y crecer un árbol real
+    /// en el claro de la selva frente a sus ojos!
     /// </summary>
     public sealed class MecanicaReforestacionInteractiva : MecanicaRetoBase
     {
-        private const int ARBOLES_META = 3;
-
-        private static readonly Vector2[] PUNTOS_SIEMBRA_ANCHOR =
+        private struct CartaEcologica
         {
-            new Vector2(0.32f, 0.24f),
-            new Vector2(0.50f, 0.18f),
-            new Vector2(0.68f, 0.24f)
+            public string titulo;
+            public Sprite sprite;
+            public bool cuidaLaSelva;
+            public int indiceAudioRelacionado;
+            public string explicacionError;
+        }
+
+        private static readonly Vector2[] POSICIONES_ARBOL =
+        {
+            new Vector2(0.22f, 0.14f),
+            new Vector2(0.41f, 0.10f),
+            new Vector2(0.60f, 0.11f),
+            new Vector2(0.78f, 0.15f)
         };
 
-        private static readonly float[] ESCALAS_ARBOL = { 0.86f, 1.04f, 0.88f };
+        private static readonly float[] ESCALAS_ARBOL = { 0.80f, 0.96f, 0.92f, 0.82f };
 
         private ProtegerHabitatArbolesPresenter _presenterArboles;
         private RectTransform _tablero;
-        private ZonaDestinoUI[] _hoyosSiembra;
+        private CartaEcologica[] _cartas;
         private RectTransform[] _arbolesCrecidos;
-        private ElementoArrastrableUI[] _herramientas;
-        private ElementoArrastrableUI _seleccionadaToque;
-        private TMP_Text _textoContador;
-        private Image[] _estrellasSiembra;
-        private TMP_Text _bannerTexto;
-        private int _sembrados;
+        private int _indiceCarta;
+        private bool _transicionando;
         private bool _completado;
+
+        private RectTransform _cartaRect;
+        private Image _cartaImagen;
+        private TMP_Text _cartaTitulo;
+        private Vector2 _origenCarta;
+
+        private Button _botonDana;
+        private Button _botonCuida;
+        private TMP_Text _textoContador;
+        private TMP_Text _bannerTexto;
+        private Image[] _estrellasArboles;
 
         protected override void ConstruirMecanica()
         {
             _presenterArboles = Presenter as ProtegerHabitatArbolesPresenter;
-            RectTransform marcoContenedor = Vista.ObtenerMarcoContenedor();
-            if (marcoContenedor != null)
-            {
-                RedimensionarMarcoYEscena(new Vector2(886f, -196f), new Vector2(888f, 430f));
-            }
 
+            // 1. Marcador superior de árboles sembrados (0/4)
+            ConstruirContador(new Vector2(856f, -132f), new Vector2(952f, 52f));
+
+            // 2. Escena superior del claro de tierra fértil donde brotarán los 4 árboles reales
+            RedimensionarMarcoYEscena(new Vector2(856f, -192f), new Vector2(952f, 386f), marcoBloqueaRaycast: false);
             _tablero = Vista.ObtenerMarcoEscena();
-            if (_tablero == null) _tablero = marcoContenedor;
-            if (_tablero == null) return;
+            if (_tablero == null) _tablero = Vista.ObtenerMarcoContenedor();
 
-            // 1. Contador superior de reforestación con 3 estrellas
-            ConstruirContadorSiembra(new Vector2(886f, -134f), new Vector2(888f, 52f));
+            // 3. Preparar mazo de 4 cartas ecológicas (Cuida vs. Daña) usando las ilustraciones del juego
+            Sprite[] sprites = Configuracion.ImagenesOpciones;
+            Sprite spSembrar = sprites != null && sprites.Length > 0 ? sprites[0] : null;
+            Sprite spTalar = sprites != null && sprites.Length > 1 ? sprites[1] : null;
+            Sprite spDesechos = sprites != null && sprites.Length > 2 ? sprites[2] : null;
+            Sprite spBrote = CargarProp("prop_brote_semilla");
 
-            // 2. Tres puntos luminosos de siembra sobre la tierra fértil del claro
-            Sprite anillo = CargarProp("prop_anillo");
-            _hoyosSiembra = new ZonaDestinoUI[ARBOLES_META];
-            _arbolesCrecidos = new RectTransform[ARBOLES_META];
-
-            for (int i = 0; i < ARBOLES_META; i++)
+            _cartas = new[]
             {
-                GameObject hoyoGo = new GameObject("PuntoSiembra_" + i, typeof(RectTransform), typeof(Image));
-                hoyoGo.transform.SetParent(_tablero, false);
-                RectTransform hrt = hoyoGo.transform as RectTransform;
-                hrt.anchorMin = PUNTOS_SIEMBRA_ANCHOR[i];
-                hrt.anchorMax = PUNTOS_SIEMBRA_ANCHOR[i];
-                hrt.pivot = new Vector2(0.5f, 0.5f);
-                hrt.anchoredPosition = Vector2.zero;
-                hrt.sizeDelta = new Vector2(118f, 118f);
+                new CartaEcologica
+                {
+                    titulo = "Sembrar nuevos árboles",
+                    sprite = spSembrar != null ? spSembrar : spBrote,
+                    cuidaLaSelva = true,
+                    indiceAudioRelacionado = 0,
+                    explicacionError = "Sembrar árboles SÍ cuida la selva: crea refugio y alimento para los animales."
+                },
+                new CartaEcologica
+                {
+                    titulo = "Talar los árboles del bosque",
+                    sprite = spTalar,
+                    cuidaLaSelva = false,
+                    indiceAudioRelacionado = 1,
+                    explicacionError = "Talar árboles DAÑA la selva porque deja sin hogar a los monos y aves."
+                },
+                new CartaEcologica
+                {
+                    titulo = "Arrojar desechos al río",
+                    sprite = spDesechos,
+                    cuidaLaSelva = false,
+                    indiceAudioRelacionado = 2,
+                    explicacionError = "Arrojar basura al río DAÑA la selva y contamina el agua de los animales."
+                },
+                new CartaEcologica
+                {
+                    titulo = "Cuidar los brotes jóvenes",
+                    sprite = spBrote != null ? spBrote : spSembrar,
+                    cuidaLaSelva = true,
+                    indiceAudioRelacionado = 0,
+                    explicacionError = "Cuidar los brotes SÍ ayuda a que crezca un bosque fuerte y sano."
+                }
+            };
+            _arbolesCrecidos = new RectTransform[_cartas.Length];
 
-                Image imgHoyo = hoyoGo.GetComponent<Image>();
-                imgHoyo.sprite = anillo;
-                imgHoyo.preserveAspect = true;
-                imgHoyo.raycastTarget = true;
-
-                // Indicador "+" pequeño dentro del hoyo
-                GameObject plusGo = new GameObject("SignoSiembra", typeof(RectTransform), typeof(TextMeshProUGUI));
-                plusGo.transform.SetParent(hrt, false);
-                RectTransform prt = plusGo.transform as RectTransform;
-                prt.anchorMin = Vector2.zero;
-                prt.anchorMax = Vector2.one;
-                prt.offsetMin = Vector2.zero;
-                prt.offsetMax = Vector2.zero;
-                TextMeshProUGUI tmpPlus = plusGo.GetComponent<TextMeshProUGUI>();
-                tmpPlus.font = Fuente;
-                tmpPlus.text = "+";
-                tmpPlus.fontSize = 46f;
-                tmpPlus.fontStyle = FontStyles.Bold;
-                tmpPlus.alignment = TextAlignmentOptions.Center;
-                tmpPlus.color = new Color(1f, 0.98f, 0.80f, 0.95f);
-                tmpPlus.raycastTarget = false;
-
-                ZonaDestinoUI zona = hoyoGo.AddComponent<ZonaDestinoUI>();
-                zona.Configurar("hoyo_" + i, imgHoyo, new Color(0.45f, 1f, 0.42f, 0.72f), new Color(1f, 0.94f, 0.25f, 0.98f));
-                zona.MostrarPulsoGuia(true);
-                zona.OnZonaTocada += AlTocarHoyo;
-                _hoyosSiembra[i] = zona;
-            }
-
-            // 3. Banner guía debajo del claro
+            // 4. Banner de consigna
             _bannerTexto = CrearBannerInstruccion(
                 ContenedorMecanica,
-                new Vector2(886f, -636f),
-                new Vector2(888f, 48f),
-                "Arrastra la acción que protege el bosque a los 3 espacios de tierra fértil");
-            _bannerTexto.fontSizeMax = 21f;
+                new Vector2(856f, -590f),
+                new Vector2(952f, 52f),
+                "Desliza la carta o elige: ¿esta acción DAÑA o CUIDA la selva?");
+            _bannerTexto.fontSizeMax = 22f;
 
-            // 4. Tres tarjetas/herramientas arrastrables abajo (usando prop_brote_semilla + distractores del juego)
-            Sprite[] spritesConfig = Configuracion.ImagenesOpciones;
-            string[] opciones = Configuracion.Opciones;
-            int indiceCorrecto = Configuracion.IndiceCorrecto;
-            Sprite spriteBrote = CargarProp("prop_brote_semilla");
+            // 5. Botón izquierdo: ❌ DAÑA LA SELVA
+            _botonDana = EstiloInterfazJuego.CrearBotonPildora(
+                ContenedorMecanica,
+                "BotonDanaSelva",
+                "✗ DAÑA\nLA SELVA",
+                new Vector2(862f, -738f),
+                new Vector2(268f, 146f),
+                EstiloInterfazJuego.VarianteBoton.Rojo,
+                Fuente,
+                28f);
+            _botonDana.onClick.AddListener(() => EvaluarDecision(false));
 
-            float[] centrosX = { 1038f, 1330f, 1622f };
-            _herramientas = new ElementoArrastrableUI[3];
+            // 6. Botón derecho: ✅ CUIDA LA SELVA
+            _botonCuida = EstiloInterfazJuego.CrearBotonPildora(
+                ContenedorMecanica,
+                "BotonCuidaSelva",
+                "✓ CUIDA\nLA SELVA",
+                new Vector2(1534f, -738f),
+                new Vector2(268f, 146f),
+                EstiloInterfazJuego.VarianteBoton.Verde,
+                Fuente,
+                28f);
+            _botonCuida.onClick.AddListener(() => EvaluarDecision(true));
 
-            for (int i = 0; i < 3; i++)
-            {
-                Sprite imgOpcion = (i == indiceCorrecto && spriteBrote != null)
-                    ? spriteBrote
-                    : (spritesConfig != null && i < spritesConfig.Length ? spritesConfig[i] : null);
-                string etiqueta = opciones != null && i < opciones.Length ? opciones[i] : string.Empty;
-
-                GameObject go = CrearTarjetaInteractiva(
-                    ContenedorMecanica,
-                    "AccionBosque_" + i,
-                    new Vector2(centrosX[i], -844f),
-                    new Vector2(252f, 282f),
-                    imgOpcion,
-                    etiqueta,
-                    out Image halo);
-
-                ElementoArrastrableUI drag = go.AddComponent<ElementoArrastrableUI>();
-                drag.Configurar("accion_" + i, i, i == indiceCorrecto, ContenedorMecanica, halo, true);
-                drag.OnInicioArrastre += AlIniciarArrastre;
-                drag.OnArrastrando += AlArrastrar;
-                drag.OnSoltado += AlSoltarAccion;
-                drag.OnTocado += AlTocarAccion;
-                _herramientas[i] = drag;
-            }
-
+            // 7. Carta deslizable central (entre los dos botones)
+            ConstruirCartaCentral(new Vector2(1332f, -812f));
+            MostrarCartaActual();
             ActualizarContador();
         }
 
-        private void ConstruirContadorSiembra(Vector2 posTopLeft, Vector2 tamano)
+        private void ConstruirContador(Vector2 posTopLeft, Vector2 tamano)
         {
-            GameObject barraGo = new GameObject("ContadorReforestacion", typeof(RectTransform), typeof(Image), typeof(Outline));
-            barraGo.transform.SetParent(ContenedorMecanica, false);
-            RectTransform brt = ConfigurarTopLeft(barraGo.transform as RectTransform, posTopLeft, tamano);
+            GameObject go = new GameObject("ContadorReforestaVF", typeof(RectTransform), typeof(Image), typeof(Outline));
+            go.transform.SetParent(ContenedorMecanica, false);
+            RectTransform rt = ConfigurarTopLeft(go.transform as RectTransform, posTopLeft, tamano);
 
-            Image bg = barraGo.GetComponent<Image>();
+            Image bg = go.GetComponent<Image>();
             bg.sprite = Resources.Load<Sprite>("UI/Sprites/PlacaTituloNivel");
             bg.type = bg.sprite != null ? Image.Type.Sliced : Image.Type.Simple;
             bg.color = CremaPanel;
             bg.raycastTarget = false;
 
-            Outline borde = barraGo.GetComponent<Outline>();
-            borde.effectColor = BordeDorado;
-            borde.effectDistance = new Vector2(2.5f, -2.5f);
+            Outline o = go.GetComponent<Outline>();
+            o.effectColor = BordeDorado;
+            o.effectDistance = new Vector2(2.5f, -2.5f);
 
-            GameObject txtGo = new GameObject("TextoContador", typeof(RectTransform), typeof(TextMeshProUGUI));
-            txtGo.transform.SetParent(brt, false);
-            ConfigurarTopLeft(txtGo.transform as RectTransform, new Vector2(28f, -4f), new Vector2(560f, tamano.y - 8f));
-            _textoContador = txtGo.GetComponent<TextMeshProUGUI>();
+            GameObject tGo = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI));
+            tGo.transform.SetParent(rt, false);
+            ConfigurarTopLeft(tGo.transform as RectTransform, new Vector2(26f, -4f), new Vector2(600f, tamano.y - 8f));
+            _textoContador = tGo.GetComponent<TextMeshProUGUI>();
             _textoContador.font = Fuente;
-            _textoContador.fontSize = 25f;
+            _textoContador.fontSize = 24f;
             _textoContador.fontStyle = FontStyles.Bold;
             _textoContador.alignment = TextAlignmentOptions.MidlineLeft;
             _textoContador.color = VerdeSelva;
             _textoContador.raycastTarget = false;
 
             Sprite estrella = EfectosAmbienteSelva.ObtenerSpriteEstrella();
-            _estrellasSiembra = new Image[ARBOLES_META];
-            for (int i = 0; i < ARBOLES_META; i++)
+            _estrellasArboles = new Image[4];
+            for (int i = 0; i < 4; i++)
             {
-                GameObject eGo = new GameObject("EstrellaArbol_" + i, typeof(RectTransform), typeof(Image));
-                eGo.transform.SetParent(brt, false);
-                ConfigurarCentroTopLeft(eGo.transform as RectTransform, new Vector2(705f + i * 58f, -tamano.y * 0.5f), new Vector2(42f, 42f));
+                GameObject eGo = new GameObject("EstrellaBosque_" + i, typeof(RectTransform), typeof(Image));
+                eGo.transform.SetParent(rt, false);
+                ConfigurarCentroTopLeft(eGo.transform as RectTransform, new Vector2(704f + i * 56f, -tamano.y * 0.5f), new Vector2(40f, 40f));
                 Image img = eGo.GetComponent<Image>();
                 img.sprite = estrella;
                 img.preserveAspect = true;
                 img.raycastTarget = false;
-                _estrellasSiembra[i] = img;
+                _estrellasArboles[i] = img;
             }
+        }
+
+        private void ConstruirCartaCentral(Vector2 centroTopLeft)
+        {
+            GameObject go = new GameObject("CartaClasificacion", typeof(RectTransform), typeof(Image), typeof(Outline));
+            go.transform.SetParent(ContenedorMecanica, false);
+            _cartaRect = ConfigurarCentroTopLeft(go.transform as RectTransform, centroTopLeft, new Vector2(342f, 304f));
+            _origenCarta = _cartaRect.anchoredPosition;
+
+            Image bg = go.GetComponent<Image>();
+            bg.sprite = Resources.Load<Sprite>("UI/Sprites/TarjetaRespuesta");
+            bg.type = bg.sprite != null ? Image.Type.Sliced : Image.Type.Simple;
+            bg.color = Color.white;
+            bg.raycastTarget = true;
+
+            Outline o = go.GetComponent<Outline>();
+            o.effectColor = BordeDorado;
+            o.effectDistance = new Vector2(3f, -3f);
+
+            GameObject imgGo = new GameObject("FotoAccion", typeof(RectTransform), typeof(Image));
+            imgGo.transform.SetParent(_cartaRect, false);
+            RectTransform irt = imgGo.transform as RectTransform;
+            irt.anchorMin = new Vector2(0.08f, 0.24f);
+            irt.anchorMax = new Vector2(0.92f, 0.92f);
+            irt.offsetMin = Vector2.zero;
+            irt.offsetMax = Vector2.zero;
+            _cartaImagen = imgGo.GetComponent<Image>();
+            _cartaImagen.preserveAspect = true;
+            _cartaImagen.raycastTarget = false;
+
+            GameObject txtGo = new GameObject("TituloAccion", typeof(RectTransform), typeof(TextMeshProUGUI));
+            txtGo.transform.SetParent(_cartaRect, false);
+            RectTransform trt = txtGo.transform as RectTransform;
+            trt.anchorMin = new Vector2(0.06f, 0.04f);
+            trt.anchorMax = new Vector2(0.94f, 0.23f);
+            trt.offsetMin = Vector2.zero;
+            trt.offsetMax = Vector2.zero;
+            _cartaTitulo = txtGo.GetComponent<TextMeshProUGUI>();
+            _cartaTitulo.font = Fuente;
+            _cartaTitulo.fontSize = 23f;
+            _cartaTitulo.fontSizeMin = 15f;
+            _cartaTitulo.fontSizeMax = 23f;
+            _cartaTitulo.enableAutoSizing = true;
+            _cartaTitulo.fontStyle = FontStyles.Bold;
+            _cartaTitulo.alignment = TextAlignmentOptions.Center;
+            _cartaTitulo.color = TintaOscura;
+            _cartaTitulo.raycastTarget = false;
+
+            // Deslizar izquierda (Daña) o derecha (Cuida) como juego de clasificación táctil
+            DeslizadorCarta deslizador = go.AddComponent<DeslizadorCarta>();
+            deslizador.Inicializar(_cartaRect, _origenCarta, () => !_transicionando && !_completado, EvaluarDecision);
+        }
+
+        private void MostrarCartaActual()
+        {
+            if (_cartas == null || _indiceCarta >= _cartas.Length || _cartaRect == null) return;
+            CartaEcologica c = _cartas[_indiceCarta];
+            _cartaRect.anchoredPosition = _origenCarta;
+            _cartaRect.localEulerAngles = Vector3.zero;
+            _cartaRect.localScale = Vector3.one;
+            if (_cartaImagen != null) _cartaImagen.sprite = c.sprite;
+            if (_cartaTitulo != null) _cartaTitulo.text = c.titulo;
         }
 
         private void Update()
@@ -193,196 +259,104 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             float t = Time.unscaledTime;
             for (int i = 0; i < _arbolesCrecidos.Length; i++)
             {
-                RectTransform arbol = _arbolesCrecidos[i];
-                if (arbol == null || arbol.localScale.x < 0.7f) continue;
-                float brisa = Mathf.Sin(t * 2.6f + i * 1.4f) * 2.2f;
-                arbol.localEulerAngles = new Vector3(0f, 0f, brisa);
+                RectTransform a = _arbolesCrecidos[i];
+                if (a == null || a.localScale.x < 0.65f) continue;
+                a.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * 2.5f + i * 1.2f) * 2.1f);
             }
         }
 
-        private void AlIniciarArrastre(ElementoArrastrableUI item)
+        private void EvaluarDecision(bool eligioCuida)
         {
-            if (_completado) return;
-            LimpiarSeleccionToque();
-            Presenter.ReproducirPronunciacionOpcion(item.IndiceOpcion);
-        }
+            if (_transicionando || _completado || _cartas == null || _indiceCarta >= _cartas.Length) return;
 
-        private void AlArrastrar(ElementoArrastrableUI item, Vector2 posPantalla)
-        {
-            if (_completado || _hoyosSiembra == null) return;
-            for (int i = 0; i < _hoyosSiembra.Length; i++)
+            CartaEcologica actual = _cartas[_indiceCarta];
+            if (eligioCuida == actual.cuidaLaSelva)
             {
-                ZonaDestinoUI z = _hoyosSiembra[i];
-                if (z == null || z.Ocupada) continue;
-                z.MostrarResaltado(z.ContienePuntoPantalla(posPantalla, null, 45f));
-            }
-        }
-
-        private void AlSoltarAccion(ElementoArrastrableUI item, PointerEventData eventData)
-        {
-            ApagarResaltados();
-            if (_completado)
-            {
-                item.VolverAOrigenSuave();
+                _transicionando = true;
+                StartCoroutine(AnimarAciertoYCrecerArbol(eligioCuida, _indiceCarta));
                 return;
             }
 
-            // Verificar si se soltó sobre algún hoyo disponible o sobre el claro de tierra
-            int hoyoLibre = BuscarHoyoEnPunto(eventData.position, eventData.pressEventCamera);
-            bool sobreTablero = _tablero != null &&
-                                RectTransformUtility.RectangleContainsScreenPoint(_tablero, eventData.position, eventData.pressEventCamera);
-
-            if (hoyoLibre >= 0)
-            {
-                EvaluarSiembra(item, hoyoLibre);
-                return;
-            }
-
-            if (sobreTablero)
-            {
-                int siguienteLibre = BuscarPrimerHoyoLibre();
-                if (siguienteLibre >= 0)
-                {
-                    EvaluarSiembra(item, siguienteLibre);
-                    return;
-                }
-            }
-
-            item.VolverAOrigenSuave();
+            // Clasificación incorrecta: sacudir carta y explicar con voz amable
+            StartCoroutine(SacudirCarta());
+            if (_bannerTexto != null) _bannerTexto.text = actual.explicacionError;
+            ReportarError(actual.indiceAudioRelacionado, actual.explicacionError);
         }
 
-        private void AlTocarAccion(ElementoArrastrableUI item)
+        private IEnumerator AnimarAciertoYCrecerArbol(bool haciaDerecha, int idxArbol)
         {
-            if (_completado) return;
-            Presenter.ReproducirPronunciacionOpcion(item.IndiceOpcion);
-
-            if (!item.EsCorrecto)
+            // Volar la carta hacia el botón verde o rojo
+            Vector2 inicio = _cartaRect.anchoredPosition;
+            Vector2 destino = _origenCarta + new Vector2(haciaDerecha ? 260f : -260f, 20f);
+            float dur = PanelConfiguracionAccesibilidad.MovimientoReducidoActivo ? 0.12f : 0.28f;
+            float t = 0f;
+            while (t < dur)
             {
-                // Si el niño toca una acción dañina intentando usarla, primero la selecciona; al tocar de nuevo o tocar el bosque, explica el error
-                if (_seleccionadaToque == item)
-                {
-                    EvaluarSiembra(item, Mathf.Max(0, BuscarPrimerHoyoLibre()));
-                    return;
-                }
-            }
-            else if (_seleccionadaToque == item)
-            {
-                int libre = BuscarPrimerHoyoLibre();
-                if (libre >= 0)
-                {
-                    EvaluarSiembra(item, libre);
-                    return;
-                }
+                t += Time.unscaledDeltaTime;
+                float u = Mathf.Clamp01(t / dur);
+                _cartaRect.anchoredPosition = Vector2.Lerp(inicio, destino, u);
+                _cartaRect.localScale = Vector3.one * Mathf.Lerp(1f, 0.35f, u);
+                _cartaRect.localEulerAngles = new Vector3(0f, 0f, (haciaDerecha ? -18f : 18f) * u);
+                yield return null;
             }
 
-            LimpiarSeleccionToque();
-            _seleccionadaToque = item;
-            item.MarcarSeleccionToque(true);
-            if (_bannerTexto != null) _bannerTexto.text = "¡Ahora toca uno de los círculos verdes en la tierra fértil!";
-        }
-
-        private void AlTocarHoyo(ZonaDestinoUI zona)
-        {
-            if (_completado || zona == null || zona.Ocupada) return;
-            int idx = System.Array.IndexOf(_hoyosSiembra, zona);
-            if (idx < 0) return;
-
-            if (_seleccionadaToque != null)
-            {
-                EvaluarSiembra(_seleccionadaToque, idx);
-                return;
-            }
-
-            // Si tocó el hoyo sin seleccionar herramienta, dar una indicación amable
-            if (_bannerTexto != null) _bannerTexto.text = "¡Primero elige o arrastra la acción que ayuda a proteger el bosque!";
-        }
-
-        private void EvaluarSiembra(ElementoArrastrableUI item, int indiceHoyo)
-        {
-            LimpiarSeleccionToque();
-            if (!item.EsCorrecto)
-            {
-                if (indiceHoyo >= 0 && indiceHoyo < _hoyosSiembra.Length && _hoyosSiembra[indiceHoyo] != null)
-                {
-                    _hoyosSiembra[indiceHoyo].ReproducirSacudidaError();
-                }
-                item.VolverAOrigenSuave(true);
-                ReportarError(item.IndiceOpcion);
-                return;
-            }
-
-            if (indiceHoyo < 0 || indiceHoyo >= _hoyosSiembra.Length || _hoyosSiembra[indiceHoyo].Ocupada)
-            {
-                item.VolverAOrigenSuave();
-                return;
-            }
-
-            // ¡Sembrar un árbol real en ese punto!
-            ZonaDestinoUI hoyo = _hoyosSiembra[indiceHoyo];
-            hoyo.Ocupada = true;
-            hoyo.MostrarPulsoGuia(false);
-            hoyo.gameObject.SetActive(false);
-
-            item.VolverAOrigenSuave();
-            _sembrados++;
+            // ¡Hacer brotar un árbol amazónico real en el claro!
+            StartCoroutine(HacerBrotarArbol(idxArbol));
+            _indiceCarta++;
             ActualizarContador();
 
-            StartCoroutine(HacerBrotarArbolEn(indiceHoyo));
-
-            if (_sembrados >= ARBOLES_META)
+            if (_indiceCarta >= _cartas.Length)
             {
                 _completado = true;
-                BloquearHerramientas(true);
-                if (_bannerTexto != null) _bannerTexto.text = "¡Bosque reforestado! Los 3 árboles protegen a los animales amazónicos";
-                StartCoroutine(FinalizarReforestacion(item.IndiceOpcion));
+                _cartaRect.gameObject.SetActive(false);
+                if (_botonCuida != null) _botonCuida.interactable = false;
+                if (_botonDana != null) _botonDana.interactable = false;
+                if (_bannerTexto != null) _bannerTexto.text = "¡Bosque lleno de vida! Clasificaste todas las acciones y crecieron 4 árboles";
+
+                if (_presenterArboles != null) _presenterArboles.MarcarArbolesSembradosEnVivo(true);
+                yield return new WaitForSecondsRealtime(PanelConfiguracionAccesibilidad.MovimientoReducidoActivo ? 0.25f : 0.95f);
+                if (Efectos != null && _tablero != null) Efectos.LanzarDestellos(_tablero, Vector2.zero, new Color(1f, 0.90f, 0.25f, 1f), 20);
+                yield return new WaitForSecondsRealtime(0.4f);
+                CompletarReto(Configuracion.IndiceCorrecto);
+                yield break;
             }
-            else
-            {
-                int faltan = ARBOLES_META - _sembrados;
-                if (_bannerTexto != null)
-                {
-                    _bannerTexto.text = faltan == 1
-                        ? "¡Qué lindo árbol! Siembra 1 árbol más para completar el bosque"
-                        : "¡Muy bien! Siembra " + faltan + " árboles más en la tierra fértil";
-                }
-            }
+
+            if (_bannerTexto != null) _bannerTexto.text = "¡Muy bien! Creció un árbol nuevo. Ahora clasifica la siguiente acción:";
+            MostrarCartaActual();
+            _transicionando = false;
         }
 
-        private IEnumerator HacerBrotarArbolEn(int indice)
+        private IEnumerator HacerBrotarArbol(int idx)
         {
             Sprite spriteArbol = _presenterArboles != null ? _presenterArboles.SpriteArbolCreciente : null;
-            if (spriteArbol == null || _tablero == null) yield break;
+            if (spriteArbol == null || _tablero == null || idx < 0 || idx >= POSICIONES_ARBOL.Length) yield break;
 
-            GameObject go = new GameObject("ArbolSembrado_" + indice, typeof(RectTransform), typeof(Image));
+            GameObject go = new GameObject("ArbolBosque_" + idx, typeof(RectTransform), typeof(Image));
             go.transform.SetParent(_tablero, false);
             RectTransform rt = go.transform as RectTransform;
-            Vector2 anchor = PUNTOS_SIEMBRA_ANCHOR[indice];
-            rt.anchorMin = new Vector2(anchor.x, anchor.y - 0.08f);
-            rt.anchorMax = new Vector2(anchor.x, anchor.y - 0.08f);
+            rt.anchorMin = POSICIONES_ARBOL[idx];
+            rt.anchorMax = POSICIONES_ARBOL[idx];
             rt.pivot = new Vector2(0.5f, 0.08f);
             rt.anchoredPosition = Vector2.zero;
-            rt.sizeDelta = new Vector2(275f, 298f);
+            rt.sizeDelta = new Vector2(246f, 268f);
             rt.localScale = Vector3.zero;
 
             Image img = go.GetComponent<Image>();
             img.sprite = spriteArbol;
             img.preserveAspect = true;
             img.raycastTarget = false;
-            _arbolesCrecidos[indice] = rt;
+            _arbolesCrecidos[idx] = rt;
 
-            if (Efectos != null)
-            {
-                Efectos.LanzarDestellos(rt, new Vector2(0f, 110f), VerdeBrillo, 12);
-            }
+            if (Efectos != null) Efectos.LanzarDestellos(rt, new Vector2(0f, 95f), VerdeBrillo, 12);
 
-            float escFinal = ESCALAS_ARBOL[indice];
+            float escFinal = ESCALAS_ARBOL[idx];
             if (PanelConfiguracionAccesibilidad.MovimientoReducidoActivo)
             {
                 rt.localScale = Vector3.one * escFinal;
                 yield break;
             }
 
-            const float dur = 0.68f;
+            const float dur = 0.62f;
             float t = 0f;
             while (t < dur)
             {
@@ -393,107 +367,90 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 rt.localScale = Vector3.one * (easeBack * escFinal);
                 yield return null;
             }
-
             rt.localScale = Vector3.one * escFinal;
         }
 
-        private IEnumerator FinalizarReforestacion(int indiceCorrecto)
+        private IEnumerator SacudirCarta()
         {
-            if (_presenterArboles != null)
+            if (_cartaRect == null || PanelConfiguracionAccesibilidad.MovimientoReducidoActivo)
             {
-                _presenterArboles.MarcarArbolesSembradosEnVivo(true);
+                if (_cartaRect != null) _cartaRect.anchoredPosition = _origenCarta;
+                yield break;
             }
 
-            yield return new WaitForSecondsRealtime(PanelConfiguracionAccesibilidad.MovimientoReducidoActivo ? 0.25f : 0.95f);
-
-            if (Efectos != null && _tablero != null)
+            float t = 0f;
+            while (t < 0.28f)
             {
-                Efectos.LanzarDestellos(_tablero, Vector2.zero, new Color(1f, 0.90f, 0.25f, 1f), 18);
+                t += Time.unscaledDeltaTime;
+                float dx = Mathf.Sin(t * 46f) * 16f * (1f - t / 0.28f);
+                _cartaRect.anchoredPosition = _origenCarta + new Vector2(dx, 0f);
+                yield return null;
             }
-
-            yield return new WaitForSecondsRealtime(PanelConfiguracionAccesibilidad.MovimientoReducidoActivo ? 0.15f : 0.45f);
-            CompletarReto(indiceCorrecto);
+            _cartaRect.anchoredPosition = _origenCarta;
+            _cartaRect.localEulerAngles = Vector3.zero;
         }
 
         private void ActualizarContador()
         {
-            if (_textoContador != null)
+            if (_textoContador != null) _textoContador.text = "Árboles creciendo en la selva: " + _indiceCarta + " / 4";
+            if (_estrellasArboles != null)
             {
-                _textoContador.text = "Árboles sembrados: " + _sembrados + " / " + ARBOLES_META;
-            }
-
-            if (_estrellasSiembra != null)
-            {
-                for (int i = 0; i < _estrellasSiembra.Length; i++)
+                for (int i = 0; i < _estrellasArboles.Length; i++)
                 {
-                    if (_estrellasSiembra[i] == null) continue;
-                    bool ganada = i < _sembrados;
-                    _estrellasSiembra[i].color = ganada ? Color.white : new Color(0.75f, 0.75f, 0.72f, 0.38f);
-                    _estrellasSiembra[i].transform.localScale = ganada ? Vector3.one * 1.12f : Vector3.one * 0.90f;
+                    if (_estrellasArboles[i] == null) continue;
+                    bool ganada = i < _indiceCarta;
+                    _estrellasArboles[i].color = ganada ? Color.white : new Color(0.75f, 0.75f, 0.72f, 0.38f);
+                    _estrellasArboles[i].transform.localScale = ganada ? Vector3.one * 1.12f : Vector3.one * 0.88f;
                 }
             }
         }
 
-        private int BuscarHoyoEnPunto(Vector2 posPantalla, Camera cam)
+        private sealed class DeslizadorCarta : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
         {
-            if (_hoyosSiembra == null) return -1;
-            for (int i = 0; i < _hoyosSiembra.Length; i++)
+            private RectTransform _rect;
+            private Vector2 _origen;
+            private System.Func<bool> _permitido;
+            private System.Action<bool> _alDecidir;
+            private float _inicioX;
+
+            public void Inicializar(RectTransform rect, Vector2 origen, System.Func<bool> permitido, System.Action<bool> alDecidir)
             {
-                if (_hoyosSiembra[i] != null && !_hoyosSiembra[i].Ocupada &&
-                    _hoyosSiembra[i].ContienePuntoPantalla(posPantalla, cam, 55f))
+                _rect = rect;
+                _origen = origen;
+                _permitido = permitido;
+                _alDecidir = alDecidir;
+            }
+
+            public void OnBeginDrag(PointerEventData eventData)
+            {
+                if (_permitido == null || !_permitido()) return;
+                _inicioX = eventData.position.x;
+            }
+
+            public void OnDrag(PointerEventData eventData)
+            {
+                if (_rect == null || _permitido == null || !_permitido()) return;
+                float dx = Mathf.Clamp((eventData.position.x - _inicioX) * 1.15f, -240f, 240f);
+                _rect.anchoredPosition = _origen + new Vector2(dx, 0f);
+                _rect.localEulerAngles = new Vector3(0f, 0f, -dx * 0.055f);
+            }
+
+            public void OnEndDrag(PointerEventData eventData)
+            {
+                if (_rect == null || _permitido == null || !_permitido()) return;
+                float dx = _rect.anchoredPosition.x - _origen.x;
+                if (dx >= 90f)
                 {
-                    return i;
+                    _alDecidir?.Invoke(true);
                 }
-            }
-            return -1;
-        }
-
-        private int BuscarPrimerHoyoLibre()
-        {
-            if (_hoyosSiembra == null) return -1;
-            for (int i = 0; i < _hoyosSiembra.Length; i++)
-            {
-                if (_hoyosSiembra[i] != null && !_hoyosSiembra[i].Ocupada) return i;
-            }
-            return -1;
-        }
-
-        private void ApagarResaltados()
-        {
-            if (_hoyosSiembra == null) return;
-            for (int i = 0; i < _hoyosSiembra.Length; i++)
-            {
-                if (_hoyosSiembra[i] != null && !_hoyosSiembra[i].Ocupada) _hoyosSiembra[i].MostrarResaltado(false);
-            }
-        }
-
-        private void LimpiarSeleccionToque()
-        {
-            if (_seleccionadaToque != null)
-            {
-                _seleccionadaToque.MarcarSeleccionToque(false);
-                _seleccionadaToque = null;
-            }
-        }
-
-        private void BloquearHerramientas(bool bloquear)
-        {
-            if (_herramientas == null) return;
-            for (int i = 0; i < _herramientas.Length; i++)
-            {
-                if (_herramientas[i] != null) _herramientas[i].Bloqueado = bloquear;
-            }
-        }
-
-        protected override void AlReintentar()
-        {
-            if (_completado) return;
-            LimpiarSeleccionToque();
-            if (_herramientas != null)
-            {
-                for (int i = 0; i < _herramientas.Length; i++)
+                else if (dx <= -90f)
                 {
-                    if (_herramientas[i] != null) _herramientas[i].RestaurarInmediato();
+                    _alDecidir?.Invoke(false);
+                }
+                else
+                {
+                    _rect.anchoredPosition = _origen;
+                    _rect.localEulerAngles = Vector3.zero;
                 }
             }
         }
