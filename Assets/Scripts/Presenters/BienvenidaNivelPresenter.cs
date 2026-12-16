@@ -20,7 +20,7 @@ namespace GuardianesAmazonicos.Presenters
         [Tooltip("Vacío: se carga la siguiente escena de Build Profiles.")]
         [SerializeField] private string _siguienteEscena;
 
-        private IProgresoRepository _repositorio;
+        private ServicioProgresoAventura _servicioProgreso;
         private AventuraBienvenidaModel _modelo;
 
         private void Awake()
@@ -32,23 +32,8 @@ namespace GuardianesAmazonicos.Presenters
                 return;
             }
 
-            _repositorio = new JsonProgresoRepository();
-            ProgresoEstudianteData progreso;
-
-            try
-            {
-                progreso = _repositorio.Cargar();
-            }
-            catch (IOException)
-            {
-                progreso = new ProgresoEstudianteData();
-            }
-            catch (UnauthorizedAccessException)
-            {
-                progreso = new ProgresoEstudianteData();
-            }
-
-            _modelo = new AventuraBienvenidaModel(progreso);
+            _servicioProgreso = new ServicioProgresoAventura(null, nameof(BienvenidaNivelPresenter));
+            _modelo = new AventuraBienvenidaModel(_servicioProgreso.CargarSeguro());
         }
 
         private void OnEnable()
@@ -95,18 +80,7 @@ namespace GuardianesAmazonicos.Presenters
             if (!_modelo.AventuraIniciada)
             {
                 _modelo.IniciarAventura();
-                try
-                {
-                    _repositorio.Guardar(_modelo.Progreso);
-                }
-                catch (IOException excepcion)
-                {
-                    Debug.LogError("BienvenidaNivelPresenter: no se pudo guardar el progreso. " + excepcion.Message, this);
-                }
-                catch (UnauthorizedAccessException excepcion)
-                {
-                    Debug.LogError("BienvenidaNivelPresenter: no hay permisos para guardar el progreso. " + excepcion.Message, this);
-                }
+                _servicioProgreso.GuardarSeguro(_modelo.Progreso, this);
             }
 
             if (!NavegacionNiveles.CargarSiguiente(_siguienteEscena))

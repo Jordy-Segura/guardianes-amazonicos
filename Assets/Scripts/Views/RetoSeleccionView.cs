@@ -300,24 +300,7 @@ namespace GuardianesAmazonicos.Views
                 if (imgMarco != null) imgMarco.sprite = imagenEscena;
             }
 
-            if (_ref.tarjetas != null)
-            {
-                for (int i = 0; i < _ref.tarjetas.Length; i++)
-                {
-                    if (_ref.tarjetas[i] == null) continue;
-                    if (imagenesTarjetas != null && i < imagenesTarjetas.Length &&
-                        _ref.tarjetas[i].ilustracion != null && imagenesTarjetas[i] != null)
-                    {
-                        _ref.tarjetas[i].ilustracion.sprite = imagenesTarjetas[i];
-                    }
-                    if (etiquetasTarjetas != null && i < etiquetasTarjetas.Length &&
-                        _ref.tarjetas[i].nombre != null && !string.IsNullOrWhiteSpace(etiquetasTarjetas[i]))
-                    {
-                        _ref.tarjetas[i].nombre.text = etiquetasTarjetas[i];
-                        _ref.tarjetas[i].nombre.gameObject.SetActive(true);
-                    }
-                }
-            }
+            GestorTarjetasReto.ActualizarContenido(_ref.tarjetas, imagenesTarjetas, etiquetasTarjetas);
 
             if (_ref.botonSiguiente != null && !string.IsNullOrEmpty(textoBotonSiguiente))
             {
@@ -487,17 +470,7 @@ namespace GuardianesAmazonicos.Views
 
         private void RegistrarEventos()
         {
-            int cantidad = _ref.tarjetas != null ? _ref.tarjetas.Length : 0;
-            if (cantidad > 0)
-            {
-                _accionesTarjetas = new UnityAction[cantidad];
-                for (int i = 0; i < cantidad; i++)
-                {
-                    int indice = i;
-                    _accionesTarjetas[i] = () => OnTarjetaSeleccionada?.Invoke(indice);
-                    ControladorAudioReto.Escuchar(_ref.tarjetas[i]?.boton, _accionesTarjetas[i]);
-                }
-            }
+            _accionesTarjetas = GestorTarjetasReto.RegistrarSeleccion(_ref.tarjetas, indice => OnTarjetaSeleccionada?.Invoke(indice));
 
             ControladorAudioReto.Escuchar(_ref.botonComenzar, EmitirComenzar);
             ControladorAudioReto.Escuchar(_ref.botonAceptar, EmitirAceptar);
@@ -517,13 +490,7 @@ namespace GuardianesAmazonicos.Views
 
         private void DesregistrarEventos()
         {
-            if (_ref.tarjetas != null && _accionesTarjetas != null)
-            {
-                for (int i = 0; i < _ref.tarjetas.Length && i < _accionesTarjetas.Length; i++)
-                {
-                    ControladorAudioReto.Olvidar(_ref.tarjetas[i]?.boton, _accionesTarjetas[i]);
-                }
-            }
+            GestorTarjetasReto.DesregistrarSeleccion(_ref.tarjetas, _accionesTarjetas);
 
             ControladorAudioReto.Olvidar(_ref.botonComenzar, EmitirComenzar);
             ControladorAudioReto.Olvidar(_ref.botonAceptar, EmitirAceptar);
@@ -552,9 +519,7 @@ namespace GuardianesAmazonicos.Views
 
             if (_ref.imagenPersonajeGuia != null)
             {
-                RectTransform rect = _ref.imagenPersonajeGuia.rectTransform;
-                rect.localEulerAngles = Vector3.zero;
-                rect.localScale = Vector3.one;
+                GestorRetroalimentacionReto.RestaurarTransform(_ref.imagenPersonajeGuia.rectTransform);
                 if (_ref.spritePersonajeNormal != null) _ref.imagenPersonajeGuia.sprite = _ref.spritePersonajeNormal;
             }
 
@@ -580,39 +545,13 @@ namespace GuardianesAmazonicos.Views
 
         private IEnumerator AnimarReaccionIncorrecta(RectTransform rect)
         {
-            const float DURACION = 0.36f;
-            float tiempo = 0f;
-            while (tiempo < DURACION && rect != null)
-            {
-                tiempo += Time.unscaledDeltaTime;
-                float t = Mathf.Clamp01(tiempo / DURACION);
-                float angulo = Mathf.Sin(t * Mathf.PI * 3f) * 4.5f * (1f - t);
-                float escala = 1f + Mathf.Sin(t * Mathf.PI) * 0.035f;
-                rect.localEulerAngles = new Vector3(0f, 0f, angulo);
-                rect.localScale = new Vector3(escala, escala, 1f);
-                yield return null;
-            }
-
-            if (rect != null)
-            {
-                rect.localEulerAngles = Vector3.zero;
-                rect.localScale = Vector3.one;
-            }
+            yield return GestorRetroalimentacionReto.AnimarReaccionIncorrecta(rect);
             _reaccionIncorrecta = null;
         }
 
         private void PrepararTarjetas(int brillo, int incorrecta, int correcta, bool interactuables)
         {
-            if (_ref.tarjetas == null) return;
-            for (int i = 0; i < _ref.tarjetas.Length; i++)
-            {
-                TarjetaRespuestaVista tarjeta = _ref.tarjetas[i];
-                if (tarjeta == null) continue;
-                ControladorAudioReto.Activar(tarjeta.brilloSeleccion, i == brillo);
-                ControladorAudioReto.Activar(tarjeta.bordeIncorrecto, i == incorrecta);
-                ControladorAudioReto.Activar(tarjeta.bordeCorrecto, i == correcta);
-                if (tarjeta.boton != null) tarjeta.boton.interactable = interactuables;
-            }
+            GestorTarjetasReto.PrepararEstados(_ref.tarjetas, brillo, incorrecta, correcta, interactuables);
         }
 
         private IEnumerator MostrarCelebracion()
@@ -624,20 +563,7 @@ namespace GuardianesAmazonicos.Views
             if (_ref.animacionCelebracion != null) _ref.animacionCelebracion.ReproducirContinuo();
             ControladorAudioReto.EnfocarControl(_ref.botonSiguiente);
 
-            RectTransform contenido = _ref.contenidoCelebracion;
-            if (contenido != null && !PanelConfiguracionAccesibilidad.MovimientoReducidoActivo)
-            {
-                float tiempo = 0f;
-                while (tiempo < DURACION_ENTRADA)
-                {
-                    tiempo += Time.unscaledDeltaTime;
-                    float t = Mathf.Clamp01(tiempo / DURACION_ENTRADA);
-                    contenido.localScale = Vector3.one * Mathf.Lerp(0.85f, 1f, 1f - (1f - t) * (1f - t));
-                    yield return null;
-                }
-            }
-
-            if (contenido != null) contenido.localScale = Vector3.one;
+            yield return GestorRetroalimentacionReto.AnimarEntradaCelebracion(_ref.contenidoCelebracion, DURACION_ENTRADA);
             _celebracion = null;
         }
 
@@ -699,12 +625,7 @@ namespace GuardianesAmazonicos.Views
             boton.interactable = true;
         }
 
-        private Button BotonTarjeta(int indice)
-        {
-            if (_ref.tarjetas == null || indice < 0 || indice >= _ref.tarjetas.Length || _ref.tarjetas[indice] == null)
-                return null;
-            return _ref.tarjetas[indice].boton;
-        }
+        private Button BotonTarjeta(int indice) => GestorTarjetasReto.ObtenerBoton(_ref.tarjetas, indice);
 
         private void EmitirComenzar() => OnComenzarSolicitado?.Invoke();
         private void EmitirAceptar() => OnAceptarSolicitado?.Invoke();

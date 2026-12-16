@@ -51,9 +51,7 @@ namespace GuardianesAmazonicos.Presenters
             if (_modelo.Confirmar())
             {
                 GuardarProgreso();
-                string felicitacion = !string.IsNullOrWhiteSpace(_configuracion.Felicitacion)
-                    ? _configuracion.Felicitacion
-                    : "¡Maravilloso! Sembrar árboles hace crecer la selva y protege a los animales.";
+                string felicitacion = GestorRetroalimentacionReto.ResolverFelicitacion(_configuracion.Felicitacion);
 
                 if (_animacionArboles != null)
                 {

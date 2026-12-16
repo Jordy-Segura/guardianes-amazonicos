@@ -6,74 +6,41 @@ using UnityEngine.UI;
 namespace GuardianesAmazonicos.Views
 {
     /// <summary>
-    /// Panel de configuración de accesibilidad compartido por las vistas de la
-    /// plantilla (actividad y bienvenida). Guarda las preferencias en PlayerPrefs
-    /// y las aplica de inmediato a la escena: movimiento reducido para las
-    /// animaciones por fotogramas y volumen para la locución de lectura.
-    /// Se construye en tiempo de ejecución para no duplicar jerarquías en cada
-    /// escena y se reutiliza la misma instancia mientras la vista permanezca viva.
+    /// Panel de configuración de accesibilidad y confirmación de salida con el estilo oficial
+    /// de Guardianes Amazónicos (marco dorado con hojas y botones cápsula brillantes),
+    /// reutilizado por todas las vistas de Nivel 1 y Nivel 2.
     /// </summary>
     public static class PanelConfiguracionAccesibilidad
     {
         public const string ClaveMovimientoReducido = "HU03_MovimientoReducido";
         public const string ClaveVolumenLectura = "HU03_AudioVolumen";
 
-        private static readonly Color FondoModal = new Color(0.03f, 0.10f, 0.08f, 0.72f);
-        private static readonly Color FondoTarjeta = new Color(1f, 0.972f, 0.91f, 1f);
-        private static readonly Color VerdeBoton = new Color(0.16f, 0.42f, 0.24f, 1f);
-        private static readonly Color RojoSalir = new Color(0.76f, 0.23f, 0.18f, 1f);
-        private static readonly Color GrisCancelar = new Color(0.42f, 0.46f, 0.43f, 1f);
-        private static readonly Color Tinta = new Color(0.12f, 0.18f, 0.14f, 1f);
-        private static readonly Color TextoBoton = Color.white;
-
         public static bool MovimientoReducidoActivo => PlayerPrefs.GetInt(ClaveMovimientoReducido, 0) == 1;
 
         public static float VolumenLectura => Mathf.Clamp01(PlayerPrefs.GetFloat(ClaveVolumenLectura, 1f));
 
-        /// <summary>
-        /// Construye el modal dentro de la raíz indicada. Devuelve el GameObject del
-        /// panel para que la vista pueda mostrarlo u ocultarlo.
-        /// </summary>
         public static GameObject Construir(RectTransform raiz, AudioSource fuenteAudio, Action alCerrar,
             TMP_FontAsset fuente = null)
         {
             if (raiz == null) return null;
             if (fuente == null) fuente = TMP_Settings.defaultFontAsset;
 
-            GameObject panelGo = new GameObject("PanelConfiguracion", typeof(RectTransform), typeof(Image));
-            panelGo.transform.SetParent(raiz, false);
-            RectTransform panel = panelGo.transform as RectTransform;
-            panel.anchorMin = Vector2.zero;
-            panel.anchorMax = Vector2.one;
-            panel.offsetMin = Vector2.zero;
-            panel.offsetMax = Vector2.zero;
+            GameObject panelGo = EstiloInterfazJuego.CrearContenedorModal(
+                raiz, "PanelConfiguracion", "TarjetaConfiguracion", new Vector2(920f, 670f), 55, out RectTransform tarjeta);
 
-            Image fondo = panelGo.GetComponent<Image>();
-            fondo.color = FondoModal;
-            fondo.raycastTarget = true;
-
-            GameObject tarjetaGo = new GameObject("TarjetaConfiguracion", typeof(RectTransform), typeof(Image));
-            tarjetaGo.transform.SetParent(panel, false);
-            RectTransform tarjeta = tarjetaGo.transform as RectTransform;
-            tarjeta.anchorMin = new Vector2(0.5f, 0.5f);
-            tarjeta.anchorMax = new Vector2(0.5f, 0.5f);
-            tarjeta.pivot = new Vector2(0.5f, 0.5f);
-            tarjeta.anchoredPosition = Vector2.zero;
-            tarjeta.sizeDelta = new Vector2(900f, 680f);
-            tarjetaGo.GetComponent<Image>().color = FondoTarjeta;
-
-            CrearTexto(tarjeta, "Titulo", "CONFIGURACIÓN", new Vector2(0f, -28f), new Vector2(900f, 70f),
-                38f, Tinta, TextAlignmentOptions.Center, fuente);
-            CrearTexto(tarjeta, "Subtitulo", "Ajusta la experiencia a tus necesidades",
-                new Vector2(0f, -98f), new Vector2(900f, 50f), 22f,
-                new Color(0.28f, 0.34f, 0.30f, 1f), TextAlignmentOptions.Center, fuente);
+            EstiloInterfazJuego.CrearTexto(tarjeta, "Titulo", "CONFIGURACIÓN", new Vector2(80f, -44f), new Vector2(760f, 64f),
+                40f, EstiloInterfazJuego.TintaOscura, TextAlignmentOptions.Center, fuente);
+            EstiloInterfazJuego.CrearTexto(tarjeta, "Subtitulo", "Ajusta la experiencia a tus necesidades",
+                new Vector2(80f, -110f), new Vector2(760f, 44f), 22f, EstiloInterfazJuego.TintaSuave,
+                TextAlignmentOptions.Center, fuente);
 
             // Movimiento reducido
-            CrearTexto(tarjeta, "TextoMovimiento", "Movimiento reducido", new Vector2(70f, -170f),
-                new Vector2(370f, 70f), 28f, Tinta, TextAlignmentOptions.Left, fuente);
+            EstiloInterfazJuego.CrearTexto(tarjeta, "TextoMovimiento", "Movimiento reducido", new Vector2(92f, -190f),
+                new Vector2(360f, 68f), 28f, EstiloInterfazJuego.TintaOscura, TextAlignmentOptions.Left, fuente);
 
-            Button botonMovimiento = CrearBoton(tarjeta, "ReducirMovimiento", TextoMovimiento(),
-                new Vector2(470f, -165f), new Vector2(360f, 80f), fuente);
+            Button botonMovimiento = EstiloInterfazJuego.CrearBotonPildora(
+                tarjeta, "ReducirMovimiento", TextoMovimiento(), new Vector2(490f, -184f), new Vector2(320f, 78f),
+                EstiloInterfazJuego.VarianteBoton.Dorado, fuente, 28f);
             TMP_Text etiquetaMovimiento = botonMovimiento.GetComponentInChildren<TMP_Text>();
             botonMovimiento.onClick.AddListener(() =>
             {
@@ -85,23 +52,51 @@ namespace GuardianesAmazonicos.Views
             });
 
             // Volumen de lectura
-            TMP_Text etiquetaVolumen = CrearTexto(tarjeta, "TextoAudio", TextoVolumen(),
-                new Vector2(70f, -290f), new Vector2(370f, 70f), 26f, Tinta,
+            TMP_Text etiquetaVolumen = EstiloInterfazJuego.CrearTexto(tarjeta, "TextoAudio", TextoVolumen(),
+                new Vector2(92f, -304f), new Vector2(380f, 68f), 26f, EstiloInterfazJuego.TintaOscura,
                 TextAlignmentOptions.Left, fuente);
 
-            CrearBoton(tarjeta, "BajarVolumen", "−", new Vector2(470f, -285f),
-                new Vector2(100f, 80f), fuente).onClick.AddListener(() =>
+            EstiloInterfazJuego.CrearBotonPildora(
+                tarjeta, "BajarVolumen", "-", new Vector2(490f, -298f), new Vector2(146f, 78f),
+                EstiloInterfazJuego.VarianteBoton.Dorado, fuente, 36f).onClick.AddListener(() =>
                 {
                     AjustarVolumen(-0.1f, fuenteAudio, etiquetaVolumen);
                 });
-            CrearBoton(tarjeta, "SubirVolumen", "+", new Vector2(590f, -285f),
-                new Vector2(100f, 80f), fuente).onClick.AddListener(() =>
+
+            EstiloInterfazJuego.CrearBotonPildora(
+                tarjeta, "SubirVolumen", "+", new Vector2(664f, -298f), new Vector2(146f, 78f),
+                EstiloInterfazJuego.VarianteBoton.Dorado, fuente, 36f).onClick.AddListener(() =>
                 {
                     AjustarVolumen(0.1f, fuenteAudio, etiquetaVolumen);
                 });
 
-            Button cerrar = CrearBoton(tarjeta, "CerrarConfiguracion", "GUARDAR Y CERRAR",
-                new Vector2(70f, -430f), new Vector2(370f, 84f), fuente);
+            // Confirmación inline de salida
+            GameObject cajaConfirmacion = new GameObject("ConfirmacionSalir", typeof(RectTransform));
+            cajaConfirmacion.transform.SetParent(tarjeta, false);
+            RectTransform rectConf = cajaConfirmacion.transform as RectTransform;
+            rectConf.anchorMin = new Vector2(0f, 1f);
+            rectConf.anchorMax = new Vector2(0f, 1f);
+            rectConf.pivot = new Vector2(0f, 1f);
+            rectConf.anchoredPosition = new Vector2(92f, -522f);
+            rectConf.sizeDelta = new Vector2(736f, 108f);
+
+            EstiloInterfazJuego.CrearTexto(rectConf, "PreguntaSalir", "¿Seguro que deseas salir del juego?",
+                new Vector2(0f, 0f), new Vector2(736f, 36f), 23f, EstiloInterfazJuego.TintaOscura,
+                TextAlignmentOptions.Center, fuente);
+
+            EstiloInterfazJuego.CrearBotonPildora(
+                rectConf, "CancelarSalir", "CANCELAR", new Vector2(96f, -40f), new Vector2(250f, 64f),
+                EstiloInterfazJuego.VarianteBoton.Verde, fuente, 22f).onClick.AddListener(() => cajaConfirmacion.SetActive(false));
+
+            EstiloInterfazJuego.CrearBotonPildora(
+                rectConf, "ConfirmarSalir", "SÍ, SALIR", new Vector2(390f, -40f), new Vector2(250f, 64f),
+                EstiloInterfazJuego.VarianteBoton.Rojo, fuente, 22f).onClick.AddListener(SalirDelJuego);
+            cajaConfirmacion.SetActive(false);
+
+            // Botones principales de acción (Guardar / Salir)
+            Button cerrar = EstiloInterfazJuego.CrearBotonPildora(
+                tarjeta, "CerrarConfiguracion", "GUARDAR Y CERRAR", new Vector2(92f, -420f), new Vector2(354f, 82f),
+                EstiloInterfazJuego.VarianteBoton.Verde, fuente, 24f);
             cerrar.onClick.AddListener(() =>
             {
                 PlayerPrefs.Save();
@@ -109,39 +104,34 @@ namespace GuardianesAmazonicos.Views
                 alCerrar?.Invoke();
             });
 
-            // Botón de salir del juego con confirmación rápida para evitar cierres accidentales
-            GameObject cajaConfirmacion = new GameObject("ConfirmacionSalir", typeof(RectTransform));
-            cajaConfirmacion.transform.SetParent(tarjeta, false);
-            RectTransform rectConf = cajaConfirmacion.transform as RectTransform;
-            rectConf.anchorMin = new Vector2(0f, 1f);
-            rectConf.anchorMax = new Vector2(0f, 1f);
-            rectConf.pivot = new Vector2(0f, 1f);
-            rectConf.anchoredPosition = new Vector2(70f, -536f);
-            rectConf.sizeDelta = new Vector2(760f, 110f);
-
-            CrearTexto(rectConf, "PreguntaSalir", "¿Seguro que deseas salir del juego?",
-                new Vector2(0f, 0f), new Vector2(760f, 38f), 24f, Tinta, TextAlignmentOptions.Center, fuente);
-
-            Button botonConfirmarSalir = CrearBoton(rectConf, "ConfirmarSalir", "SÍ, SALIR",
-                new Vector2(120f, -44f), new Vector2(240f, 64f), fuente, RojoSalir);
-            botonConfirmarSalir.onClick.AddListener(SalirDelJuego);
-
-            Button botonCancelarSalir = CrearBoton(rectConf, "CancelarSalir", "CANCELAR",
-                new Vector2(400f, -44f), new Vector2(240f, 64f), fuente, GrisCancelar);
-            botonCancelarSalir.onClick.AddListener(() => cajaConfirmacion.SetActive(false));
-            cajaConfirmacion.SetActive(false);
-
-            Button salir = CrearBoton(tarjeta, "SalirDelJuego", "SALIR DEL JUEGO",
-                new Vector2(460f, -430f), new Vector2(370f, 84f), fuente, RojoSalir);
+            Button salir = EstiloInterfazJuego.CrearBotonPildora(
+                tarjeta, "SalirDelJuego", "SALIR DEL JUEGO", new Vector2(474f, -420f), new Vector2(336f, 82f),
+                EstiloInterfazJuego.VarianteBoton.Rojo, fuente, 24f);
             salir.onClick.AddListener(() => cajaConfirmacion.SetActive(!cajaConfirmacion.activeSelf));
 
             panelGo.SetActive(false);
             return panelGo;
         }
 
-        /// <summary>Guarda preferencias y cierra la aplicación (o detiene Play Mode en Unity Editor).</summary>
+        public static void AplicarPreferencias(AudioSource fuenteAudio)
+        {
+            if (fuenteAudio != null) fuenteAudio.volume = VolumenLectura;
+            AplicarMovimientoReducido(MovimientoReducidoActivo);
+        }
+
+        public static void AplicarMovimientoReducido(bool reducir)
+        {
+            AnimacionPersonajePNG[] animaciones = UnityEngine.Object.FindObjectsByType<AnimacionPersonajePNG>(
+                FindObjectsInactive.Include, FindObjectsSortMode.None);
+            foreach (AnimacionPersonajePNG animacion in animaciones)
+            {
+                if (animacion != null) animacion.EstablecerReducirMovimiento(reducir);
+            }
+        }
+
         public static void SalirDelJuego()
         {
+            ControladorAudioReto.DetenerVozGlobal();
             PlayerPrefs.Save();
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
@@ -152,8 +142,7 @@ namespace GuardianesAmazonicos.Views
 
         /// <summary>
         /// Agrega el botón circular ilustrado de Salir en la esquina superior derecha
-        /// (mismo tamaño 84x84 y estilo que Regresar/Avanzar/Inicio/Configuración)
-        /// desplazando los 4 botones existentes 100 px a la izquierda para conservar el espaciado.
+        /// alineado con Regresar, Avanzar, Inicio y Configuración.
         /// </summary>
         public static void AgregarBotonSalirEnCabecera(
             RectTransform raizCanvas,
@@ -192,7 +181,7 @@ namespace GuardianesAmazonicos.Views
             }
             else
             {
-                imgSalir.color = RojoSalir;
+                imgSalir.color = EstiloInterfazJuego.RojoRespaldo;
             }
 
             Button botonSalir = goSalir.GetComponent<Button>();
@@ -208,6 +197,7 @@ namespace GuardianesAmazonicos.Views
             GameObject modalSalir = null;
             botonSalir.onClick.AddListener(() =>
             {
+                ControladorAudioReto.DetenerVozGlobal();
                 if (modalSalir == null)
                 {
                     modalSalir = ConstruirModalConfirmarSalir(contenedorModal, fuente);
@@ -232,70 +222,25 @@ namespace GuardianesAmazonicos.Views
             if (raiz == null) return null;
             if (fuente == null) fuente = TMP_Settings.defaultFontAsset;
 
-            GameObject panelGo = new GameObject("PanelConfirmarSalir", typeof(RectTransform), typeof(Image));
-            panelGo.transform.SetParent(raiz, false);
-            RectTransform panel = panelGo.transform as RectTransform;
-            panel.anchorMin = Vector2.zero;
-            panel.anchorMax = Vector2.one;
-            panel.offsetMin = Vector2.zero;
-            panel.offsetMax = Vector2.zero;
+            GameObject panelGo = EstiloInterfazJuego.CrearContenedorModal(
+                raiz, "PanelConfirmarSalir", "TarjetaConfirmarSalir", new Vector2(780f, 410f), 60, out RectTransform tarjeta);
 
-            Canvas canvasModal = panelGo.AddComponent<Canvas>();
-            canvasModal.overrideSorting = true;
-            canvasModal.sortingOrder = 60;
-            panelGo.AddComponent<GraphicRaycaster>();
-
-            Image fondo = panelGo.GetComponent<Image>();
-            fondo.color = FondoModal;
-            fondo.raycastTarget = true;
-
-            GameObject tarjetaGo = new GameObject("TarjetaConfirmarSalir", typeof(RectTransform), typeof(Image));
-            tarjetaGo.transform.SetParent(panel, false);
-            RectTransform tarjeta = tarjetaGo.transform as RectTransform;
-            tarjeta.anchorMin = new Vector2(0.5f, 0.5f);
-            tarjeta.anchorMax = new Vector2(0.5f, 0.5f);
-            tarjeta.pivot = new Vector2(0.5f, 0.5f);
-            tarjeta.anchoredPosition = Vector2.zero;
-            tarjeta.sizeDelta = new Vector2(740f, 340f);
-            tarjetaGo.GetComponent<Image>().color = FondoTarjeta;
-
-            Outline borde = tarjetaGo.AddComponent<Outline>();
-            borde.effectColor = new Color32(0xF4, 0xC6, 0x3E, 0xFF);
-            borde.effectDistance = new Vector2(4f, -4f);
-
-            CrearTexto(tarjeta, "TituloSalir", "¿SALIR DEL JUEGO?", new Vector2(0f, -34f), new Vector2(740f, 60f),
-                36f, Tinta, TextAlignmentOptions.Center, fuente);
-            CrearTexto(tarjeta, "MensajeSalir", "Tu avance queda guardado.\n¿Seguro que deseas cerrar el juego?",
-                new Vector2(40f, -108f), new Vector2(660f, 88f), 24f, new Color(0.24f, 0.30f, 0.26f, 1f),
+            EstiloInterfazJuego.CrearTexto(tarjeta, "TituloSalir", "¿SALIR DEL JUEGO?", new Vector2(70f, -54f),
+                new Vector2(640f, 64f), 38f, EstiloInterfazJuego.TintaOscura, TextAlignmentOptions.Center, fuente);
+            EstiloInterfazJuego.CrearTexto(tarjeta, "MensajeSalir", "Tu avance queda guardado.\n¿Seguro que deseas cerrar el juego?",
+                new Vector2(70f, -134f), new Vector2(640f, 92f), 25f, EstiloInterfazJuego.TintaSuave,
                 TextAlignmentOptions.Center, fuente);
 
-            Button botonSeguir = CrearBoton(tarjeta, "SeguirJugando", "SEGUIR JUGANDO",
-                new Vector2(56f, -226f), new Vector2(300f, 76f), fuente, VerdeBoton);
-            botonSeguir.onClick.AddListener(() => panelGo.SetActive(false));
+            EstiloInterfazJuego.CrearBotonPildora(
+                tarjeta, "SeguirJugando", "SEGUIR JUGANDO", new Vector2(68f, -262f), new Vector2(310f, 84f),
+                EstiloInterfazJuego.VarianteBoton.Verde, fuente, 24f).onClick.AddListener(() => panelGo.SetActive(false));
 
-            Button botonConfirmar = CrearBoton(tarjeta, "ConfirmarSalirJuego", "SÍ, SALIR",
-                new Vector2(384f, -226f), new Vector2(300f, 76f), fuente, RojoSalir);
-            botonConfirmar.onClick.AddListener(SalirDelJuego);
+            EstiloInterfazJuego.CrearBotonPildora(
+                tarjeta, "ConfirmarSalirJuego", "SÍ, SALIR", new Vector2(402f, -262f), new Vector2(310f, 84f),
+                EstiloInterfazJuego.VarianteBoton.Rojo, fuente, 24f).onClick.AddListener(SalirDelJuego);
 
             panelGo.SetActive(false);
             return panelGo;
-        }
-
-        /// <summary>Aplica las preferencias guardadas al audio y a las animaciones actuales.</summary>
-        public static void AplicarPreferencias(AudioSource fuenteAudio)
-        {
-            if (fuenteAudio != null) fuenteAudio.volume = VolumenLectura;
-            AplicarMovimientoReducido(MovimientoReducidoActivo);
-        }
-
-        public static void AplicarMovimientoReducido(bool reducir)
-        {
-            AnimacionPersonajePNG[] animaciones = UnityEngine.Object.FindObjectsByType<AnimacionPersonajePNG>(
-                FindObjectsInactive.Include, FindObjectsSortMode.None);
-            foreach (AnimacionPersonajePNG animacion in animaciones)
-            {
-                if (animacion != null) animacion.EstablecerReducirMovimiento(reducir);
-            }
         }
 
         private static void AjustarVolumen(float delta, AudioSource fuenteAudio, TMP_Text etiqueta)
@@ -307,75 +252,9 @@ namespace GuardianesAmazonicos.Views
             if (etiqueta != null) etiqueta.text = TextoVolumen();
         }
 
-        private static string TextoMovimiento()
-        {
-            return MovimientoReducidoActivo ? "SÍ" : "NO";
-        }
+        private static string TextoMovimiento() => MovimientoReducidoActivo ? "SÍ" : "NO";
 
-        private static string TextoVolumen()
-        {
-            return "Volumen de lectura: " + Mathf.RoundToInt(VolumenLectura * 100f) + "%";
-        }
-
-        private static Button CrearBoton(RectTransform padre, string nombre, string texto, Vector2 pos,
-            Vector2 size, TMP_FontAsset fuente, Color? colorFondo = null)
-        {
-            GameObject go = new GameObject(nombre, typeof(RectTransform), typeof(Image), typeof(Button));
-            go.transform.SetParent(padre, false);
-            RectTransform rect = go.transform as RectTransform;
-            rect.anchorMin = new Vector2(0f, 1f);
-            rect.anchorMax = new Vector2(0f, 1f);
-            rect.pivot = new Vector2(0f, 1f);
-            rect.anchoredPosition = pos;
-            rect.sizeDelta = size;
-
-            Image imagen = go.GetComponent<Image>();
-            imagen.color = colorFondo ?? VerdeBoton;
-            imagen.raycastTarget = true;
-
-            Button boton = go.GetComponent<Button>();
-            boton.targetGraphic = imagen;
-
-            CrearTexto(rect, "Texto", texto, Vector2.zero, size, 26f, TextoBoton,
-                TextAlignmentOptions.Center, fuente, true);
-            return boton;
-        }
-
-        private static TMP_Text CrearTexto(RectTransform padre, string nombre, string texto, Vector2 pos,
-            Vector2 size, float tamano, Color color, TextAlignmentOptions alineacion, TMP_FontAsset fuente,
-            bool relativo = false)
-        {
-            GameObject go = new GameObject(nombre, typeof(RectTransform), typeof(TextMeshProUGUI));
-            go.transform.SetParent(padre, false);
-            RectTransform rect = go.transform as RectTransform;
-            if (relativo)
-            {
-                rect.anchorMin = Vector2.zero;
-                rect.anchorMax = Vector2.one;
-                rect.offsetMin = Vector2.zero;
-                rect.offsetMax = Vector2.zero;
-            }
-            else
-            {
-                rect.anchorMin = new Vector2(0f, 1f);
-                rect.anchorMax = new Vector2(0f, 1f);
-                rect.pivot = new Vector2(0f, 1f);
-                rect.anchoredPosition = pos;
-                rect.sizeDelta = size;
-            }
-
-            TMP_Text tmp = go.GetComponent<TextMeshProUGUI>();
-            tmp.text = texto;
-            if (fuente != null) tmp.font = fuente;
-            tmp.fontSize = tamano;
-            tmp.fontSizeMin = 12f;
-            tmp.fontSizeMax = tamano;
-            tmp.enableAutoSizing = true;
-            tmp.color = color;
-            tmp.alignment = alineacion;
-            tmp.fontStyle = FontStyles.Bold;
-            tmp.raycastTarget = false;
-            return tmp;
-        }
+        private static string TextoVolumen() =>
+            "Volumen de lectura: " + Mathf.RoundToInt(VolumenLectura * 100f) + "%";
     }
 }

@@ -14,14 +14,14 @@ namespace GuardianesAmazonicos.Presenters
     /// </summary>
     public abstract class PresenterRetoBase : MonoBehaviour
     {
-        protected const string MENSAJE_SIN_SIGUIENTE =
-            "¡Progreso guardado! La siguiente actividad se agregará pronto.";
+        protected const string MENSAJE_SIN_SIGUIENTE = GestorRetroalimentacionReto.SIN_SIGUIENTE_DEFECTO;
 
         [SerializeField] protected RetoSeleccionConfiguracion _configuracion;
         [SerializeField] protected RetoSeleccionView _vista;
 
         protected RetoSeleccionModel _modelo;
         protected IProgresoRepository _repositorio;
+        protected ServicioProgresoAventura _servicioProgreso;
 
         public RetoSeleccionConfiguracion Configuracion => _configuracion;
 
@@ -48,6 +48,7 @@ namespace GuardianesAmazonicos.Presenters
             int cantidad = _configuracion.Opciones != null ? _configuracion.Opciones.Length : 0;
             _modelo = new RetoSeleccionModel(_configuracion.IndiceCorrecto, cantidad);
             _repositorio = new JsonProgresoRepository();
+            _servicioProgreso = new ServicioProgresoAventura(_repositorio, EtiquetaLog);
         }
 
         protected virtual bool ValidarConfiguracionInicial()
@@ -148,9 +149,7 @@ namespace GuardianesAmazonicos.Presenters
             if (_modelo.Confirmar())
             {
                 GuardarProgreso();
-                string felicitacion = !string.IsNullOrWhiteSpace(_configuracion.Felicitacion)
-                    ? _configuracion.Felicitacion
-                    : "¡Lo lograste!";
+                string felicitacion = GestorRetroalimentacionReto.ResolverFelicitacion(_configuracion.Felicitacion);
                 _vista.MostrarCorrecta(indice, felicitacion);
                 if (RetoSeleccionView.ModoLecturaActivo)
                 {
@@ -270,58 +269,23 @@ namespace GuardianesAmazonicos.Presenters
             _vista.MostrarConfiguracion(true);
         }
 
-        protected virtual void AplicarBanderasProgreso(ProgresoEstudianteData progreso)
-        {
-            int nivel = _configuracion.Nivel;
-            int escena = _configuracion.NumeroEscena;
-            progreso.ObtenerNivel(nivel).Registrar(escena);
-
-            if (nivel == 1)
-            {
-                if (escena == 2) progreso.retoMonoCompletado = true;
-                else if (escena == 3) progreso.retoGuacamayoCompletado = true;
-                else if (escena == 5) progreso.retoJaguarCompletado = true;
-                else if (escena == 6) progreso.retoTortugaCompletado = true;
-                else if (escena == 9) progreso.retoPlatanoCompletado = true;
-
-                progreso.aventuraIniciada = true;
-                progreso.puntoProgresoActual = Math.Max(progreso.puntoProgresoActual, escena);
-                progreso.totalPuntosProgreso = Math.Max(progreso.totalPuntosProgreso, _configuracion.TotalEscenas);
-            }
-            else if (nivel == 2)
-            {
-                if (escena == 1) progreso.RetoMonoCuriosoCompletado = true;
-                progreso.ProgresoNivel2 = Math.Max(progreso.ProgresoNivel2, escena);
-            }
-        }
+        protected virtual void AplicarBanderasProgreso(ProgresoEstudianteData progreso) { }
 
         protected virtual void GuardarProgreso()
         {
-            try
-            {
-                ProgresoEstudianteData progreso = _repositorio.Cargar();
-                AplicarBanderasProgreso(progreso);
-                _repositorio.Guardar(progreso);
-            }
-            catch (Exception excepcion) when (excepcion is IOException || excepcion is UnauthorizedAccessException || excepcion is ArgumentException)
-            {
-                Debug.LogError(EtiquetaLog + ": no se pudo guardar el avance. " + excepcion.Message, this);
-            }
+            if (_servicioProgreso == null) _servicioProgreso = new ServicioProgresoAventura(_repositorio, EtiquetaLog);
+            _servicioProgreso.RegistrarActividadCompletada(
+                _configuracion.Nivel,
+                _configuracion.NumeroEscena,
+                _configuracion.TotalEscenas,
+                AplicarBanderasProgreso,
+                this);
         }
 
         protected virtual bool RetoYaCompletado()
         {
-            try
-            {
-                ProgresoEstudianteData progreso = _repositorio.Cargar();
-                int nivel = _configuracion.Nivel;
-                int escena = _configuracion.NumeroEscena;
-                return progreso.ObtenerNivel(nivel).EstaCompletada(escena);
-            }
-            catch (Exception excepcion) when (excepcion is IOException || excepcion is UnauthorizedAccessException || excepcion is ArgumentException)
-            {
-                return false;
-            }
+            if (_servicioProgreso == null) _servicioProgreso = new ServicioProgresoAventura(_repositorio, EtiquetaLog);
+            return _servicioProgreso.EstaActividadCompletada(_configuracion.Nivel, _configuracion.NumeroEscena);
         }
     }
 }

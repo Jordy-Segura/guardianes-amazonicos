@@ -5056,7 +5056,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: ac457869539da904995d86d38870d3c0, type: 3}
+  m_Sprite: {fileID: -4946968449038254731, guid: ac457869539da904995d86d38870d3c0, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -7563,7 +7563,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: ac457869539da904995d86d38870d3c0, type: 3}
+  m_Sprite: {fileID: -4946968449038254731, guid: ac457869539da904995d86d38870d3c0, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -8581,7 +8581,7 @@ MonoBehaviour:
   - pregunta: "Necesidad 1 de 3: el mono necesita energ\xEDa para vivir. \xBFCu\xE1l tarjeta muestra su alimento natural?"
     pista: "Observa la tarjeta con frutas y hojas frescas que los animales pueden comer."
     explicacionCorrecta: "\xA1Muy bien! Las frutas y hojas frescas son el alimento que da energ\xEDa a los animales de la selva."
-    imagenAnimal: {fileID: 21300000, guid: ac457869539da904995d86d38870d3c0, type: 3}
+    imagenAnimal: {fileID: -4946968449038254731, guid: ac457869539da904995d86d38870d3c0, type: 3}
     imagenesTarjetas:
     - {fileID: 21300000, guid: b77057839cdcbe07458f60bfb148b52a, type: 3}
     - {fileID: 21300000, guid: f725895b98c7f554fa9a2970e58dbe3a, type: 3}
