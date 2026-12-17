@@ -4911,6 +4911,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1467051488}
   m_CullTransparentMesh: 1
+--- !u!115 &1467180022
+MonoScript:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  serializedVersion: 7
+  m_DefaultReferences: {}
+  m_Icon: {fileID: 0}
+  m_Type: 0
+  m_ExecutionOrder: 0
+  m_ClassName: MecanicaHU18ClasificarBasura
+  m_Namespace: GuardianesAmazonicos.Views.Mecanicas
+  m_AssemblyName: Assembly-CSharp
 --- !u!1 &1473867464
 GameObject:
   m_ObjectHideFlags: 0
@@ -5627,6 +5642,7 @@ GameObject:
   - component: {fileID: 1691699856}
   - component: {fileID: 1691699855}
   - component: {fileID: 1691699854}
+  - component: {fileID: 1691699858}
   m_Layer: 0
   m_Name: RetoSeleccion
   m_TagString: Untagged
@@ -5830,6 +5846,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1691699858
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1691699853}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1467180022}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuardianesAmazonicos.Views.Mecanicas.MecanicaHU18ClasificarBasura
 --- !u!1 &1702232271
 GameObject:
   m_ObjectHideFlags: 0
