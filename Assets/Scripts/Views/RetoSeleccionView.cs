@@ -15,7 +15,7 @@ namespace GuardianesAmazonicos.Views
     /// delega la construcción dinámica a <see cref="ConstructorInterfazReto"/>, el video LSEC a
     /// <see cref="ControladorVideoSenas"/> y el audio a <see cref="ControladorAudioReto"/>.
     /// </summary>
-    public sealed class RetoSeleccionView : MonoBehaviour
+    public sealed class RetoSeleccionView : MonoBehaviour, IActividadRetoView
     {
         private const int INDICE_SIN_SELECCION = -1;
         private const float ESPERA_CELEBRACION = 0.45f;

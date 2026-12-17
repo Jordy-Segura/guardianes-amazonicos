@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using GuardianesAmazonicos.Models;
 using GuardianesAmazonicos.Persistence;
+using GuardianesAmazonicos.Presenters.States;
 using GuardianesAmazonicos.Views;
 using UnityEngine;
 
@@ -9,10 +10,12 @@ namespace GuardianesAmazonicos.Presenters
 {
     /// <summary>
     /// Clase base reutilizable para todos los presenters de actividades de selección
-    /// (MVP). Centraliza eventos de vista, lectura en voz alta, pistas, lengua de señas,
-    /// navegación y persistencia del progreso (AC-17, AC-18).
+    /// (MVP + Patrón State). Orquesta la vista pasiva (<see cref="IActividadRetoView"/>),
+    /// el modelo de dominio (<see cref="RetoSeleccionModel"/>), la persistencia
+    /// (<see cref="IProgresoRepository"/>) y delega el ciclo de estados a
+    /// <see cref="MaquinaEstadosActividad"/>.
     /// </summary>
-    public abstract class PresenterRetoBase : MonoBehaviour
+    public abstract class PresenterRetoBase : MonoBehaviour, IContextoEstadoActividad
     {
         protected const string MENSAJE_SIN_SIGUIENTE =
             "¡Progreso guardado! La siguiente actividad se agregará pronto.";
@@ -23,7 +26,25 @@ namespace GuardianesAmazonicos.Presenters
         protected RetoSeleccionModel _modelo;
         protected IProgresoRepository _repositorio;
 
+        private MaquinaEstadosActividad _maquinaEstados;
+        private EstadoBienvenida _estadoBienvenida;
+        private EstadoSinSeleccion _estadoSinSeleccion;
+        private EstadoTarjetaSeleccionada _estadoTarjetaSeleccionada;
+        private EstadoIncorrecto _estadoIncorrecto;
+        private EstadoCorrecto _estadoCorrecto;
+
         public RetoSeleccionConfiguracion Configuracion => _configuracion;
+        public string EstadoActualNombre => _maquinaEstados?.EstadoActual?.Nombre ?? string.Empty;
+
+        IActividadRetoView IContextoEstadoActividad.Vista => _vista;
+        RetoSeleccionModel IContextoEstadoActividad.Modelo => _modelo;
+        RetoSeleccionConfiguracion IContextoEstadoActividad.Configuracion => _configuracion;
+        bool IContextoEstadoActividad.ModoLecturaActivo => RetoSeleccionView.ModoLecturaActivo;
+
+        IEstadoActividad IContextoEstadoActividad.EstadoSinSeleccion => _estadoSinSeleccion;
+        IEstadoActividad IContextoEstadoActividad.EstadoTarjetaSeleccionada => _estadoTarjetaSeleccionada;
+        IEstadoActividad IContextoEstadoActividad.EstadoIncorrecto => _estadoIncorrecto;
+        IEstadoActividad IContextoEstadoActividad.EstadoCorrecto => _estadoCorrecto;
 
         public void Configurar(RetoSeleccionConfiguracion configuracion, RetoSeleccionView vista)
         {
@@ -48,6 +69,17 @@ namespace GuardianesAmazonicos.Presenters
             int cantidad = _configuracion.Opciones != null ? _configuracion.Opciones.Length : 0;
             _modelo = new RetoSeleccionModel(_configuracion.IndiceCorrecto, cantidad);
             _repositorio = new JsonProgresoRepository();
+            InicializarMaquinaEstados();
+        }
+
+        private void InicializarMaquinaEstados()
+        {
+            _maquinaEstados = new MaquinaEstadosActividad();
+            _estadoBienvenida = new EstadoBienvenida(this);
+            _estadoSinSeleccion = new EstadoSinSeleccion(this);
+            _estadoTarjetaSeleccionada = new EstadoTarjetaSeleccionada(this);
+            _estadoIncorrecto = new EstadoIncorrecto(this);
+            _estadoCorrecto = new EstadoCorrecto(this);
         }
 
         protected virtual bool ValidarConfiguracionInicial()
@@ -60,116 +92,79 @@ namespace GuardianesAmazonicos.Presenters
         protected virtual void OnEnable()
         {
             if (_vista == null || _modelo == null) return;
-            if (PermitirBienvenida) _vista.OnComenzarSolicitado += Comenzar;
-            _vista.OnTarjetaSeleccionada += SeleccionarTarjeta;
-            _vista.OnAceptarSolicitado += Aceptar;
-            _vista.OnIntentarloDeNuevoSolicitado += IntentarloDeNuevo;
-            _vista.OnSiguienteSolicitado += Siguiente;
-            _vista.OnLecturaSolicitada += Leer;
-            _vista.OnAyudaSolicitada += AbrirPista;
-            _vista.OnCerrarPistaSolicitado += CerrarPista;
-            _vista.OnSenasSolicitadas += AbrirSenas;
-            _vista.OnCerrarSenasSolicitado += CerrarSenas;
-            _vista.OnReproducirSenasSolicitado += _vista.AlternarVideo;
-            _vista.OnRegresarSolicitado += Regresar;
-            _vista.OnAvanzarSolicitado += Avanzar;
-            _vista.OnInicioSolicitado += IrAlInicio;
-            _vista.OnConfiguracionSolicitada += AbrirConfiguracion;
+            IActividadRetoView vista = _vista;
+            if (PermitirBienvenida) vista.OnComenzarSolicitado += Comenzar;
+            vista.OnTarjetaSeleccionada += SeleccionarTarjeta;
+            vista.OnAceptarSolicitado += Aceptar;
+            vista.OnIntentarloDeNuevoSolicitado += IntentarloDeNuevo;
+            vista.OnSiguienteSolicitado += Siguiente;
+            vista.OnLecturaSolicitada += Leer;
+            vista.OnAyudaSolicitada += AbrirPista;
+            vista.OnCerrarPistaSolicitado += CerrarPista;
+            vista.OnSenasSolicitadas += AbrirSenas;
+            vista.OnCerrarSenasSolicitado += CerrarSenas;
+            vista.OnReproducirSenasSolicitado += vista.AlternarVideo;
+            vista.OnRegresarSolicitado += Regresar;
+            vista.OnAvanzarSolicitado += Avanzar;
+            vista.OnInicioSolicitado += IrAlInicio;
+            vista.OnConfiguracionSolicitada += AbrirConfiguracion;
         }
 
         protected virtual void OnDisable()
         {
             if (_vista == null) return;
-            if (PermitirBienvenida) _vista.OnComenzarSolicitado -= Comenzar;
-            _vista.OnTarjetaSeleccionada -= SeleccionarTarjeta;
-            _vista.OnAceptarSolicitado -= Aceptar;
-            _vista.OnIntentarloDeNuevoSolicitado -= IntentarloDeNuevo;
-            _vista.OnSiguienteSolicitado -= Siguiente;
-            _vista.OnLecturaSolicitada -= Leer;
-            _vista.OnAyudaSolicitada -= AbrirPista;
-            _vista.OnCerrarPistaSolicitado -= CerrarPista;
-            _vista.OnSenasSolicitadas -= AbrirSenas;
-            _vista.OnCerrarSenasSolicitado -= CerrarSenas;
-            _vista.OnReproducirSenasSolicitado -= _vista.AlternarVideo;
-            _vista.OnRegresarSolicitado -= Regresar;
-            _vista.OnAvanzarSolicitado -= Avanzar;
-            _vista.OnInicioSolicitado -= IrAlInicio;
-            _vista.OnConfiguracionSolicitada -= AbrirConfiguracion;
+            IActividadRetoView vista = _vista;
+            if (PermitirBienvenida) vista.OnComenzarSolicitado -= Comenzar;
+            vista.OnTarjetaSeleccionada -= SeleccionarTarjeta;
+            vista.OnAceptarSolicitado -= Aceptar;
+            vista.OnIntentarloDeNuevoSolicitado -= IntentarloDeNuevo;
+            vista.OnSiguienteSolicitado -= Siguiente;
+            vista.OnLecturaSolicitada -= Leer;
+            vista.OnAyudaSolicitada -= AbrirPista;
+            vista.OnCerrarPistaSolicitado -= CerrarPista;
+            vista.OnSenasSolicitadas -= AbrirSenas;
+            vista.OnCerrarSenasSolicitado -= CerrarSenas;
+            vista.OnReproducirSenasSolicitado -= vista.AlternarVideo;
+            vista.OnRegresarSolicitado -= Regresar;
+            vista.OnAvanzarSolicitado -= Avanzar;
+            vista.OnInicioSolicitado -= IrAlInicio;
+            vista.OnConfiguracionSolicitada -= AbrirConfiguracion;
         }
 
         protected virtual void Start()
         {
-            if (_modelo == null) return;
-            _vista.MostrarProgreso(_configuracion.NumeroEscena, _configuracion.TotalEscenas);
-            _vista.MostrarSinSeleccion();
-            _vista.MostrarPista(false);
-            _vista.MostrarSenas(false, null);
-            if (PermitirBienvenida) _vista.MostrarBienvenida(_configuracion.MostrarBienvenida);
-            _vista.PermitirRegresar(NavegacionNiveles.HayAnterior());
-            _vista.PermitirAvanzar(RetoYaCompletado() && NavegacionNiveles.HaySiguiente(_configuracion.SiguienteEscena));
-            _vista.ActualizarEstadoVisualLectura(RetoSeleccionView.ModoLecturaActivo);
-            if (RetoSeleccionView.ModoLecturaActivo) ReproducirEstadoActual();
-        }
+            if (_modelo == null || _maquinaEstados == null) return;
 
-        protected virtual void Comenzar()
-        {
-            _vista.DetenerAudio();
-            _vista.MostrarBienvenida(false);
-            if (RetoSeleccionView.ModoLecturaActivo) ReproducirEstadoActual();
-        }
-
-        protected void SeleccionarTarjeta(int indice)
-        {
-            if (_modelo.Seleccionar(indice)) _vista.MostrarSeleccion(indice);
-        }
-
-        protected void Aceptar()
-        {
-            if (!_modelo.HaySeleccion || _modelo.Resuelto) return;
-            int indice = _modelo.IndiceSeleccionado;
-
-            if (_modelo.Confirmar())
+            IActividadRetoView vista = _vista;
+            vista.MostrarProgreso(_configuracion.NumeroEscena, _configuracion.TotalEscenas);
+            vista.MostrarPista(false);
+            vista.MostrarSenas(false, null);
+            if (!PermitirBienvenida || !_configuracion.MostrarBienvenida)
             {
-                GuardarProgreso();
-                string felicitacion = !string.IsNullOrWhiteSpace(_configuracion.Felicitacion)
-                    ? _configuracion.Felicitacion
-                    : "¡Lo lograste!";
-                _vista.MostrarCorrecta(indice, felicitacion);
-                if (RetoSeleccionView.ModoLecturaActivo)
-                {
-                    _vista.ReproducirAudio(ObtenerAudioAcierto());
-                }
-                _vista.PermitirAvanzar(NavegacionNiveles.HaySiguiente(_configuracion.SiguienteEscena));
-                return;
+                vista.MostrarBienvenida(false);
             }
 
-            AlFallarRespuesta(indice);
-            _vista.MostrarIncorrecta(indice, _configuracion.ObtenerExplicacion(indice));
-            if (RetoSeleccionView.ModoLecturaActivo)
-            {
-                _vista.ReproducirAudio(ObtenerAudioError(indice));
-            }
+            vista.PermitirRegresar(NavegacionNiveles.HayAnterior());
+            vista.PermitirAvanzar(RetoYaCompletado() && NavegacionNiveles.HaySiguiente(_configuracion.SiguienteEscena));
+            vista.ActualizarEstadoVisualLectura(RetoSeleccionView.ModoLecturaActivo);
+
+            IEstadoActividad estadoInicial = PermitirBienvenida && _configuracion.MostrarBienvenida
+                ? (IEstadoActividad)_estadoBienvenida
+                : _estadoSinSeleccion;
+            _maquinaEstados.Iniciar(estadoInicial);
         }
 
-        protected void IntentarloDeNuevo()
-        {
-            if (_modelo.Resuelto) return;
-            _vista.DetenerAudio();
-            _modelo.Reintentar();
-            AlReintentar();
-            _vista.MostrarSinSeleccion();
-            _vista.EnfocarTarjeta(0);
-            if (RetoSeleccionView.ModoLecturaActivo) ReproducirEstadoActual();
-        }
+        // ----- Delegación al Patrón State -----
 
-        protected void Siguiente()
-        {
-            _vista.DetenerAudio();
-            if (!NavegacionNiveles.CargarSiguiente(_configuracion.SiguienteEscena))
-            {
-                _vista.MostrarAvisoSinSiguiente(MENSAJE_SIN_SIGUIENTE);
-            }
-        }
+        protected virtual void Comenzar() => _maquinaEstados?.EstadoActual?.Comenzar();
+        protected void SeleccionarTarjeta(int indice) => _maquinaEstados?.EstadoActual?.SeleccionarTarjeta(indice);
+        protected void Aceptar() => _maquinaEstados?.EstadoActual?.Aceptar();
+        protected void IntentarloDeNuevo() => _maquinaEstados?.EstadoActual?.IntentarloDeNuevo();
+        protected void Siguiente() => _maquinaEstados?.EstadoActual?.Siguiente();
+        protected void AbrirPista() => _maquinaEstados?.EstadoActual?.AbrirPista();
+        protected void CerrarPista() => _maquinaEstados?.EstadoActual?.CerrarPista();
+        protected void AbrirSenas() => _maquinaEstados?.EstadoActual?.AbrirSenas();
+        protected void CerrarSenas() => _maquinaEstados?.EstadoActual?.CerrarSenas();
 
         protected void Leer()
         {
@@ -190,51 +185,11 @@ namespace GuardianesAmazonicos.Presenters
             if (clip != null) _vista.ReproducirAudio(clip);
         }
 
-        protected virtual AudioClip ObtenerClipEstadoActual()
-        {
-            if (_vista.BienvenidaVisible)
-                return _configuracion.BienvenidaAudio != null ? _configuracion.BienvenidaAudio : _configuracion.AudioLectura;
-            if (_vista.PistaVisible)
-                return _configuracion.AudioPista != null ? _configuracion.AudioPista : _configuracion.AudioLectura;
-            if (_vista.EstadoCorrectoVisible || (_modelo != null && _modelo.Resuelto))
-                return ObtenerAudioAcierto() ?? _configuracion.AudioLectura;
-            if (_vista.RespuestaIncorrectaVisible && _modelo != null)
-                return ObtenerAudioError(_modelo.IndiceSeleccionado) ?? _configuracion.AudioLectura;
-            return _configuracion.AudioLectura;
-        }
-
+        protected virtual AudioClip ObtenerClipEstadoActual() => _maquinaEstados?.ObtenerClipLecturaActual();
         protected virtual AudioClip ObtenerAudioAcierto() => _configuracion.AudioFelicitacion;
         protected virtual AudioClip ObtenerAudioError(int indice) => _configuracion.ObtenerAudioCorreccion(indice);
         protected virtual void AlFallarRespuesta(int indice) { }
         protected virtual void AlReintentar() { }
-
-        protected void AbrirPista()
-        {
-            if (_vista.BienvenidaVisible || _modelo.Resuelto) return;
-            _vista.MostrarPista(true);
-            if (RetoSeleccionView.ModoLecturaActivo) ReproducirEstadoActual();
-        }
-
-        protected void CerrarPista()
-        {
-            _vista.DetenerAudio();
-            _vista.MostrarPista(false);
-            _vista.EnfocarTarjeta(_modelo.IndiceSeleccionado);
-            if (RetoSeleccionView.ModoLecturaActivo) ReproducirEstadoActual();
-        }
-
-        protected void AbrirSenas()
-        {
-            string video = _vista.BienvenidaVisible ? _configuracion.BienvenidaVideoSenas : _configuracion.VideoSenas;
-            _vista.DetenerAudio();
-            _vista.MostrarSenas(true, video);
-        }
-
-        protected void CerrarSenas()
-        {
-            _vista.MostrarSenas(false, null);
-            if (!_vista.BienvenidaVisible) _vista.EnfocarTarjeta(_modelo.IndiceSeleccionado);
-        }
 
         protected void Regresar() => NavegacionNiveles.CargarAnterior();
         protected void IrAlInicio() => NavegacionNiveles.CargarInicio();
@@ -243,7 +198,7 @@ namespace GuardianesAmazonicos.Presenters
         {
             if ((_modelo != null && _modelo.Resuelto) || RetoYaCompletado())
             {
-                Siguiente();
+                NavegarSiguiente();
             }
         }
 
@@ -252,6 +207,42 @@ namespace GuardianesAmazonicos.Presenters
             _vista.DetenerAudio();
             _vista.MostrarConfiguracion(true);
         }
+
+        // ----- Implementación de IContextoEstadoActividad -----
+
+        void IContextoEstadoActividad.CambiarEstado(IEstadoActividad nuevoEstado) =>
+            _maquinaEstados?.CambiarEstado(nuevoEstado);
+
+        void IContextoEstadoActividad.ReproducirLecturaSiActiva()
+        {
+            if (RetoSeleccionView.ModoLecturaActivo) ReproducirEstadoActual();
+        }
+
+        void IContextoEstadoActividad.GuardarProgresoReto() => GuardarProgreso();
+        void IContextoEstadoActividad.NotificarFallo(int indice) => AlFallarRespuesta(indice);
+        void IContextoEstadoActividad.NotificarReintento() => AlReintentar();
+
+        void IContextoEstadoActividad.NavegarSiguiente() => NavegarSiguiente();
+
+        AudioClip IContextoEstadoActividad.ObtenerAudioAcierto() => ObtenerAudioAcierto();
+        AudioClip IContextoEstadoActividad.ObtenerAudioError(int indice) => ObtenerAudioError(indice);
+
+        IEstadoActividad IContextoEstadoActividad.CrearEstadoPista(IEstadoActividad estadoPrevio) =>
+            new EstadoPista(this, estadoPrevio);
+
+        IEstadoActividad IContextoEstadoActividad.CrearEstadoSenas(IEstadoActividad estadoPrevio, string archivoVideo) =>
+            new EstadoSenas(this, estadoPrevio, archivoVideo);
+
+        private void NavegarSiguiente()
+        {
+            _vista.DetenerAudio();
+            if (!NavegacionNiveles.CargarSiguiente(_configuracion.SiguienteEscena))
+            {
+                _vista.MostrarAvisoSinSiguiente(MENSAJE_SIN_SIGUIENTE);
+            }
+        }
+
+        // ----- Persistencia de Progreso -----
 
         protected virtual void AplicarBanderasProgreso(ProgresoEstudianteData progreso)
         {
