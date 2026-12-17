@@ -25,6 +25,8 @@ namespace GuardianesAmazonicos.Presenters.States
         void NotificarFallo(int indice);
         void NotificarReintento();
         void NavegarSiguiente();
+        void SincronizarSenasConEstadoActual();
+        void RestaurarEstadoTrasSenas(IEstadoActividad estadoPrevio);
         AudioClip ObtenerAudioAcierto();
         AudioClip ObtenerAudioError(int indice);
         IEstadoActividad CrearEstadoPista(IEstadoActividad estadoPrevio);

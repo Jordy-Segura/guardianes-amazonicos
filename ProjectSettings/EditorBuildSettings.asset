@@ -59,6 +59,18 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Niveles/Nivel02/Escena12_HU23_RecompensaAnimales.unity
     guid: 1c4919beb9c74924a896af1cde9691c3
+  - enabled: 1
+    path: Assets/Scenes/Niveles/Nivel02/Escena02_HU14_HogarGuacamayo.unity
+    guid: e60044f1b02c6e94188e1b00575fc0b3
+  - enabled: 1
+    path: Assets/Scenes/Niveles/Nivel02/Escena06_HU18_BasuraSelva.unity
+    guid: 5a3312856b1b5254a81033369183e2b5
+  - enabled: 1
+    path: Assets/Scenes/Niveles/Nivel02/Escena07_HU17_NecesidadesVitales.unity
+    guid: 4cbfb498e85b672f97d5a92c890ccee5
+  - enabled: 1
+    path: Assets/Scenes/Niveles/Nivel02/Escena10_HU21_ProtegerHabitatArboles.unity
+    guid: 625fb91f86cdaf2080ceb77f2d731e03
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

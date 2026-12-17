@@ -6,20 +6,31 @@ using UnityEngine.UI;
 namespace GuardianesAmazonicos.Views
 {
     /// <summary>
-    /// Utilidades reutilizables para audio de lectura, formato de progreso y gestión
-    /// accesible de controles uGUI compartidos entre todas las escenas.
+    /// Controlador centralizado de audio de voz, formato de progreso y controles uGUI
+    /// compartidos entre los niveles 1 y 2. Mantiene un único canal activo de locución para
+    /// impedir que dos audios de voz se reproduzcan simultáneamente.
     /// </summary>
     public static class ControladorAudioReto
     {
         private static readonly Color COLOR_LECTURA_ACTIVA = new Color(0.8f, 1f, 0.82f, 1f);
         private static readonly Vector3 ESCALA_LECTURA_ACTIVA = new Vector3(1.06f, 1.06f, 1f);
 
+        private static AudioSource _fuenteVozActiva;
+
         public static void Reproducir(AudioSource fuente, AudioClip clip)
         {
             if (fuente == null || clip == null) return;
+
+            if (_fuenteVozActiva != null && _fuenteVozActiva != fuente && _fuenteVozActiva.isPlaying)
+            {
+                _fuenteVozActiva.Stop();
+            }
+
             fuente.Stop();
+            fuente.volume = PanelConfiguracionAccesibilidad.VolumenLectura;
             fuente.clip = clip;
             fuente.Play();
+            _fuenteVozActiva = fuente;
         }
 
         public static void Alternar(AudioSource fuente, AudioClip clip)
@@ -27,7 +38,7 @@ namespace GuardianesAmazonicos.Views
             if (fuente == null || clip == null) return;
             if (fuente.isPlaying && fuente.clip == clip)
             {
-                fuente.Stop();
+                Detener(fuente);
                 return;
             }
 
@@ -37,6 +48,17 @@ namespace GuardianesAmazonicos.Views
         public static void Detener(AudioSource fuente)
         {
             if (fuente != null && fuente.isPlaying) fuente.Stop();
+            if (_fuenteVozActiva == fuente) _fuenteVozActiva = null;
+        }
+
+        /// <summary>Detiene cualquier locución de voz activa antes de cambiar de escena o salir.</summary>
+        public static void DetenerVozGlobal()
+        {
+            if (_fuenteVozActiva != null)
+            {
+                if (_fuenteVozActiva.isPlaying) _fuenteVozActiva.Stop();
+                _fuenteVozActiva = null;
+            }
         }
 
         public static void AplicarEstiloBotonLectura(Button boton, bool activo)

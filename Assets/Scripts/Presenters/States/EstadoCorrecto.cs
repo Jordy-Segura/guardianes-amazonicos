@@ -1,3 +1,4 @@
+using GuardianesAmazonicos.Views;
 using UnityEngine;
 
 namespace GuardianesAmazonicos.Presenters.States
@@ -13,10 +14,8 @@ namespace GuardianesAmazonicos.Presenters.States
 
         public override void AlEntrar()
         {
-            string felicitacion = Contexto.Configuracion != null &&
-                                  !string.IsNullOrWhiteSpace(Contexto.Configuracion.Felicitacion)
-                ? Contexto.Configuracion.Felicitacion
-                : "¡Lo lograste!";
+            string felicitacion = GestorRetroalimentacionReto.ResolverFelicitacion(
+                Contexto.Configuracion != null ? Contexto.Configuracion.Felicitacion : null);
 
             Contexto.Vista.MostrarCorrecta(Contexto.Modelo.IndiceSeleccionado, felicitacion);
             Contexto.ReproducirLecturaSiActiva();

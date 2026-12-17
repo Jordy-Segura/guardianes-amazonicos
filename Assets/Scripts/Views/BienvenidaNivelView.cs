@@ -44,6 +44,10 @@ namespace GuardianesAmazonicos.Views
 
         private readonly ControladorVideoSenas _controladorVideo = new ControladorVideoSenas();
         private GameObject _panelConfiguracion;
+        private PanelSenasLateral _panelSenasLateral;
+        private bool _contenidoDesplazadoPorSenas;
+        private readonly System.Collections.Generic.Dictionary<RectTransform, Vector2> _posicionesOriginales =
+            new System.Collections.Generic.Dictionary<RectTransform, Vector2>();
 
         public event Action OnComenzarSolicitado;
         public event Action OnAudioSolicitado;
@@ -89,6 +93,7 @@ namespace GuardianesAmazonicos.Views
         private void Start()
         {
             PanelConfiguracionAccesibilidad.AplicarPreferencias(_fuenteAudio);
+            UnificarTipografia();
             if (_animacionPersonaje != null) _animacionPersonaje.ReproducirContinuo();
             ControladorAudioReto.AplicarEstiloBotonLectura(_botonAudio, RetoSeleccionView.ModoLecturaActivo);
 
@@ -97,7 +102,40 @@ namespace GuardianesAmazonicos.Views
                 ControladorAudioReto.Reproducir(_fuenteAudio, _fuenteAudio.clip);
             }
 
+            RectTransform raiz = _capaBase != null ? _capaBase.transform.parent as RectTransform : transform as RectTransform;
+            PanelConfiguracionAccesibilidad.AgregarBotonSalirEnCabecera(
+                raiz, _botonRegresar, _botonAvanzar, _botonInicio, _botonConfiguracion,
+                _textoProgreso != null ? _textoProgreso.font : null);
+
+            if (_capaBase != null)
+            {
+                Mecanicas.EfectosAmbienteSelva.Adjuntar(_capaBase.transform as RectTransform, 14);
+            }
+
+            if (RetoSeleccionView.ModoSenasActivo)
+            {
+                MostrarPanelSenas();
+            }
+
             ControladorAudioReto.EnfocarControl(_botonComenzar);
+        }
+
+        private void UnificarTipografia()
+        {
+            TMP_FontAsset fuenteOficial = EstiloInterfazJuego.ResolverFuenteOficial(
+                _textoProgreso != null ? _textoProgreso.font : null);
+            if (fuenteOficial == null) return;
+
+            Canvas canvas = GetComponentInChildren<Canvas>(true);
+            if (canvas == null && _capaBase != null) canvas = _capaBase.GetComponentInParent<Canvas>();
+            if (canvas == null) return;
+
+            foreach (TMP_Text tmp in canvas.GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (tmp == null) continue;
+                tmp.font = fuenteOficial;
+                if (tmp.overflowMode == TextOverflowModes.Ellipsis) tmp.overflowMode = TextOverflowModes.Truncate;
+            }
         }
 
         public void MostrarProgreso(int escenaActual, int totalEscenas)
@@ -154,29 +192,93 @@ namespace GuardianesAmazonicos.Views
 
         public void DetenerAudio() => ControladorAudioReto.Detener(_fuenteAudio);
 
+        /// <summary>Reproduce la locución configurada sin invertir el estado del botón Lectura.</summary>
+        public void ReproducirAudioActualSinAlternar()
+        {
+            if (_fuenteAudio != null && _fuenteAudio.clip != null)
+            {
+                ControladorAudioReto.Reproducir(_fuenteAudio, _fuenteAudio.clip);
+            }
+        }
+
         public void MostrarPanelSenas()
         {
-            DetenerAudio();
-            ControladorAudioReto.Activar(_panelSenas, true);
-            BloquearCapaBase(true);
+            if (_panelSenasLateral != null && _panelSenasLateral.EstaVisible)
+            {
+                CerrarPanelSenas();
+                return;
+            }
 
-            bool disponible = _controladorVideo.PrepararYReproducir(
-                _reproductorSenas, _pantallaVideo, _textoEstadoSenas, _botonReproducirSenas,
-                ResolverArchivoVideoSenas(), MENSAJE_VIDEO_PENDIENTE);
+            RetoSeleccionView.ModoSenasActivo = true;
+            ControladorAudioReto.Activar(_panelSenas, false);
+            _controladorVideo.Detener(_reproductorSenas, _pantallaVideo);
 
-            ControladorAudioReto.EnfocarControl(disponible ? _botonReproducirSenas : _botonCerrarSenas);
+            if (_panelSenasLateral == null)
+            {
+                RectTransform raiz = _capaBase != null ? _capaBase.transform.parent as RectTransform : transform as RectTransform;
+                _panelSenasLateral = PanelSenasLateral.Crear(raiz, _textoProgreso != null ? _textoProgreso.font : null, CerrarPanelSenas);
+            }
+
+            if (_animacionPersonaje != null) _animacionPersonaje.gameObject.SetActive(false);
+            DesplazarContenidoParaSenas(true);
+            BloquearCapaBase(false);
+
+            bool esRecompensa = SceneManager.GetActiveScene().name.IndexOf("Recompensa", StringComparison.OrdinalIgnoreCase) >= 0;
+            string seccion = esRecompensa ? "Recompensa" : "Bienvenida";
+            string subtitulo = esRecompensa
+                ? "¡Felicidades, guardián! Completaste todas las actividades del nivel."
+                : "¡Hola, guardián! Bienvenido a la selva amazónica. Presiona Comenzar para iniciar la aventura.";
+
+            _panelSenasLateral?.Mostrar(ResolverArchivoVideoSenas(), seccion, subtitulo);
         }
 
         public void CerrarPanelSenas()
         {
+            RetoSeleccionView.ModoSenasActivo = false;
             _controladorVideo.Detener(_reproductorSenas, _pantallaVideo);
             ControladorAudioReto.Activar(_panelSenas, false);
+            if (_panelSenasLateral != null) _panelSenasLateral.Ocultar();
+            DesplazarContenidoParaSenas(false);
+            if (_animacionPersonaje != null) _animacionPersonaje.gameObject.SetActive(true);
             BloquearCapaBase(false);
             ControladorAudioReto.EnfocarControl(_botonComenzar);
         }
 
+        private void DesplazarContenidoParaSenas(bool desplazar)
+        {
+            if (_contenidoDesplazadoPorSenas == desplazar || _capaBase == null) return;
+            _contenidoDesplazadoPorSenas = desplazar;
+
+            // 1. Centrar los elementos de Bienvenida / Recompensa (dejando FondoBienvenida quieto)
+            Transform contenedorBienvenida = _capaBase.transform.Find("Bienvenida");
+            if (contenedorBienvenida != null)
+            {
+                PanelSenasLateral.AjustarContenedorEnZonaDerecha(contenedorBienvenida.gameObject, desplazar, _posicionesOriginales);
+            }
+            else
+            {
+                PanelSenasLateral.AjustarContenedorEnZonaDerecha(_capaBase.gameObject, desplazar, _posicionesOriginales);
+            }
+
+            // 2. Si existe PanelRecompensa hermano en el Canvas (p. ej. Escena 12 Nivel 2), centrar también la insignia
+            Transform raiz = _capaBase.transform.parent;
+            if (raiz != null)
+            {
+                Transform panelRecompensa = raiz.Find("PanelRecompensa");
+                if (panelRecompensa != null)
+                {
+                    PanelSenasLateral.AjustarContenedorEnZonaDerecha(panelRecompensa.gameObject, desplazar, _posicionesOriginales);
+                }
+            }
+        }
+
         public void ReproducirVideoSenas()
         {
+            if (_panelSenasLateral != null && _panelSenasLateral.EstaVisible)
+            {
+                _panelSenasLateral.Repetir();
+                return;
+            }
             _controladorVideo.AlternarReproduccion(_reproductorSenas, _pantallaVideo, _textoEstadoSenas);
         }
 

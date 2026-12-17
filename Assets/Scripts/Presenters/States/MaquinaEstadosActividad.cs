@@ -27,6 +27,15 @@ namespace GuardianesAmazonicos.Presenters.States
             EstadoActual.AlEntrar();
         }
 
+        /// <summary>
+        /// Reemplaza el estado actual sin ejecutar sus efectos (usado por presenters
+        /// personalizados que ya mostraron su propia interfaz).
+        /// </summary>
+        public void SincronizarEstado(IEstadoActividad estado)
+        {
+            if (estado != null) EstadoActual = estado;
+        }
+
         public AudioClip ObtenerClipLecturaActual() => EstadoActual?.ObtenerClipLectura();
     }
 }

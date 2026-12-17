@@ -40,7 +40,7 @@ namespace GuardianesAmazonicos.Views
         void MostrarCorrecta(int indice, string felicitacion);
         void MostrarAvisoSinSiguiente(string mensaje);
         void MostrarPista(bool visible);
-        void MostrarSenas(bool visible, string archivoVideo);
+        void MostrarSenas(bool visible, string archivoVideo, string nombreSeccion = "Instrucción", string textoSeccion = null);
         void AlternarVideo();
         void PermitirAvanzar(bool permitido);
         void PermitirRegresar(bool permitido);

@@ -252,7 +252,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Observa la selva. \xBFCu\xE1l de estos frutos es el pl\xE1tano?"
+  m_text: "\xA1Hora de cosechar! Mueve la canasta y atrapa 4 pl\xE1tanos amarillos que caen de la selva."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -7396,6 +7396,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 710900001}
   - component: {fileID: 2138721243}
   - component: {fileID: 2138721242}
   - component: {fileID: 2138721241}
@@ -7612,3 +7613,15 @@ SceneRoots:
   - {fileID: 66596555}
   - {fileID: 302483608}
   - {fileID: 2138721243}
+--- !u!114 &710900001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2138721239}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2cff048add70bb39fae135b71755bbfb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuardianesAmazonicos.Views.Mecanicas.MecanicaCosechaCanasta
