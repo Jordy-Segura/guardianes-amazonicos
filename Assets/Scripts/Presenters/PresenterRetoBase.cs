@@ -303,7 +303,12 @@ namespace GuardianesAmazonicos.Presenters
             }
 
             AlFallarRespuesta(indice);
-            _vista.MostrarIncorrecta(indice, _configuracion.ObtenerExplicacion(indice));
+            string explicacionError = _configuracion.ObtenerExplicacion(indice);
+            _vista.MostrarIncorrecta(indice, explicacionError);
+            if (RetoSeleccionView.ModoSenasActivo)
+            {
+                NotificarSeccionSenas("error", "Corrección", explicacionError);
+            }
             if (RetoSeleccionView.ModoLecturaActivo)
             {
                 _vista.ReproducirAudio(ObtenerAudioError(indice));

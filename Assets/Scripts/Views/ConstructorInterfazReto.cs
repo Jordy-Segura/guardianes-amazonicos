@@ -144,16 +144,20 @@ namespace GuardianesAmazonicos.Views
                     ConfigurarTexto(texto, 36f, 21.6f, null);
                     break;
                 case "TextoPregunta":
-                    ConfigurarTexto(texto, 40f, 24f, TINTA);
+                    ConfigurarTexto(texto, 38f, 20f, TINTA);
+                    texto.textWrappingMode = TextWrappingModes.Normal;
                     break;
                 case "TextoCorreccion":
-                    ConfigurarTexto(texto, 36f, 21.6f, ROJO_FALLO);
+                    ConfigurarTexto(texto, 34f, 19f, ROJO_FALLO);
+                    texto.textWrappingMode = TextWrappingModes.Normal;
                     break;
                 case "TextoFelicitacion":
-                    ConfigurarTexto(texto, 52f, 31.2f, TINTA_BLANCA);
+                    ConfigurarTexto(texto, 46f, 22f, TINTA_BLANCA);
+                    texto.textWrappingMode = TextWrappingModes.Normal;
                     break;
                 case "TextoPista":
-                    ConfigurarTexto(texto, 40f, 24f, VERDE_PISTA);
+                    ConfigurarTexto(texto, 38f, 20f, VERDE_PISTA);
+                    texto.textWrappingMode = TextWrappingModes.Normal;
                     break;
             }
         }

@@ -505,7 +505,9 @@ namespace GuardianesAmazonicos.Views
             if (visible)
             {
                 DesactivarRaycastFondo(_ref.panelPista, "FondoLuz");
-                MostrarSenas(false, null);
+                // Apagar únicamente el modal oscuro antiguo; mantener el panel lateral LSEC sin parpadeo
+                ControladorAudioReto.Activar(_ref.panelSenas, false);
+                _controladorVideo.Detener(_ref.reproductorSenas, _ref.pantallaVideo);
             }
 
             ControladorAudioReto.Activar(_ref.panelPista, visible);
@@ -553,7 +555,10 @@ namespace GuardianesAmazonicos.Views
             ControladorAudioReto.Activar(_ref.globoPregunta, false);
             ControladorAudioReto.Activar(_ref.globoCorreccion, false);
             DesplazarModalesParaSenas(true);
-            BloquearCapaBase(false);
+            if (!EstadoCorrectoVisible && !PistaVisible && !ConfiguracionVisible)
+            {
+                BloquearCapaBase(false);
+            }
 
             string textoMostrar = !string.IsNullOrWhiteSpace(textoSeccion)
                 ? textoSeccion
@@ -564,53 +569,17 @@ namespace GuardianesAmazonicos.Views
         }
 
         /// <summary>
-        /// Desplaza hacia la mitad derecha los paneles centrados (Pista, Bienvenida, Celebración)
-        /// cuando el recuadro lateral LSEC está activo para que jamás se superpongan ni corten texto.
+        /// Centra en la mitad derecha libre [758..1898] los paneles (Pista, Bienvenida, Celebración)
+        /// cuando el recuadro lateral LSEC está activo para que jamás se superpongan ni se corten.
         /// </summary>
         private void DesplazarModalesParaSenas(bool desplazar)
         {
             if (_modalesDesplazadosPorSenas == desplazar) return;
             _modalesDesplazadosPorSenas = desplazar;
 
-            AjustarDesplazamientoContenedor(_ref.panelPista, desplazar, 340f);
-            AjustarDesplazamientoContenedor(_ref.estadoBienvenida, desplazar, 340f);
-            AjustarDesplazamientoContenedor(_ref.estadoCorrecto, desplazar, 310f);
-        }
-
-        private void AjustarDesplazamientoContenedor(GameObject modal, bool desplazar, float deltaX)
-        {
-            if (modal == null) return;
-            foreach (Transform hijo in modal.transform)
-            {
-                if (hijo == null) continue;
-                string n = hijo.name;
-                // No mover fondos de pantalla completa ni al personaje de bienvenida (a la izquierda se oculta)
-                if (n.IndexOf("Fondo", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    n.IndexOf("Resplandor", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    n.IndexOf("Sombra", StringComparison.OrdinalIgnoreCase) >= 0)
-                {
-                    continue;
-                }
-
-                if (n.IndexOf("Personaje", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    n.IndexOf("Guardian", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    n.IndexOf("Mono", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    n.IndexOf("Explorador", StringComparison.OrdinalIgnoreCase) >= 0)
-                {
-                    hijo.gameObject.SetActive(!desplazar);
-                    continue;
-                }
-
-                RectTransform rt = hijo as RectTransform;
-                if (rt == null) continue;
-                if (!_posicionesOriginalesModales.ContainsKey(rt))
-                {
-                    _posicionesOriginalesModales[rt] = rt.anchoredPosition;
-                }
-
-                Vector2 basePos = _posicionesOriginalesModales[rt];
-                rt.anchoredPosition = desplazar ? new Vector2(basePos.x + deltaX, basePos.y) : basePos;
-            }
+            PanelSenasLateral.AjustarContenedorEnZonaDerecha(_ref.panelPista, desplazar, _posicionesOriginalesModales);
+            PanelSenasLateral.AjustarContenedorEnZonaDerecha(_ref.estadoBienvenida, desplazar, _posicionesOriginalesModales);
+            PanelSenasLateral.AjustarContenedorEnZonaDerecha(_ref.estadoCorrecto, desplazar, _posicionesOriginalesModales);
         }
 
         /// <summary>

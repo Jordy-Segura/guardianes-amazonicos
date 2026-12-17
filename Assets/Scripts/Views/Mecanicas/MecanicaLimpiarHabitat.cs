@@ -126,16 +126,19 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             img.preserveAspect = true;
             img.raycastTarget = true;
 
-            GameObject badgeGo = new GameObject("BadgeGolpes", typeof(RectTransform), typeof(Image), typeof(Outline));
-            badgeGo.transform.SetParent(rt, false);
-            RectTransform brt = badgeGo.transform as RectTransform;
+            RectTransform brt = RoundedRectangleGraphic.CrearPanelConBorde(
+                rt,
+                "BadgeGolpes",
+                Vector2.zero,
+                new Vector2(134f, 36f),
+                new Color(0.84f, 0.22f, 0.16f, 0.97f),
+                Color.white,
+                radio: 16f,
+                grosorBorde: 2.5f);
             brt.anchorMin = new Vector2(0.5f, 0f);
             brt.anchorMax = new Vector2(0.5f, 0f);
             brt.pivot = new Vector2(0.5f, 1f);
             brt.anchoredPosition = new Vector2(0f, 4f);
-            brt.sizeDelta = new Vector2(128f, 34f);
-            badgeGo.GetComponent<Image>().color = new Color(0.84f, 0.22f, 0.16f, 0.96f);
-            badgeGo.GetComponent<Outline>().effectColor = Color.white;
 
             GameObject txtGo = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI));
             txtGo.transform.SetParent(brt, false);
@@ -173,16 +176,19 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             _imagenBrote.preserveAspect = true;
             _imagenBrote.raycastTarget = true;
 
-            GameObject badgeGo = new GameObject("BadgeRegar", typeof(RectTransform), typeof(Image), typeof(Outline));
-            badgeGo.transform.SetParent(rt, false);
-            RectTransform brt = badgeGo.transform as RectTransform;
+            RectTransform brt = RoundedRectangleGraphic.CrearPanelConBorde(
+                rt,
+                "BadgeRegar",
+                Vector2.zero,
+                new Vector2(138f, 36f),
+                new Color(0.14f, 0.56f, 0.88f, 0.97f),
+                Color.white,
+                radio: 16f,
+                grosorBorde: 2.5f);
             brt.anchorMin = new Vector2(0.5f, 1f);
             brt.anchorMax = new Vector2(0.5f, 1f);
             brt.pivot = new Vector2(0.5f, 0f);
             brt.anchoredPosition = new Vector2(0f, -2f);
-            brt.sizeDelta = new Vector2(132f, 34f);
-            badgeGo.GetComponent<Image>().color = new Color(0.14f, 0.56f, 0.88f, 0.96f);
-            badgeGo.GetComponent<Outline>().effectColor = Color.white;
 
             GameObject txtGo = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI));
             txtGo.transform.SetParent(brt, false);
@@ -223,13 +229,20 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             for (int i = 0; i < TOTAL_MISIONES; i++)
             {
                 float y = -26f - i * 60f;
-                GameObject filaGo = new GameObject("FilaMision_" + i, typeof(RectTransform), typeof(Image), typeof(Button));
-                filaGo.transform.SetParent(prt, false);
-                RectTransform frt = ConfigurarTopLeft(filaGo.transform as RectTransform, new Vector2(24f, y), new Vector2(tamano.x - 48f, 52f));
-                filaGo.GetComponent<Image>().color = new Color(1f, 0.96f, 0.84f, 0.72f);
+                RectTransform frt = RoundedRectangleGraphic.CrearPanelConBorde(
+                    prt,
+                    "FilaMision_" + i,
+                    new Vector2(24f, y),
+                    new Vector2(tamano.x - 48f, 52f),
+                    new Color(1f, 0.96f, 0.84f, 0.92f),
+                    new Color(0.90f, 0.74f, 0.30f, 0.75f),
+                    radio: 14f,
+                    grosorBorde: 2f);
+                RoundedRectangleGraphic gFila = frt.GetComponent<RoundedRectangleGraphic>();
+                if (gFila != null) gFila.raycastTarget = true;
 
                 string clave = clavesAudio[i];
-                Button btnFila = filaGo.GetComponent<Button>();
+                Button btnFila = frt.gameObject.AddComponent<Button>();
                 btnFila.transition = Selectable.Transition.None;
                 btnFila.onClick.AddListener(() => LocutorSeccionesJuego.HablarSeccion(Vista, clave));
 

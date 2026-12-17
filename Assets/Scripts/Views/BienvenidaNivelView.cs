@@ -249,51 +249,27 @@ namespace GuardianesAmazonicos.Views
             if (_contenidoDesplazadoPorSenas == desplazar || _capaBase == null) return;
             _contenidoDesplazadoPorSenas = desplazar;
 
-            foreach (Transform hijo in _capaBase.transform)
+            // 1. Centrar los elementos de Bienvenida / Recompensa (dejando FondoBienvenida quieto)
+            Transform contenedorBienvenida = _capaBase.transform.Find("Bienvenida");
+            if (contenedorBienvenida != null)
             {
-                if (hijo == null) continue;
-                string n = hijo.name;
-                if (n.IndexOf("Cabecera", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    n.IndexOf("EfectosAmbiente", StringComparison.OrdinalIgnoreCase) >= 0)
-                {
-                    continue;
-                }
-
-                // Si el hijo es el contenedor "Bienvenida", recorrer sus hijos para NO mover nunca FondoBienvenida
-                if (string.Equals(n, "Bienvenida", StringComparison.OrdinalIgnoreCase))
-                {
-                    foreach (Transform sub in hijo)
-                    {
-                        ProcesarElementoBienvenidaParaSenas(sub, desplazar);
-                    }
-                    continue;
-                }
-
-                ProcesarElementoBienvenidaParaSenas(hijo, desplazar);
+                PanelSenasLateral.AjustarContenedorEnZonaDerecha(contenedorBienvenida.gameObject, desplazar, _posicionesOriginales);
             }
-        }
-
-        private void ProcesarElementoBienvenidaParaSenas(Transform elemento, bool desplazar)
-        {
-            if (elemento == null) return;
-            string n = elemento.name;
-            if (n.IndexOf("Fondo", StringComparison.OrdinalIgnoreCase) >= 0) return;
-
-            if ((_animacionPersonaje != null && elemento == _animacionPersonaje.transform) ||
-                n.IndexOf("Personaje", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                n.IndexOf("Guardian", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                n.IndexOf("Explorador", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                n.IndexOf("Mono", StringComparison.OrdinalIgnoreCase) >= 0)
+            else
             {
-                elemento.gameObject.SetActive(!desplazar);
-                return;
+                PanelSenasLateral.AjustarContenedorEnZonaDerecha(_capaBase.gameObject, desplazar, _posicionesOriginales);
             }
 
-            RectTransform rt = elemento as RectTransform;
-            if (rt == null) return;
-            if (!_posicionesOriginales.ContainsKey(rt)) _posicionesOriginales[rt] = rt.anchoredPosition;
-            Vector2 origen = _posicionesOriginales[rt];
-            rt.anchoredPosition = desplazar ? new Vector2(origen.x + 305f, origen.y) : origen;
+            // 2. Si existe PanelRecompensa hermano en el Canvas (p. ej. Escena 12 Nivel 2), centrar también la insignia
+            Transform raiz = _capaBase.transform.parent;
+            if (raiz != null)
+            {
+                Transform panelRecompensa = raiz.Find("PanelRecompensa");
+                if (panelRecompensa != null)
+                {
+                    PanelSenasLateral.AjustarContenedorEnZonaDerecha(panelRecompensa.gameObject, desplazar, _posicionesOriginales);
+                }
+            }
         }
 
         public void ReproducirVideoSenas()

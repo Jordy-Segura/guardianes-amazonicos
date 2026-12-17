@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -255,6 +256,104 @@ namespace GuardianesAmazonicos.Views
             _controlador.Detener(_reproductor, _pantalla);
             _archivoActual = null;
             if (_panelRaiz != null) _panelRaiz.SetActive(false);
+        }
+
+        private const float LIMITE_IZQ_ZONA_DERECHA = 758f;
+        private const float LIMITE_DER_ZONA_DERECHA = 1898f;
+        private const float CENTRO_ZONA_DERECHA = 1328f;
+
+        /// <summary>
+        /// Centra de forma matemática y sin recortes los elementos móviles de un modal
+        /// (Bienvenida, Pista, Celebración o Recompensa) dentro de la mitad derecha libre
+        /// [758..1898] cuando el panel lateral LSEC está visible. Oculta el personaje guía
+        /// izquierdo y mantiene fijos los fondos a pantalla completa.
+        /// </summary>
+        public static void AjustarContenedorEnZonaDerecha(
+            GameObject contenedor,
+            bool desplazar,
+            Dictionary<RectTransform, Vector2> cachePosiciones)
+        {
+            if (contenedor == null || cachePosiciones == null) return;
+
+            List<RectTransform> moviles = new List<RectTransform>();
+            float minX = float.MaxValue;
+            float maxX = float.MinValue;
+
+            foreach (Transform hijo in contenedor.transform)
+            {
+                if (hijo == null) continue;
+                string n = hijo.name;
+
+                if (EsFondoFijo(n)) continue;
+
+                if (EsPersonajeIzquierdo(n))
+                {
+                    hijo.gameObject.SetActive(!desplazar);
+                    continue;
+                }
+
+                RectTransform rt = hijo as RectTransform;
+                if (rt == null) continue;
+
+                float ancho = Mathf.Abs(rt.sizeDelta.x) > 1f ? Mathf.Abs(rt.sizeDelta.x) : rt.rect.width;
+                // Ignorar capas de fondo que cubren toda la pantalla (ancho >= 1750 px)
+                if (ancho >= 1750f || (rt.anchorMin.x < 0.05f && rt.anchorMax.x > 0.95f)) continue;
+
+                if (!cachePosiciones.ContainsKey(rt))
+                {
+                    cachePosiciones[rt] = rt.anchoredPosition;
+                }
+
+                Vector2 origen = cachePosiciones[rt];
+                moviles.Add(rt);
+
+                float bordeIzq = origen.x - rt.pivot.x * ancho;
+                float bordeDer = bordeIzq + ancho;
+                if (bordeIzq < minX) minX = bordeIzq;
+                if (bordeDer > maxX) maxX = bordeDer;
+            }
+
+            if (moviles.Count == 0) return;
+
+            float deltaX = 0f;
+            if (desplazar && minX < maxX)
+            {
+                float centroActual = (minX + maxX) * 0.5f;
+                deltaX = CENTRO_ZONA_DERECHA - centroActual;
+                // Garantizar que el bloque no se corte por la derecha ni choque con el panel LSEC
+                if (maxX + deltaX > LIMITE_DER_ZONA_DERECHA)
+                {
+                    deltaX = LIMITE_DER_ZONA_DERECHA - maxX;
+                }
+                if (minX + deltaX < LIMITE_IZQ_ZONA_DERECHA)
+                {
+                    deltaX = LIMITE_IZQ_ZONA_DERECHA - minX;
+                }
+            }
+
+            for (int i = 0; i < moviles.Count; i++)
+            {
+                RectTransform rt = moviles[i];
+                Vector2 origen = cachePosiciones[rt];
+                rt.anchoredPosition = desplazar ? new Vector2(origen.x + deltaX, origen.y) : origen;
+            }
+        }
+
+        private static bool EsFondoFijo(string nombre)
+        {
+            return nombre.IndexOf("Fondo", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   nombre.IndexOf("Resplandor", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   nombre.IndexOf("Oscurecer", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   nombre.IndexOf("Cabecera", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   nombre.IndexOf("EfectosAmbiente", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static bool EsPersonajeIzquierdo(string nombre)
+        {
+            return nombre.IndexOf("Personaje", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   nombre.IndexOf("Guardian", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   nombre.IndexOf("Explorador", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   nombre.IndexOf("Mono", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         private void OnDestroy()

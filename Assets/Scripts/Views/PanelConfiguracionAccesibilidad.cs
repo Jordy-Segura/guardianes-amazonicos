@@ -123,7 +123,7 @@ namespace GuardianesAmazonicos.Views
         public static void AplicarMovimientoReducido(bool reducir)
         {
             AnimacionPersonajePNG[] animaciones = UnityEngine.Object.FindObjectsByType<AnimacionPersonajePNG>(
-                FindObjectsInactive.Include, FindObjectsSortMode.None);
+                FindObjectsInactive.Include);
             foreach (AnimacionPersonajePNG animacion in animaciones)
             {
                 if (animacion != null) animacion.EstablecerReducirMovimiento(reducir);

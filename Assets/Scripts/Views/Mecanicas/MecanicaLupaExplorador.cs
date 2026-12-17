@@ -128,16 +128,16 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 hover.Inicializar(encima =>
                 {
                     if (_jaguarEncontrado) return;
+                    LimpiarAnillosError();
                     if (encima && _lupaRect != null && rt != null)
                     {
-                        // Alinear el centro del cristal de la lupa con el animal explorado
                         _lupaSiguiendoCursor = true;
-                        _lupaRect.position = rt.position;
+                        MoverLupaAMundo(rt.position);
                     }
                     if (imgAnillo != null)
                     {
                         imgAnillo.color = encima
-                            ? new Color(1f, 0.92f, 0.25f, 0.62f)
+                            ? new Color(1f, 0.92f, 0.25f, 0.58f)
                             : new Color(1f, 0.92f, 0.30f, 0f);
                     }
                 });
@@ -187,9 +187,53 @@ namespace GuardianesAmazonicos.Views.Mecanicas
 
         private void MoverLupaA(Vector2 localPos)
         {
-            if (_lupaRect == null || _jaguarEncontrado) return;
+            if (_lupaRect == null || _jaguarEncontrado || _tablero == null) return;
             _lupaSiguiendoCursor = true;
-            _lupaRect.anchoredPosition = localPos;
+            float mitadW = Mathf.Max(120f, _tablero.rect.width * 0.5f - 88f);
+            float minY = -Mathf.Max(60f, _tablero.rect.height * 0.5f - 108f);
+            float maxY = Mathf.Max(60f, _tablero.rect.height * 0.5f - 82f);
+            _lupaRect.anchoredPosition = new Vector2(
+                Mathf.Clamp(localPos.x, -mitadW, mitadW),
+                Mathf.Clamp(localPos.y, minY, maxY));
+        }
+
+        private void MoverLupaAMundo(Vector3 posMundo)
+        {
+            if (_tablero == null || _lupaRect == null) return;
+            Vector2 loc = _tablero.InverseTransformPoint(posMundo);
+            MoverLupaA(loc);
+        }
+
+        private void LimpiarAnillosError()
+        {
+            if (_zonas == null) return;
+            for (int i = 0; i < _zonas.Length; i++)
+            {
+                if (_zonas[i].esJaguar && _jaguarEncontrado) continue;
+                if (_zonas[i].anillo != null)
+                {
+                    _zonas[i].anillo.color = new Color(1f, 0.92f, 0.30f, 0f);
+                }
+            }
+        }
+
+        private IEnumerator DestellarAnilloError(Image anillo)
+        {
+            if (anillo == null) yield break;
+            float dur = 0.72f;
+            float t = 0f;
+            while (t < dur && !_jaguarEncontrado)
+            {
+                t += Time.unscaledDeltaTime;
+                float u = Mathf.Clamp01(t / dur);
+                float alfa = u < 0.35f ? 0.85f : Mathf.Lerp(0.85f, 0f, (u - 0.35f) / 0.65f);
+                anillo.color = new Color(0.94f, 0.28f, 0.22f, alfa);
+                yield return null;
+            }
+            if (!_jaguarEncontrado && anillo != null)
+            {
+                anillo.color = new Color(1f, 0.92f, 0.30f, 0f);
+            }
         }
 
         private void AlTocarAnimal(int indice)
@@ -200,6 +244,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             if (zona.esJaguar)
             {
                 _jaguarEncontrado = true;
+                LimpiarAnillosError();
                 if (zona.anillo != null) zona.anillo.color = new Color(0.24f, 0.92f, 0.36f, 0.95f);
                 if (_lupaRect != null && zona.rect != null) _lupaRect.position = zona.rect.position;
                 if (Efectos != null && zona.rect != null)
@@ -214,8 +259,9 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 return;
             }
 
-            if (zona.anillo != null) zona.anillo.color = new Color(0.92f, 0.28f, 0.22f, 0.88f);
-            if (_lupaRect != null && zona.rect != null) _lupaRect.position = zona.rect.position;
+            LimpiarAnillosError();
+            if (zona.anillo != null) StartCoroutine(DestellarAnilloError(zona.anillo));
+            if (_lupaRect != null && zona.rect != null) MoverLupaAMundo(zona.rect.position);
             string aviso = "Ese es el " + zona.nombre + ". Busca al felino amarillo con manchas oscuras.";
             if (_bannerTexto != null) _bannerTexto.text = aviso;
             ReaccionarErrorSuave(aviso, zona.claveAudioError, zona.sufijoSenasError, "Sigue buscando");

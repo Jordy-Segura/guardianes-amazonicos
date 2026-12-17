@@ -199,7 +199,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             rt.anchorMin = new Vector2(0.5f, 1f);
             rt.anchorMax = new Vector2(0.5f, 1f);
             rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = new Vector2(Random.Range(-limiteX + 24f, limiteX - 24f), 40f);
+            rt.anchoredPosition = new Vector2(Random.Range(-limiteX + 36f, limiteX - 36f), -18f);
             rt.sizeDelta = new Vector2(102f, 102f);
 
             Image img = go.GetComponent<Image>();
