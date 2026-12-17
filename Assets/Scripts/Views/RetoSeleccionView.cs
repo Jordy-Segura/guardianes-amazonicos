@@ -213,6 +213,9 @@ namespace GuardianesAmazonicos.Views
                 case "Escena10_HU21_ProtegerHabitatArboles":
                     gameObject.AddComponent<Mecanicas.MecanicaReforestacionInteractiva>();
                     break;
+                case "Escena05_CuidarRioTortugaSabia":
+                    gameObject.AddComponent<Mecanicas.MecanicaLimpiezaRio>();
+                    break;
             }
         }
 
