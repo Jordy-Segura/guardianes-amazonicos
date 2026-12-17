@@ -101,6 +101,7 @@ namespace GuardianesAmazonicos.Views
         private bool _enEstadoIncorrecto;
         private bool _construidaDinamica;
         private GameObject _panelConfiguracion;
+        private PanelSenasLateral _panelSenasLateral;
 
         public event Action OnComenzarSolicitado;
         public event Action<int> OnTarjetaSeleccionada;
@@ -119,10 +120,13 @@ namespace GuardianesAmazonicos.Views
         public event Action OnConfiguracionSolicitada;
 
         public static bool ModoLecturaActivo { get; set; }
+        public static bool ModoSenasActivo { get; set; }
 
         public bool BienvenidaVisible => _ref.estadoBienvenida != null && _ref.estadoBienvenida.activeSelf;
         public bool PistaVisible => _ref.panelPista != null && _ref.panelPista.activeSelf;
-        public bool SenasVisibles => _ref.panelSenas != null && _ref.panelSenas.activeSelf;
+        public bool SenasVisibles =>
+            (_panelSenasLateral != null && _panelSenasLateral.EstaVisible) ||
+            (_ref.panelSenas != null && _ref.panelSenas.activeSelf);
         public bool RespuestaIncorrectaVisible => _enEstadoIncorrecto;
         public bool EstadoCorrectoVisible => _ref.estadoCorrecto != null && _ref.estadoCorrecto.activeSelf;
         public bool AudioReproduciendose => _ref.fuenteAudio != null && _ref.fuenteAudio.isPlaying;
@@ -233,13 +237,15 @@ namespace GuardianesAmazonicos.Views
         {
             PermitirBotonesDeApoyoSobreModal(false);
             PrepararTarjetas(INDICE_SIN_SELECCION, INDICE_SIN_SELECCION, INDICE_SIN_SELECCION, true);
-            ControladorAudioReto.Activar(_ref.globoPregunta, true);
+            bool ocultarIzquierda = _panelSenasLateral != null && _panelSenasLateral.EstaVisible;
+            ControladorAudioReto.Activar(_ref.globoPregunta, !ocultarIzquierda);
             ControladorAudioReto.Activar(_ref.globoCorreccion, false);
             ControladorAudioReto.Activar(_ref.botonAceptar, false);
             ControladorAudioReto.Activar(_ref.botonIntentarloDeNuevo, false);
             ControladorAudioReto.Activar(_ref.estadoCorrecto, false);
-            ControladorAudioReto.Activar(_ref.personajeGuia, true);
-            MostrarPersonajeGuiaNormal();
+            ControladorAudioReto.Activar(_ref.personajeGuia, !ocultarIzquierda);
+            if (!ocultarIzquierda) MostrarPersonajeGuiaNormal();
+            else _enEstadoIncorrecto = false;
             BloquearCapaBase(false);
         }
 
@@ -247,23 +253,26 @@ namespace GuardianesAmazonicos.Views
         {
             PermitirBotonesDeApoyoSobreModal(false);
             PrepararTarjetas(indice, INDICE_SIN_SELECCION, INDICE_SIN_SELECCION, true);
-            ControladorAudioReto.Activar(_ref.globoPregunta, true);
+            bool ocultarIzquierda = _panelSenasLateral != null && _panelSenasLateral.EstaVisible;
+            ControladorAudioReto.Activar(_ref.globoPregunta, !ocultarIzquierda);
             ControladorAudioReto.Activar(_ref.globoCorreccion, false);
             ControladorAudioReto.Activar(_ref.botonIntentarloDeNuevo, false);
             ControladorAudioReto.Activar(_ref.botonAceptar, true);
-            MostrarPersonajeGuiaNormal();
+            if (!ocultarIzquierda) MostrarPersonajeGuiaNormal();
         }
 
         public void MostrarIncorrecta(int indice, string explicacion)
         {
             PermitirBotonesDeApoyoSobreModal(true);
             PrepararTarjetas(INDICE_SIN_SELECCION, indice, INDICE_SIN_SELECCION, true);
+            bool ocultarIzquierda = _panelSenasLateral != null && _panelSenasLateral.EstaVisible;
             ControladorAudioReto.Activar(_ref.globoPregunta, false);
-            ControladorAudioReto.Activar(_ref.globoCorreccion, true);
+            ControladorAudioReto.Activar(_ref.globoCorreccion, !ocultarIzquierda);
             if (_ref.textoCorreccion != null) _ref.textoCorreccion.text = explicacion;
             ControladorAudioReto.Activar(_ref.botonAceptar, false);
             ControladorAudioReto.Activar(_ref.botonIntentarloDeNuevo, true);
-            MostrarPersonajeGuiaIncorrecto();
+            if (!ocultarIzquierda) MostrarPersonajeGuiaIncorrecto();
+            else _enEstadoIncorrecto = true;
             ControladorAudioReto.EnfocarControl(_ref.botonIntentarloDeNuevo);
         }
 
@@ -272,7 +281,8 @@ namespace GuardianesAmazonicos.Views
             PermitirBotonesDeApoyoSobreModal(true);
             DesactivarRaycastFondo(_ref.estadoCorrecto, "ResplandorVerde", "FondoResplandor");
             PrepararTarjetas(INDICE_SIN_SELECCION, INDICE_SIN_SELECCION, indice, false);
-            ControladorAudioReto.Activar(_ref.globoPregunta, true);
+            bool ocultarIzquierda = _panelSenasLateral != null && _panelSenasLateral.EstaVisible;
+            ControladorAudioReto.Activar(_ref.globoPregunta, !ocultarIzquierda);
             ControladorAudioReto.Activar(_ref.globoCorreccion, false);
             ControladorAudioReto.Activar(_ref.botonAceptar, false);
             ControladorAudioReto.Activar(_ref.botonIntentarloDeNuevo, false);
@@ -439,10 +449,11 @@ namespace GuardianesAmazonicos.Views
             }
 
             ControladorAudioReto.Activar(_ref.panelPista, visible);
+            bool senasLateralesVisibles = _panelSenasLateral != null && _panelSenasLateral.EstaVisible;
             if (_ref.estadoCorrecto == null || !_ref.estadoCorrecto.activeSelf)
             {
-                ControladorAudioReto.Activar(_ref.personajeGuia, !visible);
-                if (!visible)
+                ControladorAudioReto.Activar(_ref.personajeGuia, !visible && !senasLateralesVisibles);
+                if (!visible && !senasLateralesVisibles)
                 {
                     if (_enEstadoIncorrecto) MostrarPersonajeGuiaIncorrecto();
                     else MostrarPersonajeGuiaNormal();
@@ -459,31 +470,88 @@ namespace GuardianesAmazonicos.Views
             if (visible) ControladorAudioReto.EnfocarControl(_ref.botonVoyIntentarlo);
         }
 
-        public void MostrarSenas(bool visible, string archivoVideo)
+        public void MostrarSenas(bool visible, string archivoVideo, string nombreSeccion = "Instrucción", string textoSeccion = null)
         {
+            // Mantener apagado el modal central oscuro antiguo; ahora LSEC vive acoplado a la izquierda
+            ControladorAudioReto.Activar(_ref.panelSenas, false);
+            _controladorVideo.Detener(_ref.reproductorSenas, _ref.pantallaVideo);
+
             if (!visible)
             {
-                _controladorVideo.Detener(_ref.reproductorSenas, _ref.pantallaVideo);
-                if (SenasVisibles) BloquearCapaBase(false);
-                ControladorAudioReto.Activar(_ref.panelSenas, false);
+                if (_panelSenasLateral != null) _panelSenasLateral.Ocultar();
+                ActualizarEstadoVisualSenas(false);
+                RestaurarPanelIzquierdoTrasSenas();
                 return;
             }
 
-            if (PistaVisible) MostrarPista(false);
-            PermitirBotonesDeApoyoSobreModal(false);
-            ControladorAudioReto.Activar(_ref.panelPista, false);
-            ControladorAudioReto.Activar(_ref.panelSenas, true);
-            BloquearCapaBase(true);
+            AsegurarPanelSenasLateral();
+            if (_panelSenasLateral == null) return;
 
-            bool disponible = _controladorVideo.PrepararYReproducir(
-                _ref.reproductorSenas, _ref.pantallaVideo, _ref.textoEstadoSenas, _ref.botonReproducirSenas,
-                archivoVideo, MENSAJE_VIDEO_PENDIENTE);
+            // Ocultar temporalmente lo que hay en el lado izquierdo sin bloquear el juego a la derecha
+            ControladorAudioReto.Activar(_ref.personajeGuia, false);
+            ControladorAudioReto.Activar(_ref.globoPregunta, false);
+            ControladorAudioReto.Activar(_ref.globoCorreccion, false);
+            BloquearCapaBase(false);
 
-            ControladorAudioReto.EnfocarControl(disponible ? _ref.botonReproducirSenas : _ref.botonCerrarSenas);
+            string textoMostrar = !string.IsNullOrWhiteSpace(textoSeccion)
+                ? textoSeccion
+                : (ObtenerTextoPregunta() != null ? ObtenerTextoPregunta().text : string.Empty);
+
+            _panelSenasLateral.Mostrar(archivoVideo, nombreSeccion, textoMostrar);
+            ActualizarEstadoVisualSenas(true);
+        }
+
+        /// <summary>
+        /// Actualiza el video y el subtítulo del panel izquierdo de señas si está activo,
+        /// para ir traduciendo en vivo cada sección que aparece en pantalla.
+        /// </summary>
+        public void ActualizarSenasSeccion(string archivoVideo, string nombreSeccion, string textoSeccion)
+        {
+            if (!ModoSenasActivo || _panelSenasLateral == null || !_panelSenasLateral.EstaVisible) return;
+            _panelSenasLateral.ActualizarSeccion(archivoVideo, nombreSeccion, textoSeccion);
+        }
+
+        public void ActualizarEstadoVisualSenas(bool activo)
+        {
+            if (_ref.botonSenas == null) return;
+            Outline contorno = _ref.botonSenas.GetComponent<Outline>();
+            if (activo && contorno == null) contorno = _ref.botonSenas.gameObject.AddComponent<Outline>();
+            if (contorno != null)
+            {
+                contorno.enabled = activo;
+                contorno.effectColor = new Color(1f, 0.90f, 0.22f, 1f);
+                contorno.effectDistance = new Vector2(4f, -4f);
+            }
+            _ref.botonSenas.transform.localScale = activo ? Vector3.one * 1.07f : Vector3.one;
+        }
+
+        private void AsegurarPanelSenasLateral()
+        {
+            if (_panelSenasLateral != null) return;
+            RectTransform raiz = _ref.capaBase != null
+                ? _ref.capaBase.transform.parent as RectTransform
+                : transform as RectTransform;
+            TMP_FontAsset fuente = _ref.textoProgreso != null ? _ref.textoProgreso.font : null;
+            _panelSenasLateral = PanelSenasLateral.Crear(raiz, fuente, EmitirCerrarSenas);
+        }
+
+        private void RestaurarPanelIzquierdoTrasSenas()
+        {
+            if (EstadoCorrectoVisible || PistaVisible) return;
+            ControladorAudioReto.Activar(_ref.personajeGuia, true);
+            ControladorAudioReto.Activar(_ref.globoPregunta, !_enEstadoIncorrecto);
+            ControladorAudioReto.Activar(_ref.globoCorreccion, _enEstadoIncorrecto);
+            if (_enEstadoIncorrecto) MostrarPersonajeGuiaIncorrecto();
+            else MostrarPersonajeGuiaNormal();
         }
 
         public void AlternarVideo()
         {
+            if (_panelSenasLateral != null && _panelSenasLateral.EstaVisible)
+            {
+                _panelSenasLateral.Repetir();
+                return;
+            }
             _controladorVideo.AlternarReproduccion(_ref.reproductorSenas, _ref.pantallaVideo, _ref.textoEstadoSenas);
         }
 

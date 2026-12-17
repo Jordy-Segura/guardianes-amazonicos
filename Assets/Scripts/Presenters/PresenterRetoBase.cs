@@ -118,7 +118,9 @@ namespace GuardianesAmazonicos.Presenters
             // el avance guardado; un reto nuevo permanece bloqueado.
             _vista.PermitirAvanzar(RetoYaCompletado() && NavegacionNiveles.HaySiguiente(_configuracion.SiguienteEscena));
             _vista.ActualizarEstadoVisualLectura(RetoSeleccionView.ModoLecturaActivo);
+            _vista.ActualizarEstadoVisualSenas(RetoSeleccionView.ModoSenasActivo);
             if (RetoSeleccionView.ModoLecturaActivo) ReproducirEstadoActual();
+            if (RetoSeleccionView.ModoSenasActivo) SincronizarSenasConEstadoActual();
         }
 
         protected virtual void Comenzar()
@@ -127,6 +129,7 @@ namespace GuardianesAmazonicos.Presenters
             _vista.MostrarBienvenida(false);
             OnMecanicaActivada?.Invoke();
             if (RetoSeleccionView.ModoLecturaActivo) ReproducirEstadoActual();
+            if (RetoSeleccionView.ModoSenasActivo) SincronizarSenasConEstadoActual();
         }
 
         /// <summary>
@@ -158,11 +161,95 @@ namespace GuardianesAmazonicos.Presenters
                 : _configuracion.ObtenerExplicacion(idx);
 
             _vista.MostrarIncorrecta(idx, explicacion);
+            if (RetoSeleccionView.ModoSenasActivo)
+            {
+                NotificarSeccionSenas("error", "Corrección", explicacion);
+            }
             if (RetoSeleccionView.ModoLecturaActivo)
             {
                 AudioClip clip = ObtenerAudioError(idx);
                 if (clip != null) _vista.ReproducirAudio(clip);
             }
+        }
+
+        /// <summary>
+        /// Actualiza el panel lateral izquierdo de lengua de señas para una sección específica
+        /// (p. ej. "paso2", "pista", "error", "acierto", "carta_2"), usando el video específico
+        /// si existe o el video base de la escena como respaldo.
+        /// </summary>
+        public void NotificarSeccionSenas(string sufijoVideo, string nombreSeccion, string textoSeccion)
+        {
+            if (_vista == null || !RetoSeleccionView.ModoSenasActivo) return;
+            string video = ResolverVideoSeccionSenas(sufijoVideo);
+            if (!_vista.SenasVisibles)
+            {
+                _vista.MostrarSenas(true, video, nombreSeccion, textoSeccion);
+            }
+            else
+            {
+                _vista.ActualizarSenasSeccion(video, nombreSeccion, textoSeccion);
+            }
+        }
+
+        protected string ResolverVideoSeccionSenas(string sufijo)
+        {
+            string baseVideo = _vista != null && _vista.BienvenidaVisible
+                ? _configuracion.BienvenidaVideoSenas
+                : _configuracion.VideoSenas;
+
+            if (!string.IsNullOrWhiteSpace(sufijo) && !string.IsNullOrWhiteSpace(baseVideo))
+            {
+                string sinExt = Path.GetFileNameWithoutExtension(baseVideo);
+                string candidato = sinExt + "_" + sufijo + ".mp4";
+                if (ControladorVideoSenas.ExisteVideo(candidato))
+                {
+                    return candidato;
+                }
+            }
+
+            // Respaldo genérico por tipo de sección (pista, error, acierto)
+            if (!string.IsNullOrWhiteSpace(sufijo))
+            {
+                string generico = "senas_comun_" + sufijo + ".mp4";
+                if (ControladorVideoSenas.ExisteVideo(generico))
+                {
+                    return generico;
+                }
+            }
+
+            return baseVideo;
+        }
+
+        protected void SincronizarSenasConEstadoActual()
+        {
+            if (_vista == null || _configuracion == null) return;
+
+            if (_vista.BienvenidaVisible)
+            {
+                _vista.MostrarSenas(true, _configuracion.BienvenidaVideoSenas, "Bienvenida", _configuracion.BienvenidaDescripcion);
+                return;
+            }
+
+            if (_vista.PistaVisible)
+            {
+                _vista.MostrarSenas(true, ResolverVideoSeccionSenas("pista"), "Ayuda / Pista", _configuracion.Pista);
+                return;
+            }
+
+            if (_vista.EstadoCorrectoVisible || (_modelo != null && _modelo.Resuelto))
+            {
+                _vista.MostrarSenas(true, ResolverVideoSeccionSenas("acierto"), "¡Muy bien!", _configuracion.Felicitacion);
+                return;
+            }
+
+            if (_vista.RespuestaIncorrectaVisible && _modelo != null)
+            {
+                string exp = _configuracion.ObtenerExplicacion(_modelo.IndiceSeleccionado);
+                _vista.MostrarSenas(true, ResolverVideoSeccionSenas("error"), "Corrección", exp);
+                return;
+            }
+
+            _vista.MostrarSenas(true, _configuracion.VideoSenas, "Instrucción", _configuracion.Pregunta);
         }
 
         /// <summary>Reproduce el nombre hablado de una opción cuando el modo lectura está encendido.</summary>
@@ -203,6 +290,10 @@ namespace GuardianesAmazonicos.Presenters
                 GuardarProgreso();
                 string felicitacion = GestorRetroalimentacionReto.ResolverFelicitacion(_configuracion.Felicitacion);
                 _vista.MostrarCorrecta(indice, felicitacion);
+                if (RetoSeleccionView.ModoSenasActivo)
+                {
+                    NotificarSeccionSenas("acierto", "¡Muy bien!", felicitacion);
+                }
                 if (RetoSeleccionView.ModoLecturaActivo)
                 {
                     _vista.ReproducirAudio(ObtenerAudioAcierto());
@@ -229,6 +320,7 @@ namespace GuardianesAmazonicos.Presenters
             OnReintentoMecanica?.Invoke();
             _vista.EnfocarTarjeta(0);
             if (RetoSeleccionView.ModoLecturaActivo) ReproducirEstadoActual();
+            if (RetoSeleccionView.ModoSenasActivo) SincronizarSenasConEstadoActual();
         }
 
         protected virtual void Siguiente()
@@ -282,6 +374,7 @@ namespace GuardianesAmazonicos.Presenters
             if (_vista.BienvenidaVisible || _modelo.Resuelto) return;
             _vista.MostrarPista(true);
             if (RetoSeleccionView.ModoLecturaActivo) ReproducirEstadoActual();
+            if (RetoSeleccionView.ModoSenasActivo) NotificarSeccionSenas("pista", "Ayuda / Pista", _configuracion.Pista);
         }
 
         protected void CerrarPista()
@@ -290,17 +383,24 @@ namespace GuardianesAmazonicos.Presenters
             _vista.MostrarPista(false);
             _vista.EnfocarTarjeta(_modelo.IndiceSeleccionado);
             if (RetoSeleccionView.ModoLecturaActivo) ReproducirEstadoActual();
+            if (RetoSeleccionView.ModoSenasActivo) SincronizarSenasConEstadoActual();
         }
 
         protected void AbrirSenas()
         {
-            string video = _vista.BienvenidaVisible ? _configuracion.BienvenidaVideoSenas : _configuracion.VideoSenas;
-            _vista.DetenerAudio();
-            _vista.MostrarSenas(true, video);
+            RetoSeleccionView.ModoSenasActivo = !RetoSeleccionView.ModoSenasActivo;
+            if (!RetoSeleccionView.ModoSenasActivo)
+            {
+                _vista.MostrarSenas(false, null);
+                return;
+            }
+
+            SincronizarSenasConEstadoActual();
         }
 
         protected void CerrarSenas()
         {
+            RetoSeleccionView.ModoSenasActivo = false;
             _vista.MostrarSenas(false, null);
             if (!_vista.BienvenidaVisible) _vista.EnfocarTarjeta(_modelo.IndiceSeleccionado);
         }

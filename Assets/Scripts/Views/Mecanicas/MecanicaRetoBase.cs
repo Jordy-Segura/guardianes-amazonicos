@@ -130,6 +130,23 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             }
         }
 
+        /// <summary>
+        /// Lee en voz alta la sección actual (si Lectura está activa) y sincroniza el panel
+        /// lateral izquierdo de lengua de señas (si Señas está activo) con el video y subtítulo.
+        /// </summary>
+        protected void HablarYTraducirSeccion(string claveAudio, string sufijoVideoSenas, string nombreSeccion, string textoSeccion)
+        {
+            if (!string.IsNullOrWhiteSpace(claveAudio))
+            {
+                LocutorSeccionesJuego.HablarSeccion(Vista, claveAudio);
+            }
+
+            if (Presenter != null && RetoSeleccionView.ModoSenasActivo)
+            {
+                Presenter.NotificarSeccionSenas(sufijoVideoSenas, nombreSeccion, textoSeccion);
+            }
+        }
+
         // ----- Helpers reutilizables de UI con el estilo del juego -----
 
         protected static Sprite CargarProp(string nombreSinExtension)
@@ -139,7 +156,8 @@ namespace GuardianesAmazonicos.Views.Mecanicas
 
         /// <summary>
         /// Redimensiona de forma sincronizada el marco dorado exterior (MarcoImagen) y su
-        /// ilustración interior (ImagenPrincipal), tanto si son hermanos como padre/hijo.
+        /// ilustración interior (ImagenPrincipal). Desactiva preserveAspect en la foto cuando
+        /// el marco respeta la relación 16:9 para eliminar por completo los huecos vacíos.
         /// </summary>
         protected void RedimensionarMarcoYEscena(Vector2 posMarcoTopLeft, Vector2 tamMarco, bool marcoBloqueaRaycast = false)
         {
@@ -159,7 +177,11 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                     posMarcoTopLeft + new Vector2(21f, -18f),
                     new Vector2(Mathf.Max(120f, tamMarco.x - 42f), Mathf.Max(80f, tamMarco.y - 36f)));
                 Image imgEscena = imagen.GetComponent<Image>();
-                if (imgEscena != null) imgEscena.raycastTarget = !marcoBloqueaRaycast;
+                if (imgEscena != null)
+                {
+                    imgEscena.preserveAspect = false;
+                    imgEscena.raycastTarget = !marcoBloqueaRaycast;
+                }
             }
         }
 
@@ -183,36 +205,60 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             return rect;
         }
 
-        protected TMP_Text CrearBannerInstruccion(RectTransform padre, Vector2 posTopLeft, Vector2 tamano, string texto, Color? colorFondo = null, Color? colorTexto = null)
+        /// <summary>
+        /// Crea un panel limpio con el borde dorado oficial del juego (sin hojas laterales
+        /// que tapen el texto) para marcadores, listas de misiones y tableros.
+        /// </summary>
+        protected RectTransform CrearPanelLimpio(RectTransform padre, string nombre, Vector2 posTopLeft, Vector2 tamano, Color? colorFondo = null)
         {
-            GameObject go = new GameObject("BannerInstruccion", typeof(RectTransform), typeof(Image), typeof(Outline));
+            GameObject go = new GameObject(nombre, typeof(RectTransform), typeof(Image));
             go.transform.SetParent(padre, false);
-            ConfigurarTopLeft(go.transform as RectTransform, posTopLeft, tamano);
+            RectTransform rt = ConfigurarTopLeft(go.transform as RectTransform, posTopLeft, tamano);
 
             Image bg = go.GetComponent<Image>();
-            bg.sprite = Resources.Load<Sprite>("UI/Sprites/PlacaTituloNivel");
+            Sprite spriteLimpio = Resources.Load<Sprite>("UI/Sprites/TarjetaRespuesta");
+            bg.sprite = spriteLimpio;
+            bg.type = spriteLimpio != null ? Image.Type.Sliced : Image.Type.Simple;
             bg.color = colorFondo ?? CremaPanel;
-            bg.type = bg.sprite != null ? Image.Type.Sliced : Image.Type.Simple;
             bg.raycastTarget = false;
+            return rt;
+        }
 
-            Outline borde = go.GetComponent<Outline>();
-            borde.effectColor = BordeDorado;
-            borde.effectDistance = new Vector2(3f, -3f);
+        protected TMP_Text CrearBannerInstruccion(
+            RectTransform padre,
+            Vector2 posTopLeft,
+            Vector2 tamano,
+            string texto,
+            Color? colorFondo = null,
+            Color? colorTexto = null,
+            string claveAudioAlTocar = null)
+        {
+            RectTransform rt = CrearPanelLimpio(padre, "BannerInstruccion", posTopLeft, tamano, colorFondo ?? CremaPanel);
+
+            if (!string.IsNullOrWhiteSpace(claveAudioAlTocar))
+            {
+                Image bg = rt.GetComponent<Image>();
+                if (bg != null) bg.raycastTarget = true;
+                Button btn = rt.gameObject.AddComponent<Button>();
+                btn.transition = Selectable.Transition.None;
+                string clave = claveAudioAlTocar;
+                btn.onClick.AddListener(() => LocutorSeccionesJuego.HablarSeccion(Vista, clave));
+            }
 
             GameObject txtGo = new GameObject("TextoInstruccion", typeof(RectTransform), typeof(TextMeshProUGUI));
-            txtGo.transform.SetParent(go.transform, false);
+            txtGo.transform.SetParent(rt, false);
             RectTransform trt = txtGo.transform as RectTransform;
             trt.anchorMin = Vector2.zero;
             trt.anchorMax = Vector2.one;
-            trt.offsetMin = new Vector2(18f, 6f);
-            trt.offsetMax = new Vector2(-18f, -6f);
+            trt.offsetMin = new Vector2(26f, 8f);
+            trt.offsetMax = new Vector2(-26f, -8f);
 
             TextMeshProUGUI tmp = txtGo.GetComponent<TextMeshProUGUI>();
             tmp.font = Fuente;
             tmp.text = texto;
-            tmp.fontSize = 25f;
-            tmp.fontSizeMin = 17f;
-            tmp.fontSizeMax = 25f;
+            tmp.fontSize = 24f;
+            tmp.fontSizeMin = 16f;
+            tmp.fontSizeMax = 24f;
             tmp.enableAutoSizing = true;
             tmp.fontStyle = FontStyles.Bold;
             tmp.alignment = TextAlignmentOptions.Center;

@@ -7,12 +7,11 @@ using UnityEngine.UI;
 namespace GuardianesAmazonicos.Views.Mecanicas
 {
     /// <summary>
-    /// Minijuego «Misión Rescate 3-en-1» para Nivel 2 · Escena 1 (HU-13: Proteger el hogar del Mono Curioso).
-    /// En lugar de selección de tarjetas, el estudiante realiza 3 acciones físicas distintas sobre
-    /// el bosque del mono:
-    /// 1) Arrastrar la basura plástica al tacho verde de reciclaje.
-    /// 2) Tocar 3 veces el hacha junto al tronco para detener la tala y proteger el árbol.
-    /// 3) Regar el brote sediento tocándolo/arrastrando agua para hacerlo crecer en el bosque.
+    /// Misión Rescate 3-en-1 para Nivel 2 · Escena 1 (HU-13: Proteger el hogar del Mono Curioso).
+    /// Bosque en proporción 16:9 exacta sin descuadres ni huecos, con 3 acciones con total sentido:
+    /// 1) Arrastrar la basura del suelo al tacho verde de reciclaje.
+    /// 2) Tocar 3 veces el hacha del tronco para retirarla suavemente y salvar el árbol.
+    /// 3) Regar el brote joven del suelo para verlo crecer como un árbol amazónico sano.
     /// </summary>
     public sealed class MecanicaLimpiarHabitat : MecanicaRetoBase
     {
@@ -42,32 +41,34 @@ namespace GuardianesAmazonicos.Views.Mecanicas
 
         protected override void ConstruirMecanica()
         {
-            RedimensionarMarcoYEscena(new Vector2(852f, -174f), new Vector2(978f, 518f), marcoBloqueaRaycast: false);
+            // Bosque del mono en proporción 16:9 exacta (908x498 interior dentro de 950x534) -> cero huecos ni descuadres
+            RedimensionarMarcoYEscena(new Vector2(856f, -158f), new Vector2(950f, 534f), marcoBloqueaRaycast: false);
             _tablero = Vista.ObtenerMarcoEscena();
             if (_tablero == null) _tablero = Vista.ObtenerMarcoContenedor();
             if (_tablero == null) return;
 
-            // Misión 1 (en bosque): Basura plástica para arrastrar al tacho verde
+            // Misión 1: Basura sobre la vegetación baja izquierda (bien dentro del encuadre)
             CrearBasuraArrastrable();
 
-            // Misión 2 (en bosque): Hacha en el tronco — tocar 3 veces para desactivar y proteger el árbol
+            // Misión 2: Hacha apoyada sobre el tronco marrón izquierdo
             CrearHachaDesactivable();
 
-            // Misión 3 (en bosque): Brote sediento — tocar para regarlo y hacerlo crecer
+            // Misión 3: Brote joven en la tierra derecha que crece al regarse
             CrearBroteParaRegar();
 
-            // Banner de guía
+            // Banner de guía limpio sin hojas tapando texto
             _bannerTexto = CrearBannerInstruccion(
                 ContenedorMecanica,
-                new Vector2(852f, -706f),
-                new Vector2(978f, 56f),
-                "Completa las 3 misiones de rescate para proteger el hogar del Mono Curioso");
+                new Vector2(856f, -704f),
+                new Vector2(950f, 56f),
+                "Completa las 3 acciones para proteger el hogar del Mono Curioso",
+                claveAudioAlTocar: "s201_instruccion");
 
-            // Checklist visual de las 3 misiones distintas (izquierda abajo)
-            ConstruirPanelMisiones(new Vector2(852f, -776f), new Vector2(656f, 206f));
+            // Panel limpio de misiones (sin hojas aplastando los números)
+            ConstruirPanelMisiones(new Vector2(856f, -772f), new Vector2(684f, 224f));
 
-            // Tacho verde de reciclaje (derecha abajo)
-            ConstruirTachoReciclaje(new Vector2(1686f, -878f));
+            // Tacho verde de reciclaje bien encuadrado a la derecha con su etiqueta
+            ConstruirTachoReciclaje(new Vector2(1686f, -866f));
         }
 
         private void CrearBasuraArrastrable()
@@ -75,22 +76,22 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             GameObject go = new GameObject("MisionBasura", typeof(RectTransform), typeof(Image));
             go.transform.SetParent(_tablero, false);
             RectTransform rt = go.transform as RectTransform;
-            rt.anchorMin = new Vector2(0.24f, 0.20f);
-            rt.anchorMax = new Vector2(0.24f, 0.20f);
+            rt.anchorMin = new Vector2(0.28f, 0.17f);
+            rt.anchorMax = new Vector2(0.28f, 0.17f);
             rt.pivot = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = Vector2.zero;
-            rt.sizeDelta = new Vector2(142f, 142f);
+            rt.sizeDelta = new Vector2(118f, 118f);
 
             GameObject haloGo = new GameObject("Halo", typeof(RectTransform), typeof(Image));
             haloGo.transform.SetParent(rt, false);
             RectTransform hrt = haloGo.transform as RectTransform;
-            hrt.anchorMin = new Vector2(-0.14f, -0.14f);
-            hrt.anchorMax = new Vector2(1.14f, 1.14f);
+            hrt.anchorMin = new Vector2(-0.12f, -0.12f);
+            hrt.anchorMax = new Vector2(1.12f, 1.12f);
             hrt.offsetMin = Vector2.zero;
             hrt.offsetMax = Vector2.zero;
             Image halo = haloGo.GetComponent<Image>();
             halo.sprite = CargarProp("prop_anillo");
-            halo.color = new Color(1f, 0.55f, 0.18f, 0.85f);
+            halo.color = new Color(1f, 0.62f, 0.18f, 0.85f);
             halo.preserveAspect = true;
             halo.raycastTarget = false;
 
@@ -100,11 +101,11 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             img.raycastTarget = true;
 
             _basura = go.AddComponent<ElementoArrastrableUI>();
-            _basura.Configurar("basura", 0, true, ContenedorMecanica, halo, true);
+            _basura.Configurar("basura", 0, true, ContenedorMecanica, halo, false);
             _basura.OnInicioArrastre += _ => LimpiarSeleccion();
             _basura.OnArrastrando += (_, pos) =>
             {
-                if (_zonaTacho != null) _zonaTacho.MostrarResaltado(_zonaTacho.ContienePuntoPantalla(pos, null, 60f));
+                if (_zonaTacho != null) _zonaTacho.MostrarResaltado(_zonaTacho.ContienePuntoPantalla(pos, null, 65f));
             };
             _basura.OnSoltado += AlSoltarBasura;
             _basura.OnTocado += AlTocarBasura;
@@ -115,27 +116,26 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             GameObject go = new GameObject("MisionHacha", typeof(RectTransform), typeof(Image), typeof(Button));
             go.transform.SetParent(_tablero, false);
             RectTransform rt = go.transform as RectTransform;
-            rt.anchorMin = new Vector2(0.15f, 0.62f);
-            rt.anchorMax = new Vector2(0.15f, 0.62f);
+            rt.anchorMin = new Vector2(0.14f, 0.48f);
+            rt.anchorMax = new Vector2(0.14f, 0.48f);
             rt.pivot = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = Vector2.zero;
-            rt.sizeDelta = new Vector2(144f, 144f);
+            rt.sizeDelta = new Vector2(118f, 118f);
 
             Image img = go.GetComponent<Image>();
             img.sprite = CargarProp("prop_hacha_peligro");
             img.preserveAspect = true;
             img.raycastTarget = true;
 
-            // Etiqueta de toques restantes «Toca x3»
             GameObject badgeGo = new GameObject("BadgeGolpes", typeof(RectTransform), typeof(Image), typeof(Outline));
             badgeGo.transform.SetParent(rt, false);
             RectTransform brt = badgeGo.transform as RectTransform;
             brt.anchorMin = new Vector2(0.5f, 0f);
             brt.anchorMax = new Vector2(0.5f, 0f);
             brt.pivot = new Vector2(0.5f, 1f);
-            brt.anchoredPosition = new Vector2(0f, 8f);
-            brt.sizeDelta = new Vector2(138f, 38f);
-            badgeGo.GetComponent<Image>().color = new Color(0.86f, 0.22f, 0.16f, 0.96f);
+            brt.anchoredPosition = new Vector2(0f, 4f);
+            brt.sizeDelta = new Vector2(128f, 34f);
+            badgeGo.GetComponent<Image>().color = new Color(0.84f, 0.22f, 0.16f, 0.96f);
             badgeGo.GetComponent<Outline>().effectColor = Color.white;
 
             GameObject txtGo = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI));
@@ -147,8 +147,8 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             trt.offsetMax = Vector2.zero;
             _textoGolpesHacha = txtGo.GetComponent<TextMeshProUGUI>();
             _textoGolpesHacha.font = Fuente;
-            _textoGolpesHacha.text = "¡Toca x3!";
-            _textoGolpesHacha.fontSize = 21f;
+            _textoGolpesHacha.text = "Quitar (3)";
+            _textoGolpesHacha.fontSize = 19f;
             _textoGolpesHacha.fontStyle = FontStyles.Bold;
             _textoGolpesHacha.alignment = TextAlignmentOptions.Center;
             _textoGolpesHacha.color = Color.white;
@@ -163,15 +163,14 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             GameObject go = new GameObject("MisionBrote", typeof(RectTransform), typeof(Image), typeof(Button));
             go.transform.SetParent(_tablero, false);
             RectTransform rt = go.transform as RectTransform;
-            rt.anchorMin = new Vector2(0.80f, 0.23f);
-            rt.anchorMax = new Vector2(0.80f, 0.23f);
-            rt.pivot = new Vector2(0.5f, 0.15f);
+            rt.anchorMin = new Vector2(0.80f, 0.16f);
+            rt.anchorMax = new Vector2(0.80f, 0.16f);
+            rt.pivot = new Vector2(0.5f, 0.12f);
             rt.anchoredPosition = Vector2.zero;
-            rt.sizeDelta = new Vector2(148f, 148f);
+            rt.sizeDelta = new Vector2(124f, 124f);
 
             _imagenBrote = go.GetComponent<Image>();
             _imagenBrote.sprite = CargarProp("prop_brote_semilla");
-            _imagenBrote.color = new Color(0.92f, 0.85f, 0.62f, 1f); // Un poquito seco hasta que lo rieguen
             _imagenBrote.preserveAspect = true;
             _imagenBrote.raycastTarget = true;
 
@@ -181,8 +180,8 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             brt.anchorMin = new Vector2(0.5f, 1f);
             brt.anchorMax = new Vector2(0.5f, 1f);
             brt.pivot = new Vector2(0.5f, 0f);
-            brt.anchoredPosition = new Vector2(0f, -6f);
-            brt.sizeDelta = new Vector2(144f, 38f);
+            brt.anchoredPosition = new Vector2(0f, -2f);
+            brt.sizeDelta = new Vector2(132f, 34f);
             badgeGo.GetComponent<Image>().color = new Color(0.14f, 0.56f, 0.88f, 0.96f);
             badgeGo.GetComponent<Outline>().effectColor = Color.white;
 
@@ -195,8 +194,8 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             trt.offsetMax = Vector2.zero;
             _textoBrote = txtGo.GetComponent<TextMeshProUGUI>();
             _textoBrote.font = Fuente;
-            _textoBrote.text = "¡Riega aquí!";
-            _textoBrote.fontSize = 21f;
+            _textoBrote.text = "Regar brote";
+            _textoBrote.fontSize = 19f;
             _textoBrote.fontStyle = FontStyles.Bold;
             _textoBrote.alignment = TextAlignmentOptions.Center;
             _textoBrote.color = Color.white;
@@ -208,26 +207,15 @@ namespace GuardianesAmazonicos.Views.Mecanicas
 
         private void ConstruirPanelMisiones(Vector2 posTopLeft, Vector2 tamano)
         {
-            GameObject panelGo = new GameObject("PanelMisionesRescate", typeof(RectTransform), typeof(Image), typeof(Outline));
-            panelGo.transform.SetParent(ContenedorMecanica, false);
-            RectTransform prt = ConfigurarTopLeft(panelGo.transform as RectTransform, posTopLeft, tamano);
-
-            Image bg = panelGo.GetComponent<Image>();
-            bg.sprite = Resources.Load<Sprite>("UI/Sprites/PlacaTituloNivel");
-            bg.type = bg.sprite != null ? Image.Type.Sliced : Image.Type.Simple;
-            bg.color = CremaPanel;
-            bg.raycastTarget = false;
-
-            Outline o = panelGo.GetComponent<Outline>();
-            o.effectColor = BordeDorado;
-            o.effectDistance = new Vector2(3f, -3f);
+            RectTransform prt = CrearPanelLimpio(ContenedorMecanica, "PanelMisionesRescate", posTopLeft, tamano);
 
             string[] etiquetas =
             {
                 "1. Arrastra la basura al tacho verde",
-                "2. Toca 3 veces el hacha para detenerla",
-                "3. Toca el brote sediento para regarlo"
+                "2. Toca 3 veces el hacha del tronco",
+                "3. Toca el brote joven para regarlo"
             };
+            string[] clavesAudio = { "s201_item_1", "s201_item_2", "s201_item_3" };
 
             Sprite estrella = EfectosAmbienteSelva.ObtenerSpriteEstrella();
             _estrellasMision = new Image[TOTAL_MISIONES];
@@ -235,19 +223,30 @@ namespace GuardianesAmazonicos.Views.Mecanicas
 
             for (int i = 0; i < TOTAL_MISIONES; i++)
             {
-                float y = -20f - i * 58f;
+                float y = -26f - i * 60f;
+                GameObject filaGo = new GameObject("FilaMision_" + i, typeof(RectTransform), typeof(Image), typeof(Button));
+                filaGo.transform.SetParent(prt, false);
+                RectTransform frt = ConfigurarTopLeft(filaGo.transform as RectTransform, new Vector2(24f, y), new Vector2(tamano.x - 48f, 52f));
+                filaGo.GetComponent<Image>().color = new Color(1f, 0.96f, 0.84f, 0.72f);
+
+                string clave = clavesAudio[i];
+                Button btnFila = filaGo.GetComponent<Button>();
+                btnFila.transition = Selectable.Transition.None;
+                btnFila.onClick.AddListener(() => LocutorSeccionesJuego.HablarSeccion(Vista, clave));
+
                 GameObject eGo = new GameObject("EstrellaMision_" + i, typeof(RectTransform), typeof(Image));
-                eGo.transform.SetParent(prt, false);
-                ConfigurarCentroTopLeft(eGo.transform as RectTransform, new Vector2(46f, y - 24f), new Vector2(44f, 44f));
+                eGo.transform.SetParent(frt, false);
+                ConfigurarCentroTopLeft(eGo.transform as RectTransform, new Vector2(30f, -26f), new Vector2(38f, 38f));
                 Image imgE = eGo.GetComponent<Image>();
                 imgE.sprite = estrella;
                 imgE.preserveAspect = true;
-                imgE.color = new Color(0.75f, 0.75f, 0.72f, 0.40f);
+                imgE.color = new Color(0.75f, 0.75f, 0.72f, 0.42f);
+                imgE.raycastTarget = false;
                 _estrellasMision[i] = imgE;
 
                 GameObject tGo = new GameObject("TextoMision_" + i, typeof(RectTransform), typeof(TextMeshProUGUI));
-                tGo.transform.SetParent(prt, false);
-                ConfigurarTopLeft(tGo.transform as RectTransform, new Vector2(82f, y), new Vector2(552f, 48f));
+                tGo.transform.SetParent(frt, false);
+                ConfigurarTopLeft(tGo.transform as RectTransform, new Vector2(62f, -4f), new Vector2(tamano.x - 122f, 44f));
                 TextMeshProUGUI tmp = tGo.GetComponent<TextMeshProUGUI>();
                 tmp.font = Fuente;
                 tmp.text = etiquetas[i];
@@ -258,6 +257,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 tmp.fontStyle = FontStyles.Bold;
                 tmp.alignment = TextAlignmentOptions.MidlineLeft;
                 tmp.color = TintaOscura;
+                tmp.raycastTarget = false;
                 _textosMision[i] = tmp;
             }
         }
@@ -266,7 +266,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
         {
             GameObject tachoGo = new GameObject("TachoReciclaje", typeof(RectTransform), typeof(Image));
             tachoGo.transform.SetParent(ContenedorMecanica, false);
-            _rectTacho = ConfigurarCentroTopLeft(tachoGo.transform as RectTransform, centroTopLeft, new Vector2(220f, 220f));
+            _rectTacho = ConfigurarCentroTopLeft(tachoGo.transform as RectTransform, centroTopLeft, new Vector2(182f, 182f));
 
             Image imgTacho = tachoGo.GetComponent<Image>();
             imgTacho.sprite = CargarProp("prop_tacho_reciclaje");
@@ -287,18 +287,26 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             imgRes.raycastTarget = false;
 
             _zonaTacho = tachoGo.AddComponent<ZonaDestinoUI>();
-            _zonaTacho.Configurar("tacho", imgRes, new Color(0.45f, 1f, 0.48f, 0.55f), new Color(0.25f, 1f, 0.35f, 0.95f));
+            _zonaTacho.Configurar("tacho", imgRes, new Color(0.45f, 1f, 0.48f, 0.50f), new Color(0.25f, 1f, 0.35f, 0.95f));
             _zonaTacho.MostrarPulsoGuia(true);
             _zonaTacho.OnZonaTocada += AlTocarTacho;
+
+            TMP_Text lbl = CrearBannerInstruccion(
+                ContenedorMecanica,
+                new Vector2(centroTopLeft.x - 95f, -956f),
+                new Vector2(190f, 40f),
+                "Reciclaje",
+                new Color(0.14f, 0.54f, 0.24f, 0.96f),
+                Color.white);
+            lbl.fontSizeMax = 20f;
         }
 
-        // --- Misión 1: Basura ---
         private void AlSoltarBasura(ElementoArrastrableUI item, PointerEventData eventData)
         {
             if (_zonaTacho != null) _zonaTacho.MostrarResaltado(false);
             if (_completado || item.Bloqueado) return;
 
-            if (_zonaTacho != null && _zonaTacho.ContienePuntoPantalla(eventData.position, eventData.pressEventCamera, 75f))
+            if (_zonaTacho != null && _zonaTacho.ContienePuntoPantalla(eventData.position, eventData.pressEventCamera, 80f))
             {
                 ReciclarBasura();
             }
@@ -318,7 +326,9 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             }
             _seleccionadaToque = item;
             item.MarcarSeleccionToque(true);
-            if (_bannerTexto != null) _bannerTexto.text = "¡Ahora toca el tacho verde para reciclar la basura!";
+            string msg = "¡Ahora toca el tacho verde de reciclaje!";
+            if (_bannerTexto != null) _bannerTexto.text = msg;
+            HablarYTraducirSeccion("s201_toca_tacho", null, "Reciclar", msg);
         }
 
         private void AlTocarTacho(ZonaDestinoUI zona)
@@ -338,15 +348,15 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 _zonaTacho.ReproducirReboteAcierto();
             }
             StartCoroutine(AnimarBasuraAlTacho());
-            MarcarMisionLista(0, "¡Basura reciclada! El suelo del bosque está limpio");
+            MarcarMisionLista(0, "¡Basura reciclada! El bosque del mono está más limpio", "s201_basura_ok");
         }
 
         private IEnumerator AnimarBasuraAlTacho()
         {
             RectTransform rt = _basura.transform as RectTransform;
             Vector3 ini = rt.position;
-            Vector3 dst = _rectTacho != null ? _rectTacho.position + new Vector3(0f, 30f, 0f) : ini;
-            float dur = PanelConfiguracionAccesibilidad.MovimientoReducidoActivo ? 0.12f : 0.36f;
+            Vector3 dst = _rectTacho != null ? _rectTacho.position + new Vector3(0f, 24f, 0f) : ini;
+            float dur = PanelConfiguracionAccesibilidad.MovimientoReducidoActivo ? 0.12f : 0.34f;
             float t = 0f;
             while (t < dur)
             {
@@ -360,7 +370,6 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             if (Efectos != null && _rectTacho != null) Efectos.LanzarDestellos(_rectTacho, new Vector2(0f, 20f), VerdeBrillo, 12);
         }
 
-        // --- Misión 2: Hacha x3 ---
         private void AlTocarHacha()
         {
             if (_completado || _golpesRestantes <= 0 || _botonHacha == null) return;
@@ -371,78 +380,80 @@ namespace GuardianesAmazonicos.Views.Mecanicas
 
             if (_golpesRestantes > 0)
             {
-                if (_textoGolpesHacha != null) _textoGolpesHacha.text = "¡Toca x" + _golpesRestantes + "!";
-                StartCoroutine(SacudirObjeto(rt));
-                if (_bannerTexto != null) _bannerTexto.text = "¡Sigue! Toca el hacha " + _golpesRestantes + " veces más para proteger el árbol";
+                if (_textoGolpesHacha != null) _textoGolpesHacha.text = "Quitar (" + _golpesRestantes + ")";
+                StartCoroutine(RetrocesoSuaveHacha(rt));
+                string msg = "¡Bien! Toca el hacha " + _golpesRestantes + (_golpesRestantes == 1 ? " vez más" : " veces más");
+                if (_bannerTexto != null) _bannerTexto.text = msg;
+                HablarYTraducirSeccion(_golpesRestantes == 1 ? "s201_hacha_1" : "s201_hacha_2", null, "Proteger árbol", msg);
                 return;
             }
 
             _botonHacha.interactable = false;
-            StartCoroutine(DesvanecerHacha(rt));
-            MarcarMisionLista(1, "¡Árbol a salvo! Retiraste el hacha peligrosa");
+            StartCoroutine(DesvanecerHachaSuave(rt));
+            MarcarMisionLista(1, "¡Árbol protegido! Retiraste el hacha del bosque", "s201_hacha_ok");
         }
 
-        private IEnumerator SacudirObjeto(RectTransform rt)
+        private IEnumerator RetrocesoSuaveHacha(RectTransform rt)
         {
             if (rt == null || PanelConfiguracionAccesibilidad.MovimientoReducidoActivo) yield break;
             float t = 0f;
-            while (t < 0.22f)
+            while (t < 0.18f)
             {
                 t += Time.unscaledDeltaTime;
-                float u = t / 0.22f;
-                rt.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(u * Mathf.PI * 3f) * 22f);
-                rt.localScale = Vector3.one * (1f + Mathf.Sin(u * Mathf.PI) * 0.14f);
+                float u = t / 0.18f;
+                float s = 1f - Mathf.Sin(u * Mathf.PI) * 0.12f;
+                rt.localScale = Vector3.one * s;
                 yield return null;
             }
-            rt.localEulerAngles = Vector3.zero;
             rt.localScale = Vector3.one;
         }
 
-        private IEnumerator DesvanecerHacha(RectTransform rt)
+        private IEnumerator DesvanecerHachaSuave(RectTransform rt)
         {
-            float dur = PanelConfiguracionAccesibilidad.MovimientoReducidoActivo ? 0.12f : 0.34f;
+            CanvasGroup cg = rt.GetComponent<CanvasGroup>();
+            if (cg == null) cg = rt.gameObject.AddComponent<CanvasGroup>();
+            float dur = PanelConfiguracionAccesibilidad.MovimientoReducidoActivo ? 0.10f : 0.28f;
             float t = 0f;
             while (t < dur)
             {
                 t += Time.unscaledDeltaTime;
                 float u = Mathf.Clamp01(t / dur);
-                rt.localScale = Vector3.one * (1f - u);
-                rt.localEulerAngles = new Vector3(0f, 0f, u * 260f);
+                cg.alpha = 1f - u;
+                rt.localScale = Vector3.one * Mathf.Lerp(1f, 0.72f, u);
                 yield return null;
             }
             rt.gameObject.SetActive(false);
         }
 
-        // --- Misión 3: Regar brote ---
         private void AlRegarBrote()
         {
             if (_completado || _broteRegado || _botonBrote == null) return;
             _broteRegado = true;
             _botonBrote.interactable = false;
             if (_textoBrote != null) _textoBrote.transform.parent.gameObject.SetActive(false);
-            StartCoroutine(AnimarCrecimientoBrote());
-            MarcarMisionLista(2, "¡Regaste la plantita y el bosque volvió a florecer!");
+            StartCoroutine(CrecerBroteEnArbol());
+            MarcarMisionLista(2, "¡Regaste el brote y creció una planta sana en el bosque!", "s201_brote_ok");
         }
 
-        private IEnumerator AnimarCrecimientoBrote()
+        private IEnumerator CrecerBroteEnArbol()
         {
             RectTransform rt = _botonBrote.transform as RectTransform;
-            if (_imagenBrote != null) _imagenBrote.color = Color.white;
-            if (Efectos != null) Efectos.LanzarDestellos(rt, new Vector2(0f, 45f), new Color(0.32f, 0.84f, 1f, 1f), 14);
+            if (Efectos != null) Efectos.LanzarDestellos(rt, new Vector2(0f, 50f), new Color(0.32f, 0.84f, 1f, 1f), 14);
 
-            float dur = PanelConfiguracionAccesibilidad.MovimientoReducidoActivo ? 0.15f : 0.55f;
+            // Crecimiento suave y natural del brote
+            float dur = PanelConfiguracionAccesibilidad.MovimientoReducidoActivo ? 0.15f : 0.50f;
             float t = 0f;
             while (t < dur)
             {
                 t += Time.unscaledDeltaTime;
                 float u = Mathf.Clamp01(t / dur);
-                rt.localScale = Vector3.one * Mathf.Lerp(1f, 1.48f, Mathf.Sin(u * Mathf.PI * 0.5f));
+                rt.localScale = Vector3.one * Mathf.Lerp(1f, 1.42f, Mathf.Sin(u * Mathf.PI * 0.5f));
                 yield return null;
             }
-            rt.localScale = Vector3.one * 1.45f;
+            rt.localScale = Vector3.one * 1.42f;
         }
 
-        private void MarcarMisionLista(int indiceMision, string mensaje)
+        private void MarcarMisionLista(int indiceMision, string mensaje, string claveAudio)
         {
             _misionesCompletadas++;
             if (_estrellasMision != null && indiceMision < _estrellasMision.Length && _estrellasMision[indiceMision] != null)
@@ -453,7 +464,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             if (_textosMision != null && indiceMision < _textosMision.Length && _textosMision[indiceMision] != null)
             {
                 _textosMision[indiceMision].color = VerdeSelva;
-                _textosMision[indiceMision].text = "✓ " + _textosMision[indiceMision].text;
+                _textosMision[indiceMision].text = "LISTO - " + _textosMision[indiceMision].text;
             }
             if (_bannerTexto != null) _bannerTexto.text = mensaje;
 
@@ -462,15 +473,19 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 _completado = true;
                 StartCoroutine(CompletarMisionRescate());
             }
+            else
+            {
+                HablarYTraducirSeccion(claveAudio, null, "Misión " + _misionesCompletadas + "/3", mensaje);
+            }
         }
 
         private IEnumerator CompletarMisionRescate()
         {
             if (Efectos != null && _tablero != null)
             {
-                Efectos.LanzarDestellos(_tablero, Vector2.zero, new Color(1f, 0.90f, 0.25f, 1f), 20);
+                Efectos.LanzarDestellos(_tablero, Vector2.zero, new Color(1f, 0.90f, 0.25f, 1f), 18);
             }
-            yield return new WaitForSecondsRealtime(PanelConfiguracionAccesibilidad.MovimientoReducidoActivo ? 0.2f : 0.85f);
+            yield return new WaitForSecondsRealtime(PanelConfiguracionAccesibilidad.MovimientoReducidoActivo ? 0.2f : 0.80f);
             CompletarReto(Configuracion.IndiceCorrecto);
         }
 

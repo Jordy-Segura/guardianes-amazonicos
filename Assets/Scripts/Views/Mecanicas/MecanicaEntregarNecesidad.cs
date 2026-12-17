@@ -11,16 +11,16 @@ namespace GuardianesAmazonicos.Views.Mecanicas
     /// <summary>
     /// Juego de «Unir Parejas con Líneas Brillantes» para Nivel 2 · Escena 7
     /// (HU-17: Relacionar necesidades vitales básicas de los animales de la selva).
-    /// En un solo tablero interactivo, el estudiante conecta con líneas luminosas
-    /// (arrastrando o tocando izquierda + derecha) a los 3 animales (Mono, Tortuga, Jaguar)
-    /// con sus 3 necesidades vitales (Alimento, Agua limpia, Lugar seguro), evitando la trampa (Jaula).
+    /// Tablero limpio sin hojas sobre el texto, con lectura en voz alta y lengua de señas
+    /// sección por sección al seleccionar cada animal o unir cada pareja.
     /// </summary>
     public sealed class MecanicaEntregarNecesidad : MecanicaRetoBase
     {
         private sealed class NodoPareja
         {
-            public int idPareja; // 0=Alimento, 1=Agua, 2=Lugar seguro, -1=Trampa
+            public int idPareja; // 0=Alimento, 1=Agua, 2=Lugar seguro, -1=Jaula
             public string etiqueta;
+            public string claveAudioToque;
             public RectTransform rectTarjeta;
             public RectTransform puntoConector;
             public Image fondoTarjeta;
@@ -34,6 +34,8 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             new Color(0.18f, 0.76f, 0.96f, 1f),
             new Color(0.26f, 0.84f, 0.34f, 1f)
         };
+
+        private static readonly string[] CLAVES_OK = { "s207_ok_alimento", "s207_ok_agua", "s207_ok_refugio" };
 
         private NecesidadesVitalesPresenter _presenterNecesidades;
         private RectTransform _tableroConexiones;
@@ -52,35 +54,26 @@ namespace GuardianesAmazonicos.Views.Mecanicas
         {
             _presenterNecesidades = Presenter as NecesidadesVitalesPresenter;
 
-            // Ocultar el marco único tradicional para dar paso al gran tablero de unir parejas
             RectTransform marco = Vista.ObtenerMarcoContenedor();
             RectTransform imgEscena = Vista.ObtenerMarcoEscena();
             if (marco != null) marco.gameObject.SetActive(false);
             if (imgEscena != null) imgEscena.gameObject.SetActive(false);
 
-            // 1. Marcador superior de parejas conectadas (0/3)
-            ConstruirMarcadorParejas(new Vector2(832f, -132f), new Vector2(1008f, 54f));
+            // 1. Marcador superior limpio (sin hojas sobre el texto)
+            ConstruirMarcadorParejas(new Vector2(834f, -130f), new Vector2(1002f, 54f));
 
-            // 2. Gran tablero de conexiones con borde dorado
-            GameObject tabGo = new GameObject("TableroUnirParejas", typeof(RectTransform), typeof(Image), typeof(Outline));
-            tabGo.transform.SetParent(ContenedorMecanica, false);
-            _tableroConexiones = ConfigurarTopLeft(tabGo.transform as RectTransform, new Vector2(832f, -196f), new Vector2(1008f, 702f));
+            // 2. Tablero limpio con borde dorado (TarjetaRespuesta 9-sliced, sin hojas gigantes detrás)
+            _tableroConexiones = CrearPanelLimpio(
+                ContenedorMecanica,
+                "TableroUnirParejas",
+                new Vector2(834f, -192f),
+                new Vector2(1002f, 708f),
+                new Color(1f, 0.985f, 0.93f, 0.96f));
 
-            Image bgTab = tabGo.GetComponent<Image>();
-            bgTab.sprite = Resources.Load<Sprite>("UI/Sprites/PlacaTituloNivel");
-            bgTab.type = bgTab.sprite != null ? Image.Type.Sliced : Image.Type.Simple;
-            bgTab.color = new Color(0.99f, 0.975f, 0.91f, 0.95f);
-            bgTab.raycastTarget = false;
+            // Encabezados de columnas en su propia franja superior bien visible
+            CrearEncabezadoColumna(_tableroConexiones, new Vector2(44f, -20f), new Vector2(342f, 40f), "ANIMALES DE LA SELVA");
+            CrearEncabezadoColumna(_tableroConexiones, new Vector2(616f, -20f), new Vector2(342f, 40f), "¿QUÉ NECESITAN?");
 
-            Outline outTab = tabGo.GetComponent<Outline>();
-            outTab.effectColor = BordeDorado;
-            outTab.effectDistance = new Vector2(4f, -4f);
-
-            // Encabezados de columnas
-            CrearEncabezadoColumna(_tableroConexiones, new Vector2(36f, -12f), new Vector2(340f, 38f), "ANIMALES DE LA SELVA");
-            CrearEncabezadoColumna(_tableroConexiones, new Vector2(630f, -12f), new Vector2(340f, 38f), "¿QUÉ NECESITAN?");
-
-            // Capa intermedia donde se dibujan las líneas brillantes
             GameObject lineasGo = new GameObject("CapaLineas", typeof(RectTransform));
             lineasGo.transform.SetParent(_tableroConexiones, false);
             _capaLineas = lineasGo.transform as RectTransform;
@@ -89,7 +82,6 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             _capaLineas.offsetMin = Vector2.zero;
             _capaLineas.offsetMax = Vector2.zero;
 
-            // Extraer sprites de las 3 rondas configuradas en NecesidadesVitalesPresenter
             NecesidadesVitalesPresenter.RondaNecesidad[] rondas = _presenterNecesidades != null
                 ? _presenterNecesidades.ObtenerRondas()
                 : null;
@@ -98,37 +90,38 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             Sprite spTortuga = rondas != null && rondas.Length > 1 ? rondas[1].imagenAnimal : Configuracion.ImagenEscena;
             Sprite spJaguar = rondas != null && rondas.Length > 2 ? rondas[2].imagenAnimal : Configuracion.ImagenEscena;
 
-            Sprite spAlimento = ExtraerSpriteRonda(rondas, 0, true);
-            Sprite spAgua = ExtraerSpriteRonda(rondas, 1, true);
-            Sprite spRefugio = ExtraerSpriteRonda(rondas, 2, true);
+            Sprite spAlimento = ExtraerSpriteRonda(rondas, 0);
+            Sprite spAgua = ExtraerSpriteRonda(rondas, 1);
+            Sprite spRefugio = ExtraerSpriteRonda(rondas, 2);
             Sprite spJaula = ExtraerSpriteDistractor(rondas);
 
-            // 3 Animales a la izquierda
-            CrearNodoAnimal(0, "Mono\n(Hambre)", spMono, new Vector2(204f, -162f));
-            CrearNodoAnimal(1, "Tortuga\n(Sed)", spTortuga, new Vector2(204f, -372f));
-            CrearNodoAnimal(2, "Jaguar\n(Descanso)", spJaguar, new Vector2(204f, -582f));
+            // 3 Animales a la izquierda con espacio cómodo debajo del encabezado
+            CrearNodoAnimal(0, "Mono\n(Tiene hambre)", "s207_animal_mono", spMono, new Vector2(215f, -172f));
+            CrearNodoAnimal(1, "Tortuga\n(Tiene sed)", "s207_animal_tortuga", spTortuga, new Vector2(215f, -382f));
+            CrearNodoAnimal(2, "Jaguar\n(Busca hogar)", "s207_animal_jaguar", spJaguar, new Vector2(215f, -592f));
 
-            // 4 Opciones a la derecha (desordenadas + 1 trampa «Jaula»)
-            CrearNodoNecesidad(1, "Agua limpia", spAgua, new Vector2(800f, -132f));
-            CrearNodoNecesidad(2, "Lugar seguro", spRefugio, new Vector2(800f, -294f));
-            CrearNodoNecesidad(0, "Frutas frescas", spAlimento, new Vector2(800f, -456f));
-            CrearNodoNecesidad(-1, "Jaula (Trampa)", spJaula, new Vector2(800f, -618f));
+            // 4 Tarjetas a la derecha (sin regalar la respuesta en "Jaula")
+            CrearNodoNecesidad(1, "Agua limpia", spAgua, new Vector2(787f, -142f));
+            CrearNodoNecesidad(2, "Lugar seguro", spRefugio, new Vector2(787f, -302f));
+            CrearNodoNecesidad(0, "Frutas frescas", spAlimento, new Vector2(787f, -462f));
+            CrearNodoNecesidad(-1, "Jaula", spJaula, new Vector2(787f, -622f));
 
-            // Banner de instrucciones abajo
+            // Banner inferior limpio
             _bannerTexto = CrearBannerInstruccion(
                 ContenedorMecanica,
-                new Vector2(832f, -912f),
-                new Vector2(1008f, 64f),
-                "Une con una línea cada animal con su necesidad vital (arrastra o toca izquierda y derecha)");
+                new Vector2(834f, -912f),
+                new Vector2(1002f, 64f),
+                "Une con una línea cada animal con su necesidad vital (arrastra o toca izquierda y derecha)",
+                claveAudioAlTocar: "s207_instruccion");
 
             ActualizarMarcador();
         }
 
-        private Sprite ExtraerSpriteRonda(NecesidadesVitalesPresenter.RondaNecesidad[] rondas, int idxRonda, bool correcta)
+        private Sprite ExtraerSpriteRonda(NecesidadesVitalesPresenter.RondaNecesidad[] rondas, int idxRonda)
         {
             if (rondas != null && idxRonda < rondas.Length && rondas[idxRonda].imagenesTarjetas != null)
             {
-                int idx = correcta ? rondas[idxRonda].indiceCorrecto : 0;
+                int idx = rondas[idxRonda].indiceCorrecto;
                 if (idx >= 0 && idx < rondas[idxRonda].imagenesTarjetas.Length)
                 {
                     return rondas[idxRonda].imagenesTarjetas[idx];
@@ -143,7 +136,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
         {
             if (rondas != null && rondas.Length > 0 && rondas[0].imagenesTarjetas != null && rondas[0].imagenesTarjetas.Length > 2)
             {
-                return rondas[0].imagenesTarjetas[2]; // Jaula
+                return rondas[0].imagenesTarjetas[2];
             }
             return Configuracion.ImagenesOpciones != null && Configuracion.ImagenesOpciones.Length > 2
                 ? Configuracion.ImagenesOpciones[2]
@@ -152,23 +145,11 @@ namespace GuardianesAmazonicos.Views.Mecanicas
 
         private void ConstruirMarcadorParejas(Vector2 posTopLeft, Vector2 tamano)
         {
-            GameObject go = new GameObject("MarcadorParejas", typeof(RectTransform), typeof(Image), typeof(Outline));
-            go.transform.SetParent(ContenedorMecanica, false);
-            RectTransform rt = ConfigurarTopLeft(go.transform as RectTransform, posTopLeft, tamano);
-
-            Image bg = go.GetComponent<Image>();
-            bg.sprite = Resources.Load<Sprite>("UI/Sprites/PlacaTituloNivel");
-            bg.type = bg.sprite != null ? Image.Type.Sliced : Image.Type.Simple;
-            bg.color = CremaPanel;
-            bg.raycastTarget = false;
-
-            Outline o = go.GetComponent<Outline>();
-            o.effectColor = BordeDorado;
-            o.effectDistance = new Vector2(2.5f, -2.5f);
+            RectTransform rt = CrearPanelLimpio(ContenedorMecanica, "MarcadorParejas", posTopLeft, tamano);
 
             GameObject tGo = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI));
             tGo.transform.SetParent(rt, false);
-            ConfigurarTopLeft(tGo.transform as RectTransform, new Vector2(28f, -4f), new Vector2(620f, tamano.y - 8f));
+            ConfigurarTopLeft(tGo.transform as RectTransform, new Vector2(30f, -6f), new Vector2(620f, tamano.y - 12f));
             _textoContador = tGo.GetComponent<TextMeshProUGUI>();
             _textoContador.font = Fuente;
             _textoContador.fontSize = 25f;
@@ -183,7 +164,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             {
                 GameObject eGo = new GameObject("EstrellaPareja_" + i, typeof(RectTransform), typeof(Image));
                 eGo.transform.SetParent(rt, false);
-                ConfigurarCentroTopLeft(eGo.transform as RectTransform, new Vector2(804f + i * 60f, -tamano.y * 0.5f), new Vector2(42f, 42f));
+                ConfigurarCentroTopLeft(eGo.transform as RectTransform, new Vector2(812f + i * 56f, -tamano.y * 0.5f), new Vector2(40f, 40f));
                 Image img = eGo.GetComponent<Image>();
                 img.sprite = estrella;
                 img.preserveAspect = true;
@@ -194,26 +175,36 @@ namespace GuardianesAmazonicos.Views.Mecanicas
 
         private void CrearEncabezadoColumna(RectTransform padre, Vector2 pos, Vector2 tam, string texto)
         {
-            GameObject go = new GameObject("Encabezado_" + texto, typeof(RectTransform), typeof(TextMeshProUGUI));
-            go.transform.SetParent(padre, false);
-            ConfigurarTopLeft(go.transform as RectTransform, pos, tam);
+            GameObject bgGo = new GameObject("Franja_" + texto, typeof(RectTransform), typeof(Image));
+            bgGo.transform.SetParent(padre, false);
+            RectTransform rt = ConfigurarTopLeft(bgGo.transform as RectTransform, pos, tam);
+            bgGo.GetComponent<Image>().color = new Color(0.14f, 0.54f, 0.24f, 0.92f);
+
+            GameObject go = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI));
+            go.transform.SetParent(rt, false);
+            RectTransform trt = go.transform as RectTransform;
+            trt.anchorMin = Vector2.zero;
+            trt.anchorMax = Vector2.one;
+            trt.offsetMin = new Vector2(10f, 2f);
+            trt.offsetMax = new Vector2(-10f, -2f);
             TextMeshProUGUI tmp = go.GetComponent<TextMeshProUGUI>();
             tmp.font = Fuente;
             tmp.text = texto;
-            tmp.fontSize = 22f;
+            tmp.fontSize = 20f;
             tmp.fontStyle = FontStyles.Bold;
             tmp.alignment = TextAlignmentOptions.Center;
-            tmp.color = VerdeSelva;
+            tmp.color = Color.white;
             tmp.raycastTarget = false;
         }
 
-        private void CrearNodoAnimal(int idPareja, string etiqueta, Sprite sprite, Vector2 centro)
+        private void CrearNodoAnimal(int idPareja, string etiqueta, string claveAudio, Sprite sprite, Vector2 centro)
         {
-            GameObject go = CrearTarjetaHorizontal(_tableroConexiones, "Animal_" + idPareja, centro, new Vector2(336f, 176f), sprite, etiqueta, true, out Image halo, out RectTransform conector);
+            GameObject go = CrearTarjetaHorizontal(_tableroConexiones, "Animal_" + idPareja, centro, new Vector2(342f, 174f), sprite, etiqueta, true, out Image halo, out RectTransform conector);
             NodoPareja nodo = new NodoPareja
             {
                 idPareja = idPareja,
                 etiqueta = etiqueta.Replace("\n", " "),
+                claveAudioToque = claveAudio,
                 rectTarjeta = go.transform as RectTransform,
                 puntoConector = conector,
                 fondoTarjeta = go.GetComponent<Image>(),
@@ -231,7 +222,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
 
         private void CrearNodoNecesidad(int idPareja, string etiqueta, Sprite sprite, Vector2 centro)
         {
-            GameObject go = CrearTarjetaHorizontal(_tableroConexiones, "Necesidad_" + idPareja, centro, new Vector2(336f, 138f), sprite, etiqueta, false, out Image halo, out RectTransform conector);
+            GameObject go = CrearTarjetaHorizontal(_tableroConexiones, "Necesidad_" + idPareja, centro, new Vector2(342f, 134f), sprite, etiqueta, false, out Image halo, out RectTransform conector);
             NodoPareja nodo = new NodoPareja
             {
                 idPareja = idPareja,
@@ -259,7 +250,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             out Image halo,
             out RectTransform puntoConector)
         {
-            GameObject go = new GameObject(nombre, typeof(RectTransform), typeof(Image), typeof(Outline));
+            GameObject go = new GameObject(nombre, typeof(RectTransform), typeof(Image));
             go.transform.SetParent(padre, false);
             RectTransform rt = ConfigurarCentroTopLeft(go.transform as RectTransform, centro, tamano);
 
@@ -269,11 +260,6 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             bg.color = Color.white;
             bg.raycastTarget = true;
 
-            Outline o = go.GetComponent<Outline>();
-            o.effectColor = new Color(0.85f, 0.62f, 0.14f, 0.75f);
-            o.effectDistance = new Vector2(2f, -2f);
-
-            // Halo dorado al seleccionar
             GameObject haloGo = new GameObject("Halo", typeof(RectTransform), typeof(Image));
             haloGo.transform.SetParent(rt, false);
             RectTransform hrt = haloGo.transform as RectTransform;
@@ -287,12 +273,11 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             halo.raycastTarget = false;
             haloGo.SetActive(false);
 
-            // Ilustración a la izquierda de la tarjeta
             GameObject imgGo = new GameObject("Ilustracion", typeof(RectTransform), typeof(Image));
             imgGo.transform.SetParent(rt, false);
             RectTransform irt = imgGo.transform as RectTransform;
-            irt.anchorMin = new Vector2(0.05f, 0.10f);
-            irt.anchorMax = new Vector2(0.54f, 0.90f);
+            irt.anchorMin = new Vector2(0.06f, 0.12f);
+            irt.anchorMax = new Vector2(0.52f, 0.88f);
             irt.offsetMin = Vector2.zero;
             irt.offsetMax = Vector2.zero;
             Image img = imgGo.GetComponent<Image>();
@@ -300,27 +285,26 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             img.preserveAspect = true;
             img.raycastTarget = false;
 
-            // Texto a la derecha
             GameObject txtGo = new GameObject("Etiqueta", typeof(RectTransform), typeof(TextMeshProUGUI));
             txtGo.transform.SetParent(rt, false);
             RectTransform trt = txtGo.transform as RectTransform;
-            trt.anchorMin = new Vector2(0.56f, 0.08f);
-            trt.anchorMax = new Vector2(0.95f, 0.92f);
+            trt.anchorMin = new Vector2(0.54f, 0.10f);
+            trt.anchorMax = new Vector2(0.94f, 0.90f);
             trt.offsetMin = Vector2.zero;
             trt.offsetMax = Vector2.zero;
             TextMeshProUGUI tmp = txtGo.GetComponent<TextMeshProUGUI>();
             tmp.font = Fuente;
             tmp.text = etiqueta;
-            tmp.fontSize = 22f;
+            tmp.fontSize = 21f;
             tmp.fontSizeMin = 15f;
-            tmp.fontSizeMax = 22f;
+            tmp.fontSizeMax = 21f;
             tmp.enableAutoSizing = true;
             tmp.fontStyle = FontStyles.Bold;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color = TintaOscura;
             tmp.raycastTarget = false;
 
-            // Punto conector circular en el borde interno
+            // Conector dorado bien visible y contrastado
             GameObject pGo = new GameObject("PuntoConector", typeof(RectTransform), typeof(Image));
             pGo.transform.SetParent(rt, false);
             puntoConector = pGo.transform as RectTransform;
@@ -329,10 +313,10 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             puntoConector.anchorMax = new Vector2(ax, 0.5f);
             puntoConector.pivot = new Vector2(0.5f, 0.5f);
             puntoConector.anchoredPosition = Vector2.zero;
-            puntoConector.sizeDelta = new Vector2(30f, 30f);
+            puntoConector.sizeDelta = new Vector2(34f, 34f);
             Image imgP = pGo.GetComponent<Image>();
             imgP.sprite = CargarProp("prop_anillo");
-            imgP.color = BordeDorado;
+            imgP.color = new Color(0.96f, 0.68f, 0.08f, 1f);
             imgP.raycastTarget = false;
 
             return go;
@@ -344,7 +328,9 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             LimpiarSeleccionAnimal();
             _animalSeleccionado = animal;
             if (animal.haloSeleccion != null) animal.haloSeleccion.gameObject.SetActive(true);
-            if (_bannerTexto != null) _bannerTexto.text = "¡Ahora toca a la derecha lo que necesita el " + animal.etiqueta + "!";
+            string msg = "Ahora toca a la derecha lo que necesita: " + animal.etiqueta;
+            if (_bannerTexto != null) _bannerTexto.text = msg;
+            HablarYTraducirSeccion(animal.claveAudioToque, null, animal.etiqueta, msg);
         }
 
         private void AlIniciarLineaDesdeAnimal(NodoPareja animal, Vector2 posPantalla)
@@ -388,7 +374,9 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             if (_completado || necesidad.conectado) return;
             if (_animalSeleccionado == null)
             {
-                if (_bannerTexto != null) _bannerTexto.text = "¡Primero toca un animal de la izquierda (o arrastra desde él)!";
+                string aviso = "Primero toca un animal de la izquierda (o arrastra desde él).";
+                if (_bannerTexto != null) _bannerTexto.text = aviso;
+                HablarYTraducirSeccion("s207_elige_izq", null, "Guía", aviso);
                 return;
             }
             EvaluarConexion(_animalSeleccionado, necesidad);
@@ -412,10 +400,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 if (animal.fondoTarjeta != null) animal.fondoTarjeta.color = new Color(0.84f, 0.98f, 0.80f, 1f);
                 if (necesidad.fondoTarjeta != null) necesidad.fondoTarjeta.color = new Color(0.84f, 0.98f, 0.80f, 1f);
 
-                if (Efectos != null)
-                {
-                    Efectos.LanzarDestellos(necesidad.rectTarjeta, Vector2.zero, colorLinea, 12);
-                }
+                if (Efectos != null) Efectos.LanzarDestellos(necesidad.rectTarjeta, Vector2.zero, colorLinea, 12);
 
                 _parejasConectadas++;
                 ActualizarMarcador();
@@ -423,23 +408,24 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 if (_parejasConectadas >= 3)
                 {
                     _completado = true;
-                    if (_bannerTexto != null) _bannerTexto.text = "¡Increíble! Conectaste a los 3 animales con sus necesidades vitales";
+                    if (_bannerTexto != null) _bannerTexto.text = "¡Excelente! Conectaste a los 3 animales con sus necesidades vitales";
                     StartCoroutine(FinalizarParejas());
                 }
                 else
                 {
-                    if (_bannerTexto != null) _bannerTexto.text = "¡Exacto! " + animal.etiqueta + " → " + necesidad.etiqueta + ". ¡Une el siguiente animal!";
+                    string okMsg = "¡Muy bien! " + animal.etiqueta + " -> " + necesidad.etiqueta + ". Une el siguiente animal.";
+                    if (_bannerTexto != null) _bannerTexto.text = okMsg;
+                    HablarYTraducirSeccion(CLAVES_OK[animal.idPareja], null, "Pareja correcta", okMsg);
                 }
                 return;
             }
 
-            // Conexión incorrecta: línea roja fugaz + explicación amable sin borrar parejas previas
             StartCoroutine(MostrarLineaErrorFugaz(animal, necesidad));
             string pistaError = necesidad.idPareja < 0
                 ? "Una jaula encierra a los animales y NO es una necesidad vital. Busca alimento, agua limpia o un lugar seguro."
-                : "¡Casi! Revisa qué necesita " + animal.etiqueta + " (alimento, agua o un lugar seguro).";
+                : "¡Casi! Piensa qué necesita este animal: alimento, agua limpia o un lugar seguro.";
             if (_bannerTexto != null) _bannerTexto.text = pistaError;
-            ReportarError(necesidad.idPareja < 0 ? 2 : 1, pistaError);
+            HablarYTraducirSeccion(necesidad.idPareja < 0 ? "s207_err_jaula" : "s207_err_pareja", "error", "Intenta de nuevo", pistaError);
         }
 
         private IEnumerator MostrarLineaErrorFugaz(NodoPareja animal, NodoPareja necesidad)
@@ -452,10 +438,8 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             if (err != null) Destroy(err.gameObject);
         }
 
-        private Vector2 ConvertirALocalCapa(Vector3 posMundo)
-        {
-            return _capaLineas != null ? (Vector2)_capaLineas.InverseTransformPoint(posMundo) : Vector2.zero;
-        }
+        private Vector2 ConvertirALocalCapa(Vector3 posMundo) =>
+            _capaLineas != null ? (Vector2)_capaLineas.InverseTransformPoint(posMundo) : Vector2.zero;
 
         private void ActualizarMarcador()
         {
@@ -476,17 +460,11 @@ namespace GuardianesAmazonicos.Views.Mecanicas
         {
             if (Efectos != null && _tableroConexiones != null)
             {
-                Efectos.LanzarDestellos(_tableroConexiones, Vector2.zero, new Color(1f, 0.90f, 0.25f, 1f), 20);
+                Efectos.LanzarDestellos(_tableroConexiones, Vector2.zero, new Color(1f, 0.90f, 0.25f, 1f), 18);
             }
-            yield return new WaitForSecondsRealtime(PanelConfiguracionAccesibilidad.MovimientoReducidoActivo ? 0.2f : 0.8f);
-            if (_presenterNecesidades != null)
-            {
-                _presenterNecesidades.CompletarTodasLasNecesidades();
-            }
-            else
-            {
-                CompletarReto(Configuracion.IndiceCorrecto);
-            }
+            yield return new WaitForSecondsRealtime(PanelConfiguracionAccesibilidad.MovimientoReducidoActivo ? 0.2f : 0.75f);
+            if (_presenterNecesidades != null) _presenterNecesidades.CompletarTodasLasNecesidades();
+            else CompletarReto(Configuracion.IndiceCorrecto);
         }
 
         private void LimpiarSeleccionAnimal()
@@ -522,10 +500,10 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 _alEnd = alEnd;
             }
 
-            public void OnPointerClick(PointerEventData eventData) => _alClick?.Invoke();
-            public void OnBeginDrag(PointerEventData eventData) => _alBegin?.Invoke(eventData.position);
-            public void OnDrag(PointerEventData eventData) => _alDrag?.Invoke(eventData.position);
-            public void OnEndDrag(PointerEventData eventData) => _alEnd?.Invoke(eventData.position);
+            public void OnPointerClick(PointerEventData e) => _alClick?.Invoke();
+            public void OnBeginDrag(PointerEventData e) => _alBegin?.Invoke(e.position);
+            public void OnDrag(PointerEventData e) => _alDrag?.Invoke(e.position);
+            public void OnEndDrag(PointerEventData e) => _alEnd?.Invoke(e.position);
         }
     }
 }

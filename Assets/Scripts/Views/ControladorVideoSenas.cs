@@ -18,6 +18,14 @@ namespace GuardianesAmazonicos.Views
             "El video en lengua de señas de esta actividad está pendiente de grabación.";
 
         private VideoPlayer _reproductor;
+        private string _urlPreparada;
+
+        public static bool ExisteVideo(string archivoVideo)
+        {
+            if (string.IsNullOrWhiteSpace(archivoVideo)) return false;
+            string ruta = Path.Combine(Application.streamingAssetsPath, CARPETA_LSEC, archivoVideo);
+            return File.Exists(ruta);
+        }
 
         public bool PrepararYReproducir(
             VideoPlayer reproductor,
@@ -78,7 +86,7 @@ namespace GuardianesAmazonicos.Views
         private bool Preparar(VideoPlayer reproductor, string archivoVideo)
         {
             if (reproductor == null) return false;
-            if (reproductor.clip != null)
+            if (reproductor.clip != null && string.IsNullOrWhiteSpace(archivoVideo))
             {
                 reproductor.isLooping = true;
                 reproductor.aspectRatio = VideoAspectRatio.FitInside;
@@ -90,11 +98,14 @@ namespace GuardianesAmazonicos.Views
             string ruta = Path.Combine(Application.streamingAssetsPath, CARPETA_LSEC, archivoVideo);
             if (!File.Exists(ruta)) return false;
 
-            if (!string.Equals(reproductor.url, ruta, System.StringComparison.OrdinalIgnoreCase))
+            bool cambioArchivo = !string.Equals(_urlPreparada, ruta, System.StringComparison.OrdinalIgnoreCase);
+            if (cambioArchivo || !string.Equals(reproductor.url, ruta, System.StringComparison.OrdinalIgnoreCase))
             {
                 reproductor.Stop();
+                _urlPreparada = null;
             }
 
+            reproductor.clip = null;
             reproductor.source = VideoSource.Url;
             reproductor.url = ruta;
             reproductor.isLooping = true;
@@ -105,7 +116,7 @@ namespace GuardianesAmazonicos.Views
         private void IniciarReproduccion(VideoPlayer reproductor)
         {
             if (reproductor == null) return;
-            if (reproductor.isPrepared)
+            if (reproductor.isPrepared && string.Equals(_urlPreparada, reproductor.url, System.StringComparison.OrdinalIgnoreCase))
             {
                 reproductor.Play();
                 return;
@@ -119,6 +130,7 @@ namespace GuardianesAmazonicos.Views
         private void AlCompletarPreparacion(VideoPlayer reproductor)
         {
             reproductor.prepareCompleted -= AlCompletarPreparacion;
+            _urlPreparada = reproductor.url;
             reproductor.Play();
         }
     }

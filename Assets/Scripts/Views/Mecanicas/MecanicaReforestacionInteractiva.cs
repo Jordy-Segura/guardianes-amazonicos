@@ -8,12 +8,10 @@ using UnityEngine.UI;
 namespace GuardianesAmazonicos.Views.Mecanicas
 {
     /// <summary>
-    /// Juego de «Clasificación Ecológica (¿Cuida ✅ o Daña ❌?) + Reforestación en Vivo»
+    /// Juego de «Clasificación Ecológica (¿Cuida o Daña?) + Reforestación en Vivo»
     /// para Nivel 2 · Escena 10 (HU-21: Proteger el hábitat sembrando árboles).
-    /// En lugar de selección múltiple, aparecen 4 cartas una por una; el estudiante decide
-    /// deslizando la carta (izquierda = Daña ❌, derecha = Cuida ✅) o tocando el botón
-    /// correspondiente. ¡Cada clasificación correcta hace brotar y crecer un árbol real
-    /// en el claro de la selva frente a sus ojos!
+    /// Claro 16:9 exacto sin huecos, botones limpios sin glifos faltantes, placas sin hojas
+    /// sobre el texto, y lectura + lengua de señas sincronizadas para cada una de las 4 cartas.
     /// </summary>
     public sealed class MecanicaReforestacionInteractiva : MecanicaRetoBase
     {
@@ -22,19 +20,21 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             public string titulo;
             public Sprite sprite;
             public bool cuidaLaSelva;
-            public int indiceAudioRelacionado;
+            public string claveAudioCarta;
+            public string claveAudioError;
+            public string sufijoSenas;
             public string explicacionError;
         }
 
         private static readonly Vector2[] POSICIONES_ARBOL =
         {
-            new Vector2(0.22f, 0.14f),
-            new Vector2(0.41f, 0.10f),
+            new Vector2(0.24f, 0.14f),
+            new Vector2(0.42f, 0.10f),
             new Vector2(0.60f, 0.11f),
-            new Vector2(0.78f, 0.15f)
+            new Vector2(0.76f, 0.15f)
         };
 
-        private static readonly float[] ESCALAS_ARBOL = { 0.80f, 0.96f, 0.92f, 0.82f };
+        private static readonly float[] ESCALAS_ARBOL = { 0.78f, 0.94f, 0.90f, 0.80f };
 
         private ProtegerHabitatArbolesPresenter _presenterArboles;
         private RectTransform _tablero;
@@ -59,15 +59,14 @@ namespace GuardianesAmazonicos.Views.Mecanicas
         {
             _presenterArboles = Presenter as ProtegerHabitatArbolesPresenter;
 
-            // 1. Marcador superior de árboles sembrados (0/4)
-            ConstruirContador(new Vector2(856f, -132f), new Vector2(952f, 52f));
+            // 1. Marcador superior limpio
+            ConstruirContador(new Vector2(858f, -130f), new Vector2(944f, 52f));
 
-            // 2. Escena superior del claro de tierra fértil donde brotarán los 4 árboles reales
-            RedimensionarMarcoYEscena(new Vector2(856f, -192f), new Vector2(952f, 386f), marcoBloqueaRaycast: false);
+            // 2. Marco y fotografía 16:9 exacto (762x416 interior dentro de 804x452) -> cero huecos laterales
+            RedimensionarMarcoYEscena(new Vector2(928f, -190f), new Vector2(804f, 452f), marcoBloqueaRaycast: false);
             _tablero = Vista.ObtenerMarcoEscena();
             if (_tablero == null) _tablero = Vista.ObtenerMarcoContenedor();
 
-            // 3. Preparar mazo de 4 cartas ecológicas (Cuida vs. Daña) usando las ilustraciones del juego
             Sprite[] sprites = Configuracion.ImagenesOpciones;
             Sprite spSembrar = sprites != null && sprites.Length > 0 ? sprites[0] : null;
             Sprite spTalar = sprites != null && sprites.Length > 1 ? sprites[1] : null;
@@ -81,7 +80,9 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                     titulo = "Sembrar nuevos árboles",
                     sprite = spSembrar != null ? spSembrar : spBrote,
                     cuidaLaSelva = true,
-                    indiceAudioRelacionado = 0,
+                    claveAudioCarta = "s210_carta_1",
+                    claveAudioError = "s210_err_1",
+                    sufijoSenas = "carta1",
                     explicacionError = "Sembrar árboles SÍ cuida la selva: crea refugio y alimento para los animales."
                 },
                 new CartaEcologica
@@ -89,7 +90,9 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                     titulo = "Talar los árboles del bosque",
                     sprite = spTalar,
                     cuidaLaSelva = false,
-                    indiceAudioRelacionado = 1,
+                    claveAudioCarta = "s210_carta_2",
+                    claveAudioError = "s210_err_2",
+                    sufijoSenas = "carta2",
                     explicacionError = "Talar árboles DAÑA la selva porque deja sin hogar a los monos y aves."
                 },
                 new CartaEcologica
@@ -97,7 +100,9 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                     titulo = "Arrojar desechos al río",
                     sprite = spDesechos,
                     cuidaLaSelva = false,
-                    indiceAudioRelacionado = 2,
+                    claveAudioCarta = "s210_carta_3",
+                    claveAudioError = "s210_err_3",
+                    sufijoSenas = "carta3",
                     explicacionError = "Arrojar basura al río DAÑA la selva y contamina el agua de los animales."
                 },
                 new CartaEcologica
@@ -105,69 +110,58 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                     titulo = "Cuidar los brotes jóvenes",
                     sprite = spBrote != null ? spBrote : spSembrar,
                     cuidaLaSelva = true,
-                    indiceAudioRelacionado = 0,
-                    explicacionError = "Cuidar los brotes SÍ ayuda a que crezca un bosque fuerte y sano."
+                    claveAudioCarta = "s210_carta_4",
+                    claveAudioError = "s210_err_4",
+                    sufijoSenas = "carta4",
+                    explicacionError = "Cuidar los brotes jóvenes SÍ ayuda a que crezca un bosque sano."
                 }
             };
             _arbolesCrecidos = new RectTransform[_cartas.Length];
 
-            // 4. Banner de consigna
+            // 3. Banner intermedio limpio (sin hojas sobre el texto)
             _bannerTexto = CrearBannerInstruccion(
                 ContenedorMecanica,
-                new Vector2(856f, -590f),
-                new Vector2(952f, 52f),
-                "Desliza la carta o elige: ¿esta acción DAÑA o CUIDA la selva?");
-            _bannerTexto.fontSizeMax = 22f;
+                new Vector2(858f, -650f),
+                new Vector2(944f, 48f),
+                "Desliza la carta o toca un botón: ¿esta acción DAÑA o CUIDA la selva?");
+            _bannerTexto.fontSizeMax = 21f;
 
-            // 5. Botón izquierdo: ❌ DAÑA LA SELVA
+            // 4. Botones rojo y verde sin símbolos no soportados (adiós cuadritos □)
             _botonDana = EstiloInterfazJuego.CrearBotonPildora(
                 ContenedorMecanica,
                 "BotonDanaSelva",
-                "✗ DAÑA\nLA SELVA",
-                new Vector2(862f, -738f),
-                new Vector2(268f, 146f),
+                "DAÑA\nLA SELVA",
+                new Vector2(864f, -778f),
+                new Vector2(268f, 144f),
                 EstiloInterfazJuego.VarianteBoton.Rojo,
                 Fuente,
                 28f);
             _botonDana.onClick.AddListener(() => EvaluarDecision(false));
 
-            // 6. Botón derecho: ✅ CUIDA LA SELVA
             _botonCuida = EstiloInterfazJuego.CrearBotonPildora(
                 ContenedorMecanica,
                 "BotonCuidaSelva",
-                "✓ CUIDA\nLA SELVA",
-                new Vector2(1534f, -738f),
-                new Vector2(268f, 146f),
+                "CUIDA\nLA SELVA",
+                new Vector2(1528f, -778f),
+                new Vector2(268f, 144f),
                 EstiloInterfazJuego.VarianteBoton.Verde,
                 Fuente,
                 28f);
             _botonCuida.onClick.AddListener(() => EvaluarDecision(true));
 
-            // 7. Carta deslizable central (entre los dos botones)
-            ConstruirCartaCentral(new Vector2(1332f, -812f));
-            MostrarCartaActual();
+            // 5. Carta deslizable central
+            ConstruirCartaCentral(new Vector2(1330f, -848f));
+            MostrarCartaActual(anunciarConVoz: false);
             ActualizarContador();
         }
 
         private void ConstruirContador(Vector2 posTopLeft, Vector2 tamano)
         {
-            GameObject go = new GameObject("ContadorReforestaVF", typeof(RectTransform), typeof(Image), typeof(Outline));
-            go.transform.SetParent(ContenedorMecanica, false);
-            RectTransform rt = ConfigurarTopLeft(go.transform as RectTransform, posTopLeft, tamano);
-
-            Image bg = go.GetComponent<Image>();
-            bg.sprite = Resources.Load<Sprite>("UI/Sprites/PlacaTituloNivel");
-            bg.type = bg.sprite != null ? Image.Type.Sliced : Image.Type.Simple;
-            bg.color = CremaPanel;
-            bg.raycastTarget = false;
-
-            Outline o = go.GetComponent<Outline>();
-            o.effectColor = BordeDorado;
-            o.effectDistance = new Vector2(2.5f, -2.5f);
+            RectTransform rt = CrearPanelLimpio(ContenedorMecanica, "ContadorReforestaVF", posTopLeft, tamano);
 
             GameObject tGo = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI));
             tGo.transform.SetParent(rt, false);
-            ConfigurarTopLeft(tGo.transform as RectTransform, new Vector2(26f, -4f), new Vector2(600f, tamano.y - 8f));
+            ConfigurarTopLeft(tGo.transform as RectTransform, new Vector2(28f, -6f), new Vector2(600f, tamano.y - 12f));
             _textoContador = tGo.GetComponent<TextMeshProUGUI>();
             _textoContador.font = Fuente;
             _textoContador.fontSize = 24f;
@@ -182,7 +176,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             {
                 GameObject eGo = new GameObject("EstrellaBosque_" + i, typeof(RectTransform), typeof(Image));
                 eGo.transform.SetParent(rt, false);
-                ConfigurarCentroTopLeft(eGo.transform as RectTransform, new Vector2(704f + i * 56f, -tamano.y * 0.5f), new Vector2(40f, 40f));
+                ConfigurarCentroTopLeft(eGo.transform as RectTransform, new Vector2(704f + i * 54f, -tamano.y * 0.5f), new Vector2(38f, 38f));
                 Image img = eGo.GetComponent<Image>();
                 img.sprite = estrella;
                 img.preserveAspect = true;
@@ -193,9 +187,9 @@ namespace GuardianesAmazonicos.Views.Mecanicas
 
         private void ConstruirCartaCentral(Vector2 centroTopLeft)
         {
-            GameObject go = new GameObject("CartaClasificacion", typeof(RectTransform), typeof(Image), typeof(Outline));
+            GameObject go = new GameObject("CartaClasificacion", typeof(RectTransform), typeof(Image));
             go.transform.SetParent(ContenedorMecanica, false);
-            _cartaRect = ConfigurarCentroTopLeft(go.transform as RectTransform, centroTopLeft, new Vector2(342f, 304f));
+            _cartaRect = ConfigurarCentroTopLeft(go.transform as RectTransform, centroTopLeft, new Vector2(334f, 274f));
             _origenCarta = _cartaRect.anchoredPosition;
 
             Image bg = go.GetComponent<Image>();
@@ -204,14 +198,10 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             bg.color = Color.white;
             bg.raycastTarget = true;
 
-            Outline o = go.GetComponent<Outline>();
-            o.effectColor = BordeDorado;
-            o.effectDistance = new Vector2(3f, -3f);
-
             GameObject imgGo = new GameObject("FotoAccion", typeof(RectTransform), typeof(Image));
             imgGo.transform.SetParent(_cartaRect, false);
             RectTransform irt = imgGo.transform as RectTransform;
-            irt.anchorMin = new Vector2(0.08f, 0.24f);
+            irt.anchorMin = new Vector2(0.08f, 0.25f);
             irt.anchorMax = new Vector2(0.92f, 0.92f);
             irt.offsetMin = Vector2.zero;
             irt.offsetMax = Vector2.zero;
@@ -222,27 +212,33 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             GameObject txtGo = new GameObject("TituloAccion", typeof(RectTransform), typeof(TextMeshProUGUI));
             txtGo.transform.SetParent(_cartaRect, false);
             RectTransform trt = txtGo.transform as RectTransform;
-            trt.anchorMin = new Vector2(0.06f, 0.04f);
-            trt.anchorMax = new Vector2(0.94f, 0.23f);
+            trt.anchorMin = new Vector2(0.06f, 0.05f);
+            trt.anchorMax = new Vector2(0.94f, 0.24f);
             trt.offsetMin = Vector2.zero;
             trt.offsetMax = Vector2.zero;
             _cartaTitulo = txtGo.GetComponent<TextMeshProUGUI>();
             _cartaTitulo.font = Fuente;
-            _cartaTitulo.fontSize = 23f;
+            _cartaTitulo.fontSize = 22f;
             _cartaTitulo.fontSizeMin = 15f;
-            _cartaTitulo.fontSizeMax = 23f;
+            _cartaTitulo.fontSizeMax = 22f;
             _cartaTitulo.enableAutoSizing = true;
             _cartaTitulo.fontStyle = FontStyles.Bold;
             _cartaTitulo.alignment = TextAlignmentOptions.Center;
             _cartaTitulo.color = TintaOscura;
             _cartaTitulo.raycastTarget = false;
 
-            // Deslizar izquierda (Daña) o derecha (Cuida) como juego de clasificación táctil
             DeslizadorCarta deslizador = go.AddComponent<DeslizadorCarta>();
-            deslizador.Inicializar(_cartaRect, _origenCarta, () => !_transicionando && !_completado, EvaluarDecision);
+            deslizador.Inicializar(_cartaRect, _origenCarta, () => !_transicionando && !_completado, EvaluarDecision, LeerCartaActual);
         }
 
-        private void MostrarCartaActual()
+        private void LeerCartaActual()
+        {
+            if (_cartas == null || _indiceCarta >= _cartas.Length) return;
+            CartaEcologica c = _cartas[_indiceCarta];
+            HablarYTraducirSeccion(c.claveAudioCarta, c.sufijoSenas, "Carta " + (_indiceCarta + 1) + "/4", c.titulo + ": ¿cuida o daña la selva?");
+        }
+
+        private void MostrarCartaActual(bool anunciarConVoz)
         {
             if (_cartas == null || _indiceCarta >= _cartas.Length || _cartaRect == null) return;
             CartaEcologica c = _cartas[_indiceCarta];
@@ -251,6 +247,11 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             _cartaRect.localScale = Vector3.one;
             if (_cartaImagen != null) _cartaImagen.sprite = c.sprite;
             if (_cartaTitulo != null) _cartaTitulo.text = c.titulo;
+
+            if (anunciarConVoz)
+            {
+                LeerCartaActual();
+            }
         }
 
         private void Update()
@@ -261,7 +262,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             {
                 RectTransform a = _arbolesCrecidos[i];
                 if (a == null || a.localScale.x < 0.65f) continue;
-                a.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * 2.5f + i * 1.2f) * 2.1f);
+                a.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * 2.4f + i * 1.2f) * 1.8f);
             }
         }
 
@@ -277,30 +278,27 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 return;
             }
 
-            // Clasificación incorrecta: sacudir carta y explicar con voz amable
             StartCoroutine(SacudirCarta());
             if (_bannerTexto != null) _bannerTexto.text = actual.explicacionError;
-            ReportarError(actual.indiceAudioRelacionado, actual.explicacionError);
+            HablarYTraducirSeccion(actual.claveAudioError, "error", "Vuelve a pensar", actual.explicacionError);
         }
 
         private IEnumerator AnimarAciertoYCrecerArbol(bool haciaDerecha, int idxArbol)
         {
-            // Volar la carta hacia el botón verde o rojo
             Vector2 inicio = _cartaRect.anchoredPosition;
-            Vector2 destino = _origenCarta + new Vector2(haciaDerecha ? 260f : -260f, 20f);
-            float dur = PanelConfiguracionAccesibilidad.MovimientoReducidoActivo ? 0.12f : 0.28f;
+            Vector2 destino = _origenCarta + new Vector2(haciaDerecha ? 240f : -240f, 16f);
+            float dur = PanelConfiguracionAccesibilidad.MovimientoReducidoActivo ? 0.12f : 0.26f;
             float t = 0f;
             while (t < dur)
             {
                 t += Time.unscaledDeltaTime;
                 float u = Mathf.Clamp01(t / dur);
                 _cartaRect.anchoredPosition = Vector2.Lerp(inicio, destino, u);
-                _cartaRect.localScale = Vector3.one * Mathf.Lerp(1f, 0.35f, u);
-                _cartaRect.localEulerAngles = new Vector3(0f, 0f, (haciaDerecha ? -18f : 18f) * u);
+                _cartaRect.localScale = Vector3.one * Mathf.Lerp(1f, 0.38f, u);
+                _cartaRect.localEulerAngles = new Vector3(0f, 0f, (haciaDerecha ? -14f : 14f) * u);
                 yield return null;
             }
 
-            // ¡Hacer brotar un árbol amazónico real en el claro!
             StartCoroutine(HacerBrotarArbol(idxArbol));
             _indiceCarta++;
             ActualizarContador();
@@ -314,15 +312,15 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 if (_bannerTexto != null) _bannerTexto.text = "¡Bosque lleno de vida! Clasificaste todas las acciones y crecieron 4 árboles";
 
                 if (_presenterArboles != null) _presenterArboles.MarcarArbolesSembradosEnVivo(true);
-                yield return new WaitForSecondsRealtime(PanelConfiguracionAccesibilidad.MovimientoReducidoActivo ? 0.25f : 0.95f);
-                if (Efectos != null && _tablero != null) Efectos.LanzarDestellos(_tablero, Vector2.zero, new Color(1f, 0.90f, 0.25f, 1f), 20);
+                yield return new WaitForSecondsRealtime(PanelConfiguracionAccesibilidad.MovimientoReducidoActivo ? 0.25f : 0.90f);
+                if (Efectos != null && _tablero != null) Efectos.LanzarDestellos(_tablero, Vector2.zero, new Color(1f, 0.90f, 0.25f, 1f), 18);
                 yield return new WaitForSecondsRealtime(0.4f);
                 CompletarReto(Configuracion.IndiceCorrecto);
                 yield break;
             }
 
             if (_bannerTexto != null) _bannerTexto.text = "¡Muy bien! Creció un árbol nuevo. Ahora clasifica la siguiente acción:";
-            MostrarCartaActual();
+            MostrarCartaActual(anunciarConVoz: true);
             _transicionando = false;
         }
 
@@ -338,7 +336,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             rt.anchorMax = POSICIONES_ARBOL[idx];
             rt.pivot = new Vector2(0.5f, 0.08f);
             rt.anchoredPosition = Vector2.zero;
-            rt.sizeDelta = new Vector2(246f, 268f);
+            rt.sizeDelta = new Vector2(236f, 256f);
             rt.localScale = Vector3.zero;
 
             Image img = go.GetComponent<Image>();
@@ -347,7 +345,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             img.raycastTarget = false;
             _arbolesCrecidos[idx] = rt;
 
-            if (Efectos != null) Efectos.LanzarDestellos(rt, new Vector2(0f, 95f), VerdeBrillo, 12);
+            if (Efectos != null) Efectos.LanzarDestellos(rt, new Vector2(0f, 90f), VerdeBrillo, 12);
 
             float escFinal = ESCALAS_ARBOL[idx];
             if (PanelConfiguracionAccesibilidad.MovimientoReducidoActivo)
@@ -356,7 +354,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 yield break;
             }
 
-            const float dur = 0.62f;
+            const float dur = 0.60f;
             float t = 0f;
             while (t < dur)
             {
@@ -379,10 +377,10 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             }
 
             float t = 0f;
-            while (t < 0.28f)
+            while (t < 0.25f)
             {
                 t += Time.unscaledDeltaTime;
-                float dx = Mathf.Sin(t * 46f) * 16f * (1f - t / 0.28f);
+                float dx = Mathf.Sin(t * 45f) * 14f * (1f - t / 0.25f);
                 _cartaRect.anchoredPosition = _origenCarta + new Vector2(dx, 0f);
                 yield return null;
             }
@@ -405,48 +403,53 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             }
         }
 
-        private sealed class DeslizadorCarta : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+        private sealed class DeslizadorCarta : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
         {
             private RectTransform _rect;
             private Vector2 _origen;
             private System.Func<bool> _permitido;
             private System.Action<bool> _alDecidir;
+            private System.Action _alTocar;
             private float _inicioX;
+            private bool _arrastro;
 
-            public void Inicializar(RectTransform rect, Vector2 origen, System.Func<bool> permitido, System.Action<bool> alDecidir)
+            public void Inicializar(RectTransform rect, Vector2 origen, System.Func<bool> permitido, System.Action<bool> alDecidir, System.Action alTocar)
             {
                 _rect = rect;
                 _origen = origen;
                 _permitido = permitido;
                 _alDecidir = alDecidir;
+                _alTocar = alTocar;
             }
 
-            public void OnBeginDrag(PointerEventData eventData)
+            public void OnPointerClick(PointerEventData e)
+            {
+                if (_arrastro) return;
+                _alTocar?.Invoke();
+            }
+
+            public void OnBeginDrag(PointerEventData e)
             {
                 if (_permitido == null || !_permitido()) return;
-                _inicioX = eventData.position.x;
+                _arrastro = true;
+                _inicioX = e.position.x;
             }
 
-            public void OnDrag(PointerEventData eventData)
+            public void OnDrag(PointerEventData e)
             {
                 if (_rect == null || _permitido == null || !_permitido()) return;
-                float dx = Mathf.Clamp((eventData.position.x - _inicioX) * 1.15f, -240f, 240f);
+                float dx = Mathf.Clamp((e.position.x - _inicioX) * 1.15f, -230f, 230f);
                 _rect.anchoredPosition = _origen + new Vector2(dx, 0f);
-                _rect.localEulerAngles = new Vector3(0f, 0f, -dx * 0.055f);
+                _rect.localEulerAngles = new Vector3(0f, 0f, -dx * 0.05f);
             }
 
-            public void OnEndDrag(PointerEventData eventData)
+            public void OnEndDrag(PointerEventData e)
             {
-                if (_rect == null || _permitido == null || !_permitido()) return;
+                if (_rect == null || _permitido == null || !_permitido()) { _arrastro = false; return; }
                 float dx = _rect.anchoredPosition.x - _origen.x;
-                if (dx >= 90f)
-                {
-                    _alDecidir?.Invoke(true);
-                }
-                else if (dx <= -90f)
-                {
-                    _alDecidir?.Invoke(false);
-                }
+                _arrastro = false;
+                if (dx >= 85f) _alDecidir?.Invoke(true);
+                else if (dx <= -85f) _alDecidir?.Invoke(false);
                 else
                 {
                     _rect.anchoredPosition = _origen;
