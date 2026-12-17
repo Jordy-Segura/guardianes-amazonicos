@@ -276,7 +276,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             Transform relTr = rt.Find("Relleno");
             fondoRelleno = relTr != null ? relTr.GetComponent<RoundedRectangleGraphic>() : gExt;
 
-            GameObject haloGo = new GameObject("Halo", typeof(RectTransform), typeof(RoundedRectangleGraphic));
+            GameObject haloGo = new GameObject("Halo", typeof(RectTransform), typeof(CanvasRenderer), typeof(RoundedRectangleGraphic));
             haloGo.transform.SetParent(rt, false);
             haloGo.transform.SetAsFirstSibling();
             RectTransform hrt = haloGo.transform as RectTransform;

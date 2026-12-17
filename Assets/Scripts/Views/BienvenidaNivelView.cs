@@ -253,29 +253,47 @@ namespace GuardianesAmazonicos.Views
             {
                 if (hijo == null) continue;
                 string n = hijo.name;
-                if (n.IndexOf("Fondo", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    n.IndexOf("Cabecera", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                if (n.IndexOf("Cabecera", StringComparison.OrdinalIgnoreCase) >= 0 ||
                     n.IndexOf("EfectosAmbiente", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
                     continue;
                 }
 
-                if (_animacionPersonaje != null && hijo == _animacionPersonaje.transform) continue;
-                if (n.IndexOf("Personaje", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    n.IndexOf("Guardian", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    n.IndexOf("Explorador", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    n.IndexOf("Mono", StringComparison.OrdinalIgnoreCase) >= 0)
+                // Si el hijo es el contenedor "Bienvenida", recorrer sus hijos para NO mover nunca FondoBienvenida
+                if (string.Equals(n, "Bienvenida", StringComparison.OrdinalIgnoreCase))
                 {
-                    hijo.gameObject.SetActive(!desplazar);
+                    foreach (Transform sub in hijo)
+                    {
+                        ProcesarElementoBienvenidaParaSenas(sub, desplazar);
+                    }
                     continue;
                 }
 
-                RectTransform rt = hijo as RectTransform;
-                if (rt == null) continue;
-                if (!_posicionesOriginales.ContainsKey(rt)) _posicionesOriginales[rt] = rt.anchoredPosition;
-                Vector2 origen = _posicionesOriginales[rt];
-                rt.anchoredPosition = desplazar ? new Vector2(origen.x + 315f, origen.y) : origen;
+                ProcesarElementoBienvenidaParaSenas(hijo, desplazar);
             }
+        }
+
+        private void ProcesarElementoBienvenidaParaSenas(Transform elemento, bool desplazar)
+        {
+            if (elemento == null) return;
+            string n = elemento.name;
+            if (n.IndexOf("Fondo", StringComparison.OrdinalIgnoreCase) >= 0) return;
+
+            if ((_animacionPersonaje != null && elemento == _animacionPersonaje.transform) ||
+                n.IndexOf("Personaje", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                n.IndexOf("Guardian", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                n.IndexOf("Explorador", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                n.IndexOf("Mono", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                elemento.gameObject.SetActive(!desplazar);
+                return;
+            }
+
+            RectTransform rt = elemento as RectTransform;
+            if (rt == null) return;
+            if (!_posicionesOriginales.ContainsKey(rt)) _posicionesOriginales[rt] = rt.anchoredPosition;
+            Vector2 origen = _posicionesOriginales[rt];
+            rt.anchoredPosition = desplazar ? new Vector2(origen.x + 305f, origen.y) : origen;
         }
 
         public void ReproducirVideoSenas()

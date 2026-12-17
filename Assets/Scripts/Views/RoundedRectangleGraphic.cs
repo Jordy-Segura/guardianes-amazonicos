@@ -3,6 +3,7 @@ using UnityEngine.UI;
 
 namespace GuardianesAmazonicos.Views
 {
+    [RequireComponent(typeof(CanvasRenderer))]
     [AddComponentMenu("UI/Guardianes/Rounded Rectangle Graphic")]
     public sealed class RoundedRectangleGraphic : MaskableGraphic
     {
@@ -33,7 +34,7 @@ namespace GuardianesAmazonicos.Views
             float radio = 22f,
             float grosorBorde = 5f)
         {
-            GameObject extGo = new GameObject(nombre, typeof(RectTransform), typeof(RoundedRectangleGraphic));
+            GameObject extGo = new GameObject(nombre, typeof(RectTransform), typeof(CanvasRenderer), typeof(RoundedRectangleGraphic));
             extGo.transform.SetParent(padre, false);
             RectTransform extRt = extGo.transform as RectTransform;
             extRt.anchorMin = new Vector2(0f, 1f);
@@ -47,7 +48,7 @@ namespace GuardianesAmazonicos.Views
             gBorde.RadioEsquina = radio;
             gBorde.raycastTarget = false;
 
-            GameObject intGo = new GameObject("Relleno", typeof(RectTransform), typeof(RoundedRectangleGraphic));
+            GameObject intGo = new GameObject("Relleno", typeof(RectTransform), typeof(CanvasRenderer), typeof(RoundedRectangleGraphic));
             intGo.transform.SetParent(extRt, false);
             RectTransform intRt = intGo.transform as RectTransform;
             intRt.anchorMin = Vector2.zero;
