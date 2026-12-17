@@ -16,7 +16,7 @@ MonoBehaviour:
   _numeroEscena: 6
   _totalEscenas: 12
   _tituloNivel: "Nivel 2 \u2022 Cuido los animales"
-  _siguienteEscena: Escena08_HU19_AnimalEscondido
+  _siguienteEscena: Escena07_HU17_NecesidadesVitales
   _pregunta: "Observa la escena. \xBFQu\xE9 acci\xF3n ayuda a cuidar la selva cuando encuentras basura?"
   _opciones:
   - Recogerla y ponerla en su lugar
@@ -86,14 +86,14 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 460d555543aa3189e1339c6bf10de6a6, type: 3}
   - {fileID: 21300000, guid: ebb05fd8c773ec88d78b5e433069c07f, type: 3}
   - {fileID: 21300000, guid: b0eca3a47b2994172294ce52a6a4f4c0, type: 3}
-  _audioLectura: {fileID: 0}
-  _audioPista: {fileID: 0}
+  _audioLectura: {fileID: 8300000, guid: c569371f1c05f09355361e677b5d2b8a, type: 3}
+  _audioPista: {fileID: 8300000, guid: 8ef38011142956014d8751cfa7e659f4, type: 3}
   _audioCorrecciones:
   - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  _audioFelicitacion: {fileID: 0}
-  _videoSenas: senas_nivel_02_pregunta_01.mp4
+  - {fileID: 8300000, guid: 6a0feb9d04ed6af8bc9d0b8bf2f1a669, type: 3}
+  - {fileID: 8300000, guid: 258da02dd5f84ede632157f2477b3566, type: 3}
+  _audioFelicitacion: {fileID: 8300000, guid: 374371dada3edee8d9947ace9fc4ed1a, type: 3}
+  _videoSenas: senas_nivel_02_pregunta_06.mp4
   _mostrarBienvenida: 0
   _bienvenidaEtiquetaNivel: 
   _bienvenidaNombreNivel: 
@@ -120,8 +120,12 @@ MonoBehaviour:
   indiceCorrecto: 0
   pistaIncorrecta: "Elige la acci\xF3n que deja la selva limpia y segura."
   mensajeCorrecto: "\xA1Excelente! Cuidaste la selva y sus animales."
-  pronunciaciones: []
-  siguienteEscena: Escena08_HU19_AnimalEscondido
+  pronunciaciones:
+  - {fileID: 8300000, guid: ade690eaecc30caeb27e3a9f4d12c507, type: 3}
+  - {fileID: 8300000, guid: 6ecbdf65aa838904f468cce2e8c0e7f9, type: 3}
+  - {fileID: 8300000, guid: 73fee23def18ada95aecf444efdfb263, type: 3}
+
+  siguienteEscena: Escena07_HU17_NecesidadesVitales
   textoContinuar: SIGUIENTE RETO
   fondo: {fileID: 21300000, guid: d84eb283f1f0456bfce04484df0c7bd9, type: 3}
   imagenEscena: {fileID: 21300000, guid: 2999d199e58f48348869005c2e815d0e, type: 3}

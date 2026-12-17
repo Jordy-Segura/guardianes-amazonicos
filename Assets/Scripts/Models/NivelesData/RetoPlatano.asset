@@ -17,7 +17,7 @@ MonoBehaviour:
   _totalEscenas: 12
   _tituloNivel: "Nivel 1 \u2022 Conozco la selva"
   _siguienteEscena: Escena10_HU10_Loro
-  _pregunta: "Observa la selva. \xBFCu\xE1l de estos frutos es el pl\xE1tano?"
+  _pregunta: "\xA1Hora de cosechar! Mueve la canasta y atrapa 4 pl\xE1tanos amarillos que caen de la selva."
   _opciones:
   - Heliconia
   - Cacao
@@ -106,7 +106,7 @@ MonoBehaviour:
   numeroEscena: 9
   titulo: "Nivel 1 \u2022 Conozco la selva"
   textoProgreso: 9 de 12
-  pregunta: "Observa la selva. \xBFCu\xE1l de estos frutos es el pl\xE1tano?"
+  pregunta: "\xA1Hora de cosechar! Mueve la canasta y atrapa 4 pl\xE1tanos amarillos que caen de la selva."
   instruccion: 
   opciones:
   - Heliconia

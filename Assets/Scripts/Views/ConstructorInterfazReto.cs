@@ -23,15 +23,33 @@ namespace GuardianesAmazonicos.Views
         {
             if (tarjetas == null) return;
             bool cuatroTarjetas = tarjetas.Length == 4;
+            bool mostrarTextoOpciones = configuracion != null && configuracion.Nivel >= 2;
 
             for (int i = 0; i < tarjetas.Length; i++)
             {
                 RetoSeleccionView.TarjetaRespuestaVista tarjeta = tarjetas[i];
                 if (tarjeta == null) continue;
 
-                if (tarjeta.nombre != null && tarjeta.nombre.gameObject.activeSelf)
+                if (tarjeta.nombre != null)
                 {
-                    tarjeta.nombre.gameObject.SetActive(false);
+                    if (mostrarTextoOpciones && configuracion.Opciones != null && i < configuracion.Opciones.Length &&
+                        !string.IsNullOrWhiteSpace(configuracion.Opciones[i]))
+                    {
+                        tarjeta.nombre.text = configuracion.Opciones[i];
+                        tarjeta.nombre.gameObject.SetActive(true);
+                        RectTransform rectNombre = tarjeta.nombre.rectTransform;
+                        ConfigurarRectTopLeft(rectNombre, new Vector2(12f, -228f), new Vector2(232f, 68f));
+                        tarjeta.nombre.fontSize = 22f;
+                        tarjeta.nombre.fontSizeMin = 15f;
+                        tarjeta.nombre.fontSizeMax = 22f;
+                        tarjeta.nombre.enableAutoSizing = true;
+                        tarjeta.nombre.textWrappingMode = TextWrappingModes.Normal;
+                        tarjeta.nombre.alignment = TextAlignmentOptions.Center;
+                    }
+                    else if (!mostrarTextoOpciones && tarjeta.nombre.gameObject.activeSelf)
+                    {
+                        tarjeta.nombre.gameObject.SetActive(false);
+                    }
                 }
 
                 if (!cuatroTarjetas && tarjeta.boton != null &&
@@ -51,7 +69,9 @@ namespace GuardianesAmazonicos.Views
 
                 RectTransform rect = tarjeta.ilustracion.rectTransform;
                 if (rect.parent != null && rect.parent.name == "RecorteIlustracionRedondeado") continue;
-                ConfigurarRectTopLeft(rect, new Vector2(20f, -28f), new Vector2(216f, 250f));
+                Vector2 posImg = mostrarTextoOpciones ? new Vector2(28f, -18f) : new Vector2(20f, -28f);
+                Vector2 tamImg = mostrarTextoOpciones ? new Vector2(200f, 204f) : new Vector2(216f, 250f);
+                ConfigurarRectTopLeft(rect, posImg, tamImg);
                 tarjeta.ilustracion.preserveAspect = true;
             }
         }
@@ -61,9 +81,8 @@ namespace GuardianesAmazonicos.Views
             RetoSeleccionView.ReferenciasActividad referencias,
             TMP_FontAsset fuentePreferida)
         {
-            TMP_FontAsset fuente = fuentePreferida != null
-                ? fuentePreferida
-                : (referencias.textoProgreso != null ? referencias.textoProgreso.font : null);
+            TMP_FontAsset fuente = EstiloInterfazJuego.ResolverFuenteOficial(
+                fuentePreferida != null ? fuentePreferida : (referencias.textoProgreso != null ? referencias.textoProgreso.font : null));
 
             if (referencias.botonRegresar != null && !referencias.botonRegresar.gameObject.activeSelf)
             {
@@ -125,16 +144,20 @@ namespace GuardianesAmazonicos.Views
                     ConfigurarTexto(texto, 36f, 21.6f, null);
                     break;
                 case "TextoPregunta":
-                    ConfigurarTexto(texto, 40f, 24f, TINTA);
+                    ConfigurarTexto(texto, 38f, 20f, TINTA);
+                    texto.textWrappingMode = TextWrappingModes.Normal;
                     break;
                 case "TextoCorreccion":
-                    ConfigurarTexto(texto, 36f, 21.6f, ROJO_FALLO);
+                    ConfigurarTexto(texto, 34f, 19f, ROJO_FALLO);
+                    texto.textWrappingMode = TextWrappingModes.Normal;
                     break;
                 case "TextoFelicitacion":
-                    ConfigurarTexto(texto, 52f, 31.2f, TINTA_BLANCA);
+                    ConfigurarTexto(texto, 46f, 22f, TINTA_BLANCA);
+                    texto.textWrappingMode = TextWrappingModes.Normal;
                     break;
                 case "TextoPista":
-                    ConfigurarTexto(texto, 40f, 24f, VERDE_PISTA);
+                    ConfigurarTexto(texto, 38f, 20f, VERDE_PISTA);
+                    texto.textWrappingMode = TextWrappingModes.Normal;
                     break;
             }
         }

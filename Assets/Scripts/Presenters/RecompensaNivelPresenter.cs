@@ -30,7 +30,7 @@ namespace GuardianesAmazonicos.Presenters
         [SerializeField] private Button _botonContinuar;
         [SerializeField] private AnimacionEntradaUI _animacionRecompensa;
 
-        private IProgresoRepository _repositorio;
+        private ServicioProgresoAventura _servicioProgreso;
 
         private void Awake()
         {
@@ -41,7 +41,7 @@ namespace GuardianesAmazonicos.Presenters
                 return;
             }
 
-            _repositorio = new JsonProgresoRepository();
+            _servicioProgreso = new ServicioProgresoAventura(null, nameof(RecompensaNivelPresenter));
         }
 
         private void OnEnable()
@@ -94,26 +94,17 @@ namespace GuardianesAmazonicos.Presenters
             if (_panelRecompensa != null) _panelRecompensa.SetActive(true);
             if (_animacionRecompensa != null) _animacionRecompensa.Reproducir(true);
 
+            if (RetoSeleccionView.ModoLecturaActivo)
+            {
+                _vista.ReproducirAudioActualSinAlternar();
+            }
+
             Enfocar(_botonContinuar);
         }
 
         private void GuardarNivelCompletado()
         {
-            try
-            {
-                ProgresoEstudianteData progreso = _repositorio.Cargar();
-                progreso.ProgresoNivel2 = Math.Max(progreso.ProgresoNivel2, ESCENA_RECOMPENSA);
-                progreso.Nivel2Completado = true;
-                _repositorio.Guardar(progreso);
-            }
-            catch (IOException excepcion)
-            {
-                Debug.LogError("RecompensaNivelPresenter: no se pudo guardar el nivel completado. " + excepcion.Message, this);
-            }
-            catch (UnauthorizedAccessException excepcion)
-            {
-                Debug.LogError("RecompensaNivelPresenter: no hay permisos para guardar el nivel completado. " + excepcion.Message, this);
-            }
+            _servicioProgreso.RegistrarRecompensaNivel2(ESCENA_RECOMPENSA, this);
         }
 
         private void Continuar()

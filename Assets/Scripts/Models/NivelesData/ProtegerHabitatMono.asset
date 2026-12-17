@@ -17,7 +17,7 @@ MonoBehaviour:
   _totalEscenas: 12
   _tituloNivel: "Nivel 2 \u2022 Cuido los animales"
   _siguienteEscena: Escena02_HU14_HogarGuacamayo
-  _pregunta: "\xBFQu\xE9 acci\xF3n ayuda a proteger el hogar del Mono Curioso?"
+  _pregunta: "\xA1Misi\xF3n rescate! Recicla la basura, toca 3 veces el hacha para detenerla y riega el brote."
   _opciones:
   - Tirar basura
   - Cuidar el bosque
@@ -114,7 +114,7 @@ MonoBehaviour:
   numeroEscena: 1
   titulo: "Nivel 2 \u2022 Cuido los animales"
   textoProgreso: 1 de 12
-  pregunta: "\xBFQu\xE9 acci\xF3n ayuda a proteger el hogar del Mono Curioso?"
+  pregunta: "\xA1Misi\xF3n rescate! Recicla la basura, toca 3 veces el hacha para detenerla y riega el brote."
   instruccion: 
   opciones:
   - Tirar basura
@@ -128,7 +128,11 @@ MonoBehaviour:
   indiceCorrecto: 1
   pistaIncorrecta: "Piensa en lo que necesita el mono para vivir: \xE1rboles sanos y un bosque limpio."
   mensajeCorrecto: "\xA1Lo lograste! Cuidar el bosque protege su hogar."
-  pronunciaciones: []
+  pronunciaciones:
+  - {fileID: 8300000, guid: b5987dd288a14c72a0cc9658124fb08b, type: 3}
+  - {fileID: 8300000, guid: 9f939e838a6e3a92dc648d4cd9a8a38b, type: 3}
+  - {fileID: 8300000, guid: 6457ce5e117aa8d46f5db60b8f12ac2f, type: 3}
+
   siguienteEscena: Escena02_HU14_HogarGuacamayo
   textoContinuar: SIGUIENTE RETO
   fondo: {fileID: 21300000, guid: d84eb283f1f0456bfce04484df0c7bd9, type: 3}

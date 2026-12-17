@@ -1,12 +1,14 @@
+using System;
+using GuardianesAmazonicos.Views;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace GuardianesAmazonicos.Presenters
 {
     /// <summary>
-    /// Navegación común de la cabecera (Regresar, Avanzar, Inicio) y de los botones
-    /// Comenzar/Siguiente. Usa el orden de Build Profiles para no depender de escenas
-    /// que todavía no existen.
+    /// Navegación centralizada para los niveles 1 y 2 (Regresar, Avanzar, Inicio y
+    /// Siguiente). Garantiza detener la voz activa antes de cambiar de escena y evita
+    /// recargas accidentales o saltos fuera del índice de Build Profiles.
     /// </summary>
     public static class NavegacionNiveles
     {
@@ -17,7 +19,7 @@ namespace GuardianesAmazonicos.Presenters
 
         public static bool HaySiguiente(string nombreEscena)
         {
-            if (!string.IsNullOrWhiteSpace(nombreEscena) && Application.CanStreamedLevelBeLoaded(nombreEscena))
+            if (EsEscenaDestinoValida(nombreEscena))
             {
                 return true;
             }
@@ -28,8 +30,9 @@ namespace GuardianesAmazonicos.Presenters
 
         public static bool CargarSiguiente(string nombreEscena)
         {
-            if (!string.IsNullOrWhiteSpace(nombreEscena) && Application.CanStreamedLevelBeLoaded(nombreEscena))
+            if (EsEscenaDestinoValida(nombreEscena))
             {
+                ControladorAudioReto.DetenerVozGlobal();
                 SceneManager.LoadScene(nombreEscena);
                 return true;
             }
@@ -40,6 +43,7 @@ namespace GuardianesAmazonicos.Presenters
                 return false;
             }
 
+            ControladorAudioReto.DetenerVozGlobal();
             SceneManager.LoadScene(siguiente);
             return true;
         }
@@ -52,16 +56,29 @@ namespace GuardianesAmazonicos.Presenters
                 return false;
             }
 
+            ControladorAudioReto.DetenerVozGlobal();
             SceneManager.LoadScene(anterior);
             return true;
         }
 
         public static void CargarInicio()
         {
-            if (SceneManager.sceneCountInBuildSettings > 0)
+            if (SceneManager.sceneCountInBuildSettings <= 0) return;
+            if (SceneManager.GetActiveScene().buildIndex == 0) return;
+
+            ControladorAudioReto.DetenerVozGlobal();
+            SceneManager.LoadScene(0);
+        }
+
+        private static bool EsEscenaDestinoValida(string nombreEscena)
+        {
+            if (string.IsNullOrWhiteSpace(nombreEscena)) return false;
+            if (string.Equals(SceneManager.GetActiveScene().name, nombreEscena, StringComparison.OrdinalIgnoreCase))
             {
-                SceneManager.LoadScene(0);
+                return false;
             }
+
+            return Application.CanStreamedLevelBeLoaded(nombreEscena);
         }
     }
 }
