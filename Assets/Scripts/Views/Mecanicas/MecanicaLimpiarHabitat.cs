@@ -41,10 +41,9 @@ namespace GuardianesAmazonicos.Views.Mecanicas
 
         protected override void ConstruirMecanica()
         {
-            // Bosque del mono en proporción 16:9 exacta (908x498 interior dentro de 950x534) -> cero huecos ni descuadres
+            // Bosque del mono en proporción 16:9 exacta dentro de la máscara redondeada ImagenPrincipal
             RedimensionarMarcoYEscena(new Vector2(856f, -158f), new Vector2(950f, 534f), marcoBloqueaRaycast: false);
-            _tablero = Vista.ObtenerMarcoEscena();
-            if (_tablero == null) _tablero = Vista.ObtenerMarcoContenedor();
+            _tablero = ObtenerTableroEscena();
             if (_tablero == null) return;
 
             // Misión 1: Basura sobre la vegetación baja izquierda (bien dentro del encuadre)
@@ -76,11 +75,11 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             GameObject go = new GameObject("MisionBasura", typeof(RectTransform), typeof(Image));
             go.transform.SetParent(_tablero, false);
             RectTransform rt = go.transform as RectTransform;
-            rt.anchorMin = new Vector2(0.28f, 0.17f);
-            rt.anchorMax = new Vector2(0.28f, 0.17f);
+            rt.anchorMin = new Vector2(0.28f, 0.22f);
+            rt.anchorMax = new Vector2(0.28f, 0.22f);
             rt.pivot = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = Vector2.zero;
-            rt.sizeDelta = new Vector2(118f, 118f);
+            rt.sizeDelta = new Vector2(114f, 114f);
 
             GameObject haloGo = new GameObject("Halo", typeof(RectTransform), typeof(Image));
             haloGo.transform.SetParent(rt, false);
@@ -163,11 +162,11 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             GameObject go = new GameObject("MisionBrote", typeof(RectTransform), typeof(Image), typeof(Button));
             go.transform.SetParent(_tablero, false);
             RectTransform rt = go.transform as RectTransform;
-            rt.anchorMin = new Vector2(0.80f, 0.16f);
-            rt.anchorMax = new Vector2(0.80f, 0.16f);
+            rt.anchorMin = new Vector2(0.80f, 0.21f);
+            rt.anchorMax = new Vector2(0.80f, 0.21f);
             rt.pivot = new Vector2(0.5f, 0.12f);
             rt.anchoredPosition = Vector2.zero;
-            rt.sizeDelta = new Vector2(124f, 124f);
+            rt.sizeDelta = new Vector2(120f, 120f);
 
             _imagenBrote = go.GetComponent<Image>();
             _imagenBrote.sprite = CargarProp("prop_brote_semilla");
@@ -475,7 +474,8 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             }
             else
             {
-                HablarYTraducirSeccion(claveAudio, null, "Misión " + _misionesCompletadas + "/3", mensaje);
+                string sufSenas = indiceMision == 0 ? "basura_ok" : (indiceMision == 1 ? "hacha_ok" : "brote_ok");
+                HablarYTraducirSeccion(claveAudio, sufSenas, "Misión " + _misionesCompletadas + "/3", mensaje);
             }
         }
 

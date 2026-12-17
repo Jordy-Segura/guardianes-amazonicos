@@ -102,6 +102,10 @@ namespace GuardianesAmazonicos.Views
         private bool _construidaDinamica;
         private GameObject _panelConfiguracion;
         private PanelSenasLateral _panelSenasLateral;
+        private Coroutine _reaccionBreveMecanica;
+        private bool _modalesDesplazadosPorSenas;
+        private readonly System.Collections.Generic.Dictionary<RectTransform, Vector2> _posicionesOriginalesModales =
+            new System.Collections.Generic.Dictionary<RectTransform, Vector2>();
 
         public event Action OnComenzarSolicitado;
         public event Action<int> OnTarjetaSeleccionada;
@@ -350,11 +354,61 @@ namespace GuardianesAmazonicos.Views
             }
         }
 
-        /// <summary>Devuelve el RectTransform del marco de escena principal para animaciones contextuales.</summary>
+        /// <summary>Devuelve el RectTransform del marco de escena principal (EscenaPregunta).</summary>
         public RectTransform ObtenerMarcoEscena()
         {
             Image img = BuscarImagenEscena();
             return img != null ? img.rectTransform : null;
+        }
+
+        /// <summary>Devuelve el contenedor con Mask y esquinas redondeadas (ImagenPrincipal) que envuelve la fotografía.</summary>
+        public RectTransform ObtenerMascaraEscena()
+        {
+            Transform raiz = _ref.capaActividad != null ? _ref.capaActividad.transform : transform;
+            foreach (Transform t in raiz.GetComponentsInChildren<Transform>(true))
+            {
+                if (t != null && t.name == "ImagenPrincipal") return t as RectTransform;
+            }
+            return ObtenerMarcoEscena();
+        }
+
+        /// <summary>
+        /// Muestra la reacción visual del personaje guía (cara preocupada, animación amable y globo
+        /// de corrección) ante un error dentro de una mecánica interactiva sin bloquear el juego.
+        /// </summary>
+        public void MostrarReaccionErrorMecanica(string explicacion, float duracion = 3.0f)
+        {
+            if (_reaccionBreveMecanica != null) StopCoroutine(_reaccionBreveMecanica);
+            if (!Application.isPlaying) return;
+            _reaccionBreveMecanica = StartCoroutine(RutinaReaccionErrorBreve(explicacion, duracion));
+        }
+
+        private IEnumerator RutinaReaccionErrorBreve(string explicacion, float duracion)
+        {
+            bool senasTapandoIzq = _panelSenasLateral != null && _panelSenasLateral.EstaVisible;
+            if (!senasTapandoIzq)
+            {
+                ControladorAudioReto.Activar(_ref.globoPregunta, false);
+                ControladorAudioReto.Activar(_ref.globoCorreccion, true);
+                if (_ref.textoCorreccion != null && !string.IsNullOrWhiteSpace(explicacion))
+                {
+                    _ref.textoCorreccion.text = explicacion;
+                }
+                MostrarPersonajeGuiaIncorrecto();
+            }
+
+            yield return new WaitForSecondsRealtime(duracion);
+
+            if (!EstadoCorrectoVisible && !PistaVisible)
+            {
+                bool sigueSenas = _panelSenasLateral != null && _panelSenasLateral.EstaVisible;
+                ControladorAudioReto.Activar(_ref.globoCorreccion, false);
+                ControladorAudioReto.Activar(_ref.globoPregunta, !sigueSenas);
+                if (!sigueSenas) MostrarPersonajeGuiaNormal();
+                else _enEstadoIncorrecto = false;
+            }
+
+            _reaccionBreveMecanica = null;
         }
 
         /// <summary>Devuelve el RectTransform del marco exterior (MarcoImagen) que envuelve la escena.</summary>
@@ -417,14 +471,20 @@ namespace GuardianesAmazonicos.Views
         private Image BuscarImagenEscena()
         {
             Transform raiz = _ref.capaActividad != null ? _ref.capaActividad.transform : transform;
+            // En las escenas del proyecto, la foto real se llama EscenaPregunta (hija de ImagenPrincipal)
             foreach (Image img in raiz.GetComponentsInChildren<Image>(true))
             {
                 if (img == null) continue;
                 string nombre = img.gameObject.name;
-                if (nombre == "ImagenPrincipal" || nombre == "ImagenEscena" || nombre == "IlustracionEscena" || nombre == "FotoEscena")
+                if (nombre == "EscenaPregunta" || nombre == "ImagenEscena" || nombre == "IlustracionEscena" || nombre == "FotoEscena")
                 {
                     return img;
                 }
+            }
+
+            foreach (Image img in raiz.GetComponentsInChildren<Image>(true))
+            {
+                if (img != null && img.gameObject.name == "ImagenPrincipal") return img;
             }
 
             foreach (Transform t in raiz.GetComponentsInChildren<Transform>(true))
@@ -479,6 +539,7 @@ namespace GuardianesAmazonicos.Views
             if (!visible)
             {
                 if (_panelSenasLateral != null) _panelSenasLateral.Ocultar();
+                DesplazarModalesParaSenas(false);
                 ActualizarEstadoVisualSenas(false);
                 RestaurarPanelIzquierdoTrasSenas();
                 return;
@@ -491,6 +552,7 @@ namespace GuardianesAmazonicos.Views
             ControladorAudioReto.Activar(_ref.personajeGuia, false);
             ControladorAudioReto.Activar(_ref.globoPregunta, false);
             ControladorAudioReto.Activar(_ref.globoCorreccion, false);
+            DesplazarModalesParaSenas(true);
             BloquearCapaBase(false);
 
             string textoMostrar = !string.IsNullOrWhiteSpace(textoSeccion)
@@ -499,6 +561,56 @@ namespace GuardianesAmazonicos.Views
 
             _panelSenasLateral.Mostrar(archivoVideo, nombreSeccion, textoMostrar);
             ActualizarEstadoVisualSenas(true);
+        }
+
+        /// <summary>
+        /// Desplaza hacia la mitad derecha los paneles centrados (Pista, Bienvenida, Celebración)
+        /// cuando el recuadro lateral LSEC está activo para que jamás se superpongan ni corten texto.
+        /// </summary>
+        private void DesplazarModalesParaSenas(bool desplazar)
+        {
+            if (_modalesDesplazadosPorSenas == desplazar) return;
+            _modalesDesplazadosPorSenas = desplazar;
+
+            AjustarDesplazamientoContenedor(_ref.panelPista, desplazar, 340f);
+            AjustarDesplazamientoContenedor(_ref.estadoBienvenida, desplazar, 340f);
+            AjustarDesplazamientoContenedor(_ref.estadoCorrecto, desplazar, 310f);
+        }
+
+        private void AjustarDesplazamientoContenedor(GameObject modal, bool desplazar, float deltaX)
+        {
+            if (modal == null) return;
+            foreach (Transform hijo in modal.transform)
+            {
+                if (hijo == null) continue;
+                string n = hijo.name;
+                // No mover fondos de pantalla completa ni al personaje de bienvenida (a la izquierda se oculta)
+                if (n.IndexOf("Fondo", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    n.IndexOf("Resplandor", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    n.IndexOf("Sombra", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    continue;
+                }
+
+                if (n.IndexOf("Personaje", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    n.IndexOf("Guardian", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    n.IndexOf("Mono", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    n.IndexOf("Explorador", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    hijo.gameObject.SetActive(!desplazar);
+                    continue;
+                }
+
+                RectTransform rt = hijo as RectTransform;
+                if (rt == null) continue;
+                if (!_posicionesOriginalesModales.ContainsKey(rt))
+                {
+                    _posicionesOriginalesModales[rt] = rt.anchoredPosition;
+                }
+
+                Vector2 basePos = _posicionesOriginalesModales[rt];
+                rt.anchoredPosition = desplazar ? new Vector2(basePos.x + deltaX, basePos.y) : basePos;
+            }
         }
 
         /// <summary>

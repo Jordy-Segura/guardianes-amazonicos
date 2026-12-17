@@ -19,6 +19,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             public int indiceOpcion;
             public string nombre;
             public string claveAudioError;
+            public string sufijoSenasError;
             public Vector2 anchorMin;
             public Vector2 anchorMax;
             public bool esJaguar;
@@ -35,7 +36,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
         private TMP_Text _bannerTexto;
         private GameObject _panelSilabas;
         private TMP_Text[] _textosCasillas;
-        private Image[] _fondosCasillas;
+        private RoundedRectangleGraphic[] _fondosCasillas;
         private Button[] _botonesFichas;
         private int _pasoSilaba;
         private bool _lupaSiguiendoCursor;
@@ -44,11 +45,10 @@ namespace GuardianesAmazonicos.Views.Mecanicas
 
         protected override void ConstruirMecanica()
         {
-            // Marco y fotografía en relación 16:9 exacta para llenar el 100% del borde dorado sin huecos
+            // Marco, máscara (ImagenPrincipal) y foto (EscenaPregunta) en 16:9 exacto sin huecos
             RedimensionarMarcoYEscena(new Vector2(856f, -158f), new Vector2(960f, 540f), marcoBloqueaRaycast: false);
 
-            _tablero = Vista.ObtenerMarcoEscena();
-            if (_tablero == null) _tablero = Vista.ObtenerMarcoContenedor();
+            _tablero = ObtenerTableroEscena();
             if (_tablero == null) return;
 
             DetectorMovimientoLupa detector = _tablero.gameObject.GetComponent<DetectorMovimientoLupa>();
@@ -63,8 +63,9 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                     indiceOpcion = 0,
                     nombre = "Mono",
                     claveAudioError = "s05_es_mono",
-                    anchorMin = new Vector2(0.06f, 0.42f),
-                    anchorMax = new Vector2(0.33f, 0.88f),
+                    sufijoSenasError = "es_mono",
+                    anchorMin = new Vector2(0.08f, 0.44f),
+                    anchorMax = new Vector2(0.32f, 0.86f),
                     esJaguar = false
                 },
                 new ZonaAnimal
@@ -72,8 +73,9 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                     indiceOpcion = 1,
                     nombre = "Jaguar",
                     claveAudioError = null,
-                    anchorMin = new Vector2(0.35f, 0.14f),
-                    anchorMax = new Vector2(0.67f, 0.68f),
+                    sufijoSenasError = null,
+                    anchorMin = new Vector2(0.36f, 0.16f),
+                    anchorMax = new Vector2(0.66f, 0.66f),
                     esJaguar = true
                 },
                 new ZonaAnimal
@@ -81,8 +83,9 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                     indiceOpcion = 2,
                     nombre = "Guacamayo",
                     claveAudioError = "s05_es_guacamayo",
-                    anchorMin = new Vector2(0.71f, 0.25f),
-                    anchorMax = new Vector2(0.94f, 0.88f),
+                    sufijoSenasError = "es_guacamayo",
+                    anchorMin = new Vector2(0.72f, 0.28f),
+                    anchorMax = new Vector2(0.93f, 0.86f),
                     esJaguar = false
                 }
             };
@@ -102,13 +105,15 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 hit.color = new Color(1f, 1f, 1f, 0.004f);
                 hit.raycastTarget = true;
 
+                // Anillo discreto que aparece solo al seleccionar/acertar (la lupa es el indicador al explorar)
                 GameObject anilloGo = new GameObject("AnilloDeteccion", typeof(RectTransform), typeof(Image));
                 anilloGo.transform.SetParent(rt, false);
                 RectTransform art = anilloGo.transform as RectTransform;
-                art.anchorMin = new Vector2(0.06f, 0.06f);
-                art.anchorMax = new Vector2(0.94f, 0.94f);
-                art.offsetMin = Vector2.zero;
-                art.offsetMax = Vector2.zero;
+                art.anchorMin = new Vector2(0.5f, 0.5f);
+                art.anchorMax = new Vector2(0.5f, 0.5f);
+                art.pivot = new Vector2(0.5f, 0.5f);
+                art.anchoredPosition = Vector2.zero;
+                art.sizeDelta = new Vector2(146f, 146f);
                 Image imgAnillo = anilloGo.GetComponent<Image>();
                 imgAnillo.sprite = spriteAnillo;
                 imgAnillo.preserveAspect = true;
@@ -122,25 +127,34 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 HoverZona hover = go.AddComponent<HoverZona>();
                 hover.Inicializar(encima =>
                 {
-                    if (_jaguarEncontrado || imgAnillo == null) return;
-                    imgAnillo.color = encima
-                        ? new Color(1f, 0.92f, 0.25f, 0.82f)
-                        : new Color(1f, 0.92f, 0.30f, 0f);
+                    if (_jaguarEncontrado) return;
+                    if (encima && _lupaRect != null && rt != null)
+                    {
+                        // Alinear el centro del cristal de la lupa con el animal explorado
+                        _lupaSiguiendoCursor = true;
+                        _lupaRect.position = rt.position;
+                    }
+                    if (imgAnillo != null)
+                    {
+                        imgAnillo.color = encima
+                            ? new Color(1f, 0.92f, 0.25f, 0.62f)
+                            : new Color(1f, 0.92f, 0.30f, 0f);
+                    }
                 });
 
                 _zonas[i].rect = rt;
                 _zonas[i].anillo = imgAnillo;
             }
 
-            // Lupa de explorador dorada con cristal translúcido
+            // Lupa dorada recortada dentro de la máscara (centro del cristal en pivot 0.425, 0.612)
             GameObject lupaGo = new GameObject("LupaExplorador", typeof(RectTransform), typeof(Image));
             lupaGo.transform.SetParent(_tablero, false);
             _lupaRect = lupaGo.transform as RectTransform;
             _lupaRect.anchorMin = new Vector2(0.5f, 0.5f);
             _lupaRect.anchorMax = new Vector2(0.5f, 0.5f);
-            _lupaRect.pivot = new Vector2(0.39f, 0.61f);
-            _lupaRect.sizeDelta = new Vector2(182f, 182f);
-            _lupaRect.anchoredPosition = new Vector2(-110f, 30f);
+            _lupaRect.pivot = new Vector2(0.425f, 0.612f);
+            _lupaRect.sizeDelta = new Vector2(210f, 210f);
+            _lupaRect.anchoredPosition = new Vector2(-110f, 20f);
 
             Image imgLupa = lupaGo.GetComponent<Image>();
             imgLupa.sprite = CargarProp("prop_lupa_explorador");
@@ -201,9 +215,10 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             }
 
             if (zona.anillo != null) zona.anillo.color = new Color(0.92f, 0.28f, 0.22f, 0.88f);
+            if (_lupaRect != null && zona.rect != null) _lupaRect.position = zona.rect.position;
             string aviso = "Ese es el " + zona.nombre + ". Busca al felino amarillo con manchas oscuras.";
             if (_bannerTexto != null) _bannerTexto.text = aviso;
-            HablarYTraducirSeccion(zona.claveAudioError, "error", "Sigue buscando", aviso);
+            ReaccionarErrorSuave(aviso, zona.claveAudioError, zona.sufijoSenasError, "Sigue buscando");
         }
 
         private void ConstruirPanelSilabas()
@@ -212,11 +227,12 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             _panelSilabas = prt.gameObject;
 
             _textosCasillas = new TMP_Text[2];
-            _fondosCasillas = new Image[2];
+            _fondosCasillas = new RoundedRectangleGraphic[2];
             for (int i = 0; i < 2; i++)
             {
                 RectTransform slotRt = CrearPanelLimpio(prt, "CasillaSilaba_" + i, new Vector2(226f + i * 268f, -18f), new Vector2(240f, 82f), new Color(1f, 0.99f, 0.94f, 1f));
-                _fondosCasillas[i] = slotRt.GetComponent<Image>();
+                Transform relleno = slotRt.Find("Relleno");
+                _fondosCasillas[i] = relleno != null ? relleno.GetComponent<RoundedRectangleGraphic>() : slotRt.GetComponent<RoundedRectangleGraphic>();
 
                 GameObject tGo = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI));
                 tGo.transform.SetParent(slotRt, false);
@@ -262,10 +278,13 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             {
                 _textosCasillas[_pasoSilaba].text = silaba;
                 _textosCasillas[_pasoSilaba].color = VerdeSelva;
-                _fondosCasillas[_pasoSilaba].color = new Color(0.80f, 0.98f, 0.76f, 1f);
+                if (_fondosCasillas[_pasoSilaba] != null)
+                {
+                    _fondosCasillas[_pasoSilaba].color = new Color(0.82f, 0.98f, 0.78f, 1f);
+                }
                 _botonesFichas[indiceFicha].interactable = false;
 
-                if (Efectos != null)
+                if (Efectos != null && _fondosCasillas[_pasoSilaba] != null)
                 {
                     Efectos.LanzarDestellos(_fondosCasillas[_pasoSilaba].rectTransform, Vector2.zero, VerdeBrillo, 10);
                 }
@@ -282,7 +301,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 {
                     string sig = "¡Muy bien, JA! Ahora toca la segunda sílaba para completar JA - GUAR";
                     if (_bannerTexto != null) _bannerTexto.text = sig;
-                    HablarYTraducirSeccion("s05_silaba_ja_ok", "paso2", "Paso 2 · Siguiente sílaba", sig);
+                    HablarYTraducirSeccion("s05_silaba_ja_ok", "silaba_ja_ok", "Paso 2 · Siguiente sílaba", sig);
                 }
                 return;
             }
@@ -291,7 +310,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 ? "¡Casi! El nombre del jaguar empieza con la sílaba JA"
                 : "¡Casi! Después de JA sigue la sílaba GUAR para formar JA-GUAR";
             if (_bannerTexto != null) _bannerTexto.text = pista;
-            HablarYTraducirSeccion(_pasoSilaba == 0 ? "s05_err_silaba1" : "s05_err_silaba2", "pista", "Pista de sílabas", pista);
+            ReaccionarErrorSuave(pista, _pasoSilaba == 0 ? "s05_err_silaba1" : "s05_err_silaba2", _pasoSilaba == 0 ? "err_silaba1" : "err_silaba2", "Pista de sílabas");
             StartCoroutine(SacudirBoton(_botonesFichas[indiceFicha].transform as RectTransform));
         }
 

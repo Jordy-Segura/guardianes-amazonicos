@@ -62,10 +62,9 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             // 1. Marcador superior limpio
             ConstruirContador(new Vector2(858f, -130f), new Vector2(944f, 52f));
 
-            // 2. Marco y fotografía 16:9 exacto (762x416 interior dentro de 804x452) -> cero huecos laterales
+            // 2. Marco, máscara redondeada (ImagenPrincipal) y fotografía (EscenaPregunta) en 16:9 exacto
             RedimensionarMarcoYEscena(new Vector2(928f, -190f), new Vector2(804f, 452f), marcoBloqueaRaycast: false);
-            _tablero = Vista.ObtenerMarcoEscena();
-            if (_tablero == null) _tablero = Vista.ObtenerMarcoContenedor();
+            _tablero = ObtenerTableroEscena();
 
             Sprite[] sprites = Configuracion.ImagenesOpciones;
             Sprite spSembrar = sprites != null && sprites.Length > 0 ? sprites[0] : null;
@@ -280,7 +279,8 @@ namespace GuardianesAmazonicos.Views.Mecanicas
 
             StartCoroutine(SacudirCarta());
             if (_bannerTexto != null) _bannerTexto.text = actual.explicacionError;
-            HablarYTraducirSeccion(actual.claveAudioError, "error", "Vuelve a pensar", actual.explicacionError);
+            string sufErr = "err" + (_indiceCarta + 1);
+            ReaccionarErrorSuave(actual.explicacionError, actual.claveAudioError, sufErr, "Vuelve a pensar");
         }
 
         private IEnumerator AnimarAciertoYCrecerArbol(bool haciaDerecha, int idxArbol)

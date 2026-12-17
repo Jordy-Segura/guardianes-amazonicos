@@ -9,6 +9,60 @@ namespace GuardianesAmazonicos.Views
         [SerializeField, Min(0f)] private float _radioEsquina = 24f;
         [SerializeField, Range(2, 16)] private int _segmentosPorEsquina = 8;
 
+        public float RadioEsquina
+        {
+            get => _radioEsquina;
+            set
+            {
+                _radioEsquina = Mathf.Max(0f, value);
+                SetVerticesDirty();
+            }
+        }
+
+        /// <summary>
+        /// Crea un panel vectorial con esquinas redondeadas limpias y borde uniforme (sin
+        /// deformar sprites al cambiar de tamaño ni tapar el texto con adornos laterales).
+        /// </summary>
+        public static RectTransform CrearPanelConBorde(
+            RectTransform padre,
+            string nombre,
+            Vector2 posTopLeft,
+            Vector2 tamano,
+            Color colorRelleno,
+            Color colorBorde,
+            float radio = 22f,
+            float grosorBorde = 5f)
+        {
+            GameObject extGo = new GameObject(nombre, typeof(RectTransform), typeof(RoundedRectangleGraphic));
+            extGo.transform.SetParent(padre, false);
+            RectTransform extRt = extGo.transform as RectTransform;
+            extRt.anchorMin = new Vector2(0f, 1f);
+            extRt.anchorMax = new Vector2(0f, 1f);
+            extRt.pivot = new Vector2(0f, 1f);
+            extRt.anchoredPosition = posTopLeft;
+            extRt.sizeDelta = tamano;
+
+            RoundedRectangleGraphic gBorde = extGo.GetComponent<RoundedRectangleGraphic>();
+            gBorde.color = colorBorde;
+            gBorde.RadioEsquina = radio;
+            gBorde.raycastTarget = false;
+
+            GameObject intGo = new GameObject("Relleno", typeof(RectTransform), typeof(RoundedRectangleGraphic));
+            intGo.transform.SetParent(extRt, false);
+            RectTransform intRt = intGo.transform as RectTransform;
+            intRt.anchorMin = Vector2.zero;
+            intRt.anchorMax = Vector2.one;
+            intRt.offsetMin = new Vector2(grosorBorde, grosorBorde);
+            intRt.offsetMax = new Vector2(-grosorBorde, -grosorBorde);
+
+            RoundedRectangleGraphic gRelleno = intGo.GetComponent<RoundedRectangleGraphic>();
+            gRelleno.color = colorRelleno;
+            gRelleno.RadioEsquina = Mathf.Max(4f, radio - grosorBorde);
+            gRelleno.raycastTarget = false;
+
+            return extRt;
+        }
+
         protected override void OnPopulateMesh(VertexHelper vertexHelper)
         {
             vertexHelper.Clear();

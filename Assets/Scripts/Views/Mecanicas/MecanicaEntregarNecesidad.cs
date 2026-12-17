@@ -23,8 +23,8 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             public string claveAudioToque;
             public RectTransform rectTarjeta;
             public RectTransform puntoConector;
-            public Image fondoTarjeta;
-            public Image haloSeleccion;
+            public RoundedRectangleGraphic fondoTarjeta;
+            public RoundedRectangleGraphic haloSeleccion;
             public bool conectado;
         }
 
@@ -55,8 +55,10 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             _presenterNecesidades = Presenter as NecesidadesVitalesPresenter;
 
             RectTransform marco = Vista.ObtenerMarcoContenedor();
+            RectTransform mascara = Vista.ObtenerMascaraEscena();
             RectTransform imgEscena = Vista.ObtenerMarcoEscena();
             if (marco != null) marco.gameObject.SetActive(false);
+            if (mascara != null) mascara.gameObject.SetActive(false);
             if (imgEscena != null) imgEscena.gameObject.SetActive(false);
 
             // 1. Marcador superior limpio (sin hojas sobre el texto)
@@ -175,18 +177,23 @@ namespace GuardianesAmazonicos.Views.Mecanicas
 
         private void CrearEncabezadoColumna(RectTransform padre, Vector2 pos, Vector2 tam, string texto)
         {
-            GameObject bgGo = new GameObject("Franja_" + texto, typeof(RectTransform), typeof(Image));
-            bgGo.transform.SetParent(padre, false);
-            RectTransform rt = ConfigurarTopLeft(bgGo.transform as RectTransform, pos, tam);
-            bgGo.GetComponent<Image>().color = new Color(0.14f, 0.54f, 0.24f, 0.92f);
+            RectTransform rt = RoundedRectangleGraphic.CrearPanelConBorde(
+                padre,
+                "Franja_" + texto,
+                pos,
+                tam,
+                new Color(0.14f, 0.54f, 0.24f, 0.96f),
+                new Color(0.09f, 0.38f, 0.16f, 1f),
+                radio: 14f,
+                grosorBorde: 2f);
 
             GameObject go = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI));
             go.transform.SetParent(rt, false);
             RectTransform trt = go.transform as RectTransform;
             trt.anchorMin = Vector2.zero;
             trt.anchorMax = Vector2.one;
-            trt.offsetMin = new Vector2(10f, 2f);
-            trt.offsetMax = new Vector2(-10f, -2f);
+            trt.offsetMin = new Vector2(12f, 2f);
+            trt.offsetMax = new Vector2(-12f, -2f);
             TextMeshProUGUI tmp = go.GetComponent<TextMeshProUGUI>();
             tmp.font = Fuente;
             tmp.text = texto;
@@ -199,7 +206,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
 
         private void CrearNodoAnimal(int idPareja, string etiqueta, string claveAudio, Sprite sprite, Vector2 centro)
         {
-            GameObject go = CrearTarjetaHorizontal(_tableroConexiones, "Animal_" + idPareja, centro, new Vector2(342f, 174f), sprite, etiqueta, true, out Image halo, out RectTransform conector);
+            GameObject go = CrearTarjetaHorizontal(_tableroConexiones, "Animal_" + idPareja, centro, new Vector2(342f, 174f), sprite, etiqueta, true, out RoundedRectangleGraphic fondoRelleno, out RoundedRectangleGraphic halo, out RectTransform conector);
             NodoPareja nodo = new NodoPareja
             {
                 idPareja = idPareja,
@@ -207,7 +214,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 claveAudioToque = claveAudio,
                 rectTarjeta = go.transform as RectTransform,
                 puntoConector = conector,
-                fondoTarjeta = go.GetComponent<Image>(),
+                fondoTarjeta = fondoRelleno,
                 haloSeleccion = halo
             };
             _animales.Add(nodo);
@@ -222,14 +229,14 @@ namespace GuardianesAmazonicos.Views.Mecanicas
 
         private void CrearNodoNecesidad(int idPareja, string etiqueta, Sprite sprite, Vector2 centro)
         {
-            GameObject go = CrearTarjetaHorizontal(_tableroConexiones, "Necesidad_" + idPareja, centro, new Vector2(342f, 134f), sprite, etiqueta, false, out Image halo, out RectTransform conector);
+            GameObject go = CrearTarjetaHorizontal(_tableroConexiones, "Necesidad_" + idPareja, centro, new Vector2(342f, 134f), sprite, etiqueta, false, out RoundedRectangleGraphic fondoRelleno, out RoundedRectangleGraphic halo, out RectTransform conector);
             NodoPareja nodo = new NodoPareja
             {
                 idPareja = idPareja,
                 etiqueta = etiqueta,
                 rectTarjeta = go.transform as RectTransform,
                 puntoConector = conector,
-                fondoTarjeta = go.GetComponent<Image>(),
+                fondoTarjeta = fondoRelleno,
                 haloSeleccion = halo
             };
             _necesidades.Add(nodo);
@@ -247,29 +254,39 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             Sprite sprite,
             string etiqueta,
             bool conectorDerecha,
-            out Image halo,
+            out RoundedRectangleGraphic fondoRelleno,
+            out RoundedRectangleGraphic halo,
             out RectTransform puntoConector)
         {
-            GameObject go = new GameObject(nombre, typeof(RectTransform), typeof(Image));
-            go.transform.SetParent(padre, false);
-            RectTransform rt = ConfigurarCentroTopLeft(go.transform as RectTransform, centro, tamano);
+            Vector2 posTopLeft = new Vector2(centro.x - tamano.x * 0.5f, centro.y + tamano.y * 0.5f);
+            RectTransform rt = RoundedRectangleGraphic.CrearPanelConBorde(
+                padre,
+                nombre,
+                posTopLeft,
+                tamano,
+                new Color(1f, 0.992f, 0.955f, 1f),
+                BordeDorado,
+                radio: 20f,
+                grosorBorde: 5f);
 
-            Image bg = go.GetComponent<Image>();
-            bg.sprite = Resources.Load<Sprite>("UI/Sprites/TarjetaRespuesta");
-            bg.type = bg.sprite != null ? Image.Type.Sliced : Image.Type.Simple;
-            bg.color = Color.white;
-            bg.raycastTarget = true;
+            GameObject go = rt.gameObject;
+            RoundedRectangleGraphic gExt = go.GetComponent<RoundedRectangleGraphic>();
+            if (gExt != null) gExt.raycastTarget = true;
 
-            GameObject haloGo = new GameObject("Halo", typeof(RectTransform), typeof(Image));
+            Transform relTr = rt.Find("Relleno");
+            fondoRelleno = relTr != null ? relTr.GetComponent<RoundedRectangleGraphic>() : gExt;
+
+            GameObject haloGo = new GameObject("Halo", typeof(RectTransform), typeof(RoundedRectangleGraphic));
             haloGo.transform.SetParent(rt, false);
+            haloGo.transform.SetAsFirstSibling();
             RectTransform hrt = haloGo.transform as RectTransform;
             hrt.anchorMin = Vector2.zero;
             hrt.anchorMax = Vector2.one;
-            hrt.offsetMin = new Vector2(-8f, -8f);
-            hrt.offsetMax = new Vector2(8f, 8f);
-            halo = haloGo.GetComponent<Image>();
-            halo.sprite = Resources.Load<Sprite>("UI/Sprites/BrilloSeleccion");
-            halo.color = new Color(1f, 0.88f, 0.22f, 0.92f);
+            hrt.offsetMin = new Vector2(-7f, -7f);
+            hrt.offsetMax = new Vector2(7f, 7f);
+            halo = haloGo.GetComponent<RoundedRectangleGraphic>();
+            halo.color = new Color(1f, 0.85f, 0.14f, 0.85f);
+            halo.RadioEsquina = 25f;
             halo.raycastTarget = false;
             haloGo.SetActive(false);
 
@@ -304,7 +321,6 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             tmp.color = TintaOscura;
             tmp.raycastTarget = false;
 
-            // Conector dorado bien visible y contrastado
             GameObject pGo = new GameObject("PuntoConector", typeof(RectTransform), typeof(Image));
             pGo.transform.SetParent(rt, false);
             puntoConector = pGo.transform as RectTransform;
@@ -330,7 +346,8 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             if (animal.haloSeleccion != null) animal.haloSeleccion.gameObject.SetActive(true);
             string msg = "Ahora toca a la derecha lo que necesita: " + animal.etiqueta;
             if (_bannerTexto != null) _bannerTexto.text = msg;
-            HablarYTraducirSeccion(animal.claveAudioToque, null, animal.etiqueta, msg);
+            string sufAnimal = animal.idPareja == 0 ? "animal_mono" : (animal.idPareja == 1 ? "animal_tortuga" : "animal_jaguar");
+            HablarYTraducirSeccion(animal.claveAudioToque, sufAnimal, animal.etiqueta, msg);
         }
 
         private void AlIniciarLineaDesdeAnimal(NodoPareja animal, Vector2 posPantalla)
@@ -415,7 +432,8 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 {
                     string okMsg = "¡Muy bien! " + animal.etiqueta + " -> " + necesidad.etiqueta + ". Une el siguiente animal.";
                     if (_bannerTexto != null) _bannerTexto.text = okMsg;
-                    HablarYTraducirSeccion(CLAVES_OK[animal.idPareja], null, "Pareja correcta", okMsg);
+                    string sufOk = animal.idPareja == 0 ? "ok_alimento" : (animal.idPareja == 1 ? "ok_agua" : "ok_refugio");
+                    HablarYTraducirSeccion(CLAVES_OK[animal.idPareja], sufOk, "Pareja correcta", okMsg);
                 }
                 return;
             }
@@ -425,7 +443,11 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 ? "Una jaula encierra a los animales y NO es una necesidad vital. Busca alimento, agua limpia o un lugar seguro."
                 : "¡Casi! Piensa qué necesita este animal: alimento, agua limpia o un lugar seguro.";
             if (_bannerTexto != null) _bannerTexto.text = pistaError;
-            HablarYTraducirSeccion(necesidad.idPareja < 0 ? "s207_err_jaula" : "s207_err_pareja", "error", "Intenta de nuevo", pistaError);
+            ReaccionarErrorSuave(
+                pistaError,
+                necesidad.idPareja < 0 ? "s207_err_jaula" : "s207_err_pareja",
+                necesidad.idPareja < 0 ? "err_jaula" : "err_pareja",
+                "Intenta de nuevo");
         }
 
         private IEnumerator MostrarLineaErrorFugaz(NodoPareja animal, NodoPareja necesidad)

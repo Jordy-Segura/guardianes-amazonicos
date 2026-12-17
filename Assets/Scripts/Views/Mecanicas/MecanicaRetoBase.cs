@@ -147,6 +147,19 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             }
         }
 
+        /// <summary>
+        /// Muestra una reacción amable del personaje guía (cara preocupada + globo de corrección),
+        /// narra la explicación en voz alta y actualiza el video LSEC con la seña específica del error.
+        /// </summary>
+        protected void ReaccionarErrorSuave(string explicacion, string claveAudio, string sufijoVideoSenas, string nombreSeccion = "Intenta de nuevo")
+        {
+            if (Vista != null)
+            {
+                Vista.MostrarReaccionErrorMecanica(explicacion, 3.2f);
+            }
+            HablarYTraducirSeccion(claveAudio, sufijoVideoSenas, nombreSeccion, explicacion);
+        }
+
         // ----- Helpers reutilizables de UI con el estilo del juego -----
 
         protected static Sprite CargarProp(string nombreSinExtension)
@@ -155,14 +168,27 @@ namespace GuardianesAmazonicos.Views.Mecanicas
         }
 
         /// <summary>
-        /// Redimensiona de forma sincronizada el marco dorado exterior (MarcoImagen) y su
-        /// ilustración interior (ImagenPrincipal). Desactiva preserveAspect en la foto cuando
-        /// el marco respeta la relación 16:9 para eliminar por completo los huecos vacíos.
+        /// Devuelve el contenedor con Mask y esquinas redondeadas (ImagenPrincipal) donde deben
+        /// colocarse los elementos interactivos sobre la escena para que jamás se salgan del marco.
+        /// </summary>
+        protected RectTransform ObtenerTableroEscena()
+        {
+            RectTransform mascara = Vista != null ? Vista.ObtenerMascaraEscena() : null;
+            if (mascara != null) return mascara;
+            return Vista != null ? Vista.ObtenerMarcoEscena() : null;
+        }
+
+        /// <summary>
+        /// Redimensiona de forma sincronizada el marco dorado (MarcoImagen), la máscara redondeada
+        /// (ImagenPrincipal) y la fotografía hija (EscenaPregunta) para que la imagen llene
+        /// exactamente el 100% del interior del marco dorado sin huecos ni recortes desfasados.
         /// </summary>
         protected void RedimensionarMarcoYEscena(Vector2 posMarcoTopLeft, Vector2 tamMarco, bool marcoBloqueaRaycast = false)
         {
             RectTransform marco = Vista.ObtenerMarcoContenedor();
-            RectTransform imagen = Vista.ObtenerMarcoEscena();
+            RectTransform mascara = Vista.ObtenerMascaraEscena();
+            RectTransform foto = Vista.ObtenerMarcoEscena();
+
             if (marco != null)
             {
                 ConfigurarTopLeft(marco, posMarcoTopLeft, tamMarco);
@@ -170,17 +196,35 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 if (imgMarco != null) imgMarco.raycastTarget = marcoBloqueaRaycast;
             }
 
-            if (imagen != null && imagen != marco && marco != null && imagen.parent == marco.parent)
+            Vector2 posInterior = posMarcoTopLeft + new Vector2(21f, -18f);
+            Vector2 tamInterior = new Vector2(Mathf.Max(120f, tamMarco.x - 42f), Mathf.Max(80f, tamMarco.y - 36f));
+
+            if (mascara != null && mascara != marco)
             {
-                ConfigurarTopLeft(
-                    imagen,
-                    posMarcoTopLeft + new Vector2(21f, -18f),
-                    new Vector2(Mathf.Max(120f, tamMarco.x - 42f), Mathf.Max(80f, tamMarco.y - 36f)));
-                Image imgEscena = imagen.GetComponent<Image>();
-                if (imgEscena != null)
+                ConfigurarTopLeft(mascara, posInterior, tamInterior);
+            }
+
+            if (foto != null && foto != marco)
+            {
+                if (mascara != null && foto.parent == mascara)
                 {
-                    imgEscena.preserveAspect = false;
-                    imgEscena.raycastTarget = !marcoBloqueaRaycast;
+                    // Estirar EscenaPregunta al 100% de la máscara ImagenPrincipal
+                    foto.anchorMin = Vector2.zero;
+                    foto.anchorMax = Vector2.one;
+                    foto.pivot = new Vector2(0.5f, 0.5f);
+                    foto.offsetMin = Vector2.zero;
+                    foto.offsetMax = Vector2.zero;
+                }
+                else
+                {
+                    ConfigurarTopLeft(foto, posInterior, tamInterior);
+                }
+
+                Image imgFoto = foto.GetComponent<Image>();
+                if (imgFoto != null)
+                {
+                    imgFoto.preserveAspect = false;
+                    imgFoto.raycastTarget = !marcoBloqueaRaycast;
                 }
             }
         }
@@ -206,22 +250,21 @@ namespace GuardianesAmazonicos.Views.Mecanicas
         }
 
         /// <summary>
-        /// Crea un panel limpio con el borde dorado oficial del juego (sin hojas laterales
-        /// que tapen el texto) para marcadores, listas de misiones y tableros.
+        /// Crea un panel vectorial con esquinas redondeadas y borde dorado uniforme (sin sprites
+        /// estirados ni hojas tapando texto) para marcadores, banners, listas y tableros.
         /// </summary>
         protected RectTransform CrearPanelLimpio(RectTransform padre, string nombre, Vector2 posTopLeft, Vector2 tamano, Color? colorFondo = null)
         {
-            GameObject go = new GameObject(nombre, typeof(RectTransform), typeof(Image));
-            go.transform.SetParent(padre, false);
-            RectTransform rt = ConfigurarTopLeft(go.transform as RectTransform, posTopLeft, tamano);
-
-            Image bg = go.GetComponent<Image>();
-            Sprite spriteLimpio = Resources.Load<Sprite>("UI/Sprites/TarjetaRespuesta");
-            bg.sprite = spriteLimpio;
-            bg.type = spriteLimpio != null ? Image.Type.Sliced : Image.Type.Simple;
-            bg.color = colorFondo ?? CremaPanel;
-            bg.raycastTarget = false;
-            return rt;
+            float radio = Mathf.Min(22f, tamano.y * 0.38f);
+            return RoundedRectangleGraphic.CrearPanelConBorde(
+                padre,
+                nombre,
+                posTopLeft,
+                tamano,
+                colorFondo ?? CremaPanel,
+                BordeDorado,
+                radio,
+                grosorBorde: 5f);
         }
 
         protected TMP_Text CrearBannerInstruccion(
@@ -237,8 +280,8 @@ namespace GuardianesAmazonicos.Views.Mecanicas
 
             if (!string.IsNullOrWhiteSpace(claveAudioAlTocar))
             {
-                Image bg = rt.GetComponent<Image>();
-                if (bg != null) bg.raycastTarget = true;
+                RoundedRectangleGraphic g = rt.GetComponent<RoundedRectangleGraphic>();
+                if (g != null) g.raycastTarget = true;
                 Button btn = rt.gameObject.AddComponent<Button>();
                 btn.transition = Selectable.Transition.None;
                 string clave = claveAudioAlTocar;
@@ -250,15 +293,15 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             RectTransform trt = txtGo.transform as RectTransform;
             trt.anchorMin = Vector2.zero;
             trt.anchorMax = Vector2.one;
-            trt.offsetMin = new Vector2(26f, 8f);
-            trt.offsetMax = new Vector2(-26f, -8f);
+            trt.offsetMin = new Vector2(24f, 8f);
+            trt.offsetMax = new Vector2(-24f, -8f);
 
             TextMeshProUGUI tmp = txtGo.GetComponent<TextMeshProUGUI>();
             tmp.font = Fuente;
             tmp.text = texto;
-            tmp.fontSize = 24f;
-            tmp.fontSizeMin = 16f;
-            tmp.fontSizeMax = 24f;
+            tmp.fontSize = 23f;
+            tmp.fontSizeMin = 15f;
+            tmp.fontSizeMax = 23f;
             tmp.enableAutoSizing = true;
             tmp.fontStyle = FontStyles.Bold;
             tmp.alignment = TextAlignmentOptions.Center;

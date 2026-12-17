@@ -45,6 +45,9 @@ namespace GuardianesAmazonicos.Views
         private readonly ControladorVideoSenas _controladorVideo = new ControladorVideoSenas();
         private GameObject _panelConfiguracion;
         private PanelSenasLateral _panelSenasLateral;
+        private bool _contenidoDesplazadoPorSenas;
+        private readonly System.Collections.Generic.Dictionary<RectTransform, Vector2> _posicionesOriginales =
+            new System.Collections.Generic.Dictionary<RectTransform, Vector2>();
 
         public event Action OnComenzarSolicitado;
         public event Action OnAudioSolicitado;
@@ -217,6 +220,7 @@ namespace GuardianesAmazonicos.Views
             }
 
             if (_animacionPersonaje != null) _animacionPersonaje.gameObject.SetActive(false);
+            DesplazarContenidoParaSenas(true);
             BloquearCapaBase(false);
 
             bool esRecompensa = SceneManager.GetActiveScene().name.IndexOf("Recompensa", StringComparison.OrdinalIgnoreCase) >= 0;
@@ -234,9 +238,44 @@ namespace GuardianesAmazonicos.Views
             _controladorVideo.Detener(_reproductorSenas, _pantallaVideo);
             ControladorAudioReto.Activar(_panelSenas, false);
             if (_panelSenasLateral != null) _panelSenasLateral.Ocultar();
+            DesplazarContenidoParaSenas(false);
             if (_animacionPersonaje != null) _animacionPersonaje.gameObject.SetActive(true);
             BloquearCapaBase(false);
             ControladorAudioReto.EnfocarControl(_botonComenzar);
+        }
+
+        private void DesplazarContenidoParaSenas(bool desplazar)
+        {
+            if (_contenidoDesplazadoPorSenas == desplazar || _capaBase == null) return;
+            _contenidoDesplazadoPorSenas = desplazar;
+
+            foreach (Transform hijo in _capaBase.transform)
+            {
+                if (hijo == null) continue;
+                string n = hijo.name;
+                if (n.IndexOf("Fondo", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    n.IndexOf("Cabecera", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    n.IndexOf("EfectosAmbiente", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    continue;
+                }
+
+                if (_animacionPersonaje != null && hijo == _animacionPersonaje.transform) continue;
+                if (n.IndexOf("Personaje", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    n.IndexOf("Guardian", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    n.IndexOf("Explorador", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    n.IndexOf("Mono", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    hijo.gameObject.SetActive(!desplazar);
+                    continue;
+                }
+
+                RectTransform rt = hijo as RectTransform;
+                if (rt == null) continue;
+                if (!_posicionesOriginales.ContainsKey(rt)) _posicionesOriginales[rt] = rt.anchoredPosition;
+                Vector2 origen = _posicionesOriginales[rt];
+                rt.anchoredPosition = desplazar ? new Vector2(origen.x + 315f, origen.y) : origen;
+            }
         }
 
         public void ReproducirVideoSenas()

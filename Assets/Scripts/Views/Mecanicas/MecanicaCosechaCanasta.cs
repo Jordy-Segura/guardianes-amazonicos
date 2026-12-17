@@ -52,13 +52,10 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             // 1. Marcador superior limpio (sin hojas tapando el texto)
             ConstruirMarcadorCosecha(new Vector2(848f, -134f), new Vector2(972f, 56f));
 
-            // 2. Arena 16:9 exacta: la foto de la selva llena el 100% del marco dorado sin huecos
+            // 2. Arena 16:9 exacta (MarcoImagen + ImagenPrincipal + EscenaPregunta sincronizados)
             RedimensionarMarcoYEscena(new Vector2(848f, -200f), new Vector2(972f, 554f), marcoBloqueaRaycast: false);
-            _arena = Vista.ObtenerMarcoEscena();
-            if (_arena == null) _arena = Vista.ObtenerMarcoContenedor();
+            _arena = ObtenerTableroEscena();
             if (_arena == null) return;
-
-            if (_arena.GetComponent<RectMask2D>() == null) _arena.gameObject.AddComponent<RectMask2D>();
 
             ControladorCanastaPuntero ctrl = _arena.gameObject.AddComponent<ControladorCanastaPuntero>();
             ctrl.Inicializar(_arena, xLocal => _canastaXObjetivo = xLocal);
@@ -260,7 +257,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                         ? "¡Muy bien! Solo falta 1 plátano amarillo"
                         : "¡Plátano atrapado! Faltan " + faltan + " plátanos";
                     if (_bannerTexto != null) _bannerTexto.text = msg;
-                    HablarYTraducirSeccion("s09_atrapa_" + _atrapados, null, "Cosecha (" + _atrapados + "/4)", msg);
+                    HablarYTraducirSeccion("s09_atrapa_" + _atrapados, "atrapa_" + _atrapados, "Cosecha (" + _atrapados + "/4)", msg);
                 }
                 return;
             }
@@ -271,8 +268,8 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 : "esa planta";
             string aviso = "¡Uy, eso es " + nombre + "! Esquívala y atrapa solo el plátano amarillo y curvo.";
             if (_bannerTexto != null) _bannerTexto.text = aviso;
-            string claveErr = fruto.indiceOpcion == 1 ? "s09_err_cacao" : "s09_err_heliconia";
-            HablarYTraducirSeccion(claveErr, "error", "Cuidado", aviso);
+            bool esCacao = fruto.indiceOpcion == 1;
+            ReaccionarErrorSuave(aviso, esCacao ? "s09_err_cacao" : "s09_err_heliconia", esCacao ? "err_cacao" : "err_heliconia", "Cuidado");
         }
 
         private void ActualizarMarcador()

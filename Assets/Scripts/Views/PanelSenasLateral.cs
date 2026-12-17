@@ -8,9 +8,9 @@ namespace GuardianesAmazonicos.Views
 {
     /// <summary>
     /// Panel lateral izquierdo de Lengua de Señas Ecuatoriana (LSEC).
-    /// Al activarse, aparece en el costado izquierdo (reemplazando temporalmente al personaje guía
-    /// y su globo de texto sin tapar ni bloquear el área de juego a la derecha) y actualiza
-    /// dinámicamente el video de señas y el subtítulo de ayuda sección por sección.
+    /// Construido con marcos vectoriales redondeados limpios (sin desbordes) y RenderTexture
+    /// Full HD (1080x968). Oculta temporalmente los elementos del lado izquierdo sin bloquear
+    /// el área interactiva derecha y actualiza video y subtítulo sección por sección.
     /// </summary>
     public sealed class PanelSenasLateral : MonoBehaviour
     {
@@ -36,31 +36,29 @@ namespace GuardianesAmazonicos.Views
         {
             if (raizCanvas == null) return null;
 
-            GameObject go = new GameObject("PanelSenasLateralLSEC", typeof(RectTransform), typeof(Image), typeof(PanelSenasLateral));
-            go.transform.SetParent(raizCanvas, false);
+            // Marco dorado vectorial limpio (718x918) en el costado izquierdo
+            RectTransform rt = RoundedRectangleGraphic.CrearPanelConBorde(
+                raizCanvas,
+                "PanelSenasLateralLSEC",
+                new Vector2(18f, -134f),
+                new Vector2(718f, 918f),
+                new Color(1f, 0.985f, 0.93f, 0.99f),
+                new Color(0.95f, 0.72f, 0.14f, 1f),
+                radio: 26f,
+                grosorBorde: 7f);
 
-            // Capa por encima de la actividad, pero SIN fondo oscuro que bloquee el juego a la derecha
+            GameObject go = rt.gameObject;
+            PanelSenasLateral panel = go.AddComponent<PanelSenasLateral>();
+
             Canvas canvas = go.AddComponent<Canvas>();
             canvas.overrideSorting = true;
-            canvas.sortingOrder = 26;
+            canvas.sortingOrder = 28;
             go.AddComponent<GraphicRaycaster>();
 
-            RectTransform rt = go.transform as RectTransform;
-            rt.anchorMin = new Vector2(0f, 1f);
-            rt.anchorMax = new Vector2(0f, 1f);
-            rt.pivot = new Vector2(0f, 1f);
-            rt.anchoredPosition = new Vector2(22f, -132f);
-            rt.sizeDelta = new Vector2(786f, 922f);
+            // Permitir raycast sobre el propio panel para que no atraviesen clics al fondo izquierdo
+            RoundedRectangleGraphic fondo = go.GetComponent<RoundedRectangleGraphic>();
+            if (fondo != null) fondo.raycastTarget = true;
 
-            Image marco = go.GetComponent<Image>();
-            Sprite spriteMarco = Resources.Load<Sprite>("UI/Sprites/TarjetaRespuesta");
-            if (spriteMarco == null) spriteMarco = Resources.Load<Sprite>("UI/PanelModalJuego");
-            marco.sprite = spriteMarco;
-            marco.type = spriteMarco != null ? Image.Type.Sliced : Image.Type.Simple;
-            marco.color = new Color(1f, 0.985f, 0.93f, 0.99f);
-            marco.raycastTarget = true;
-
-            PanelSenasLateral panel = go.GetComponent<PanelSenasLateral>();
             panel.ConstruirContenido(rt, EstiloInterfazJuego.ResolverFuenteOficial(fuente), alCerrar);
             go.SetActive(false);
             return panel;
@@ -71,36 +69,46 @@ namespace GuardianesAmazonicos.Views
             _panelRaiz = contenedor.gameObject;
             _alCerrar = alCerrar;
 
-            // Encabezado verde con título y sección actual
-            GameObject headerGo = new GameObject("EncabezadoSenas", typeof(RectTransform), typeof(Image));
-            headerGo.transform.SetParent(contenedor, false);
-            RectTransform hrt = ConfigurarTopLeft(headerGo.transform as RectTransform, new Vector2(24f, -20f), new Vector2(738f, 56f));
-            headerGo.GetComponent<Image>().color = new Color(0.11f, 0.48f, 0.26f, 1f);
+            // 1. Encabezado verde redondeado perfectamente contenido dentro del marco dorado
+            RectTransform hrt = RoundedRectangleGraphic.CrearPanelConBorde(
+                contenedor,
+                "EncabezadoSenas",
+                new Vector2(22f, -20f),
+                new Vector2(674f, 50f),
+                new Color(0.11f, 0.48f, 0.26f, 1f),
+                new Color(0.08f, 0.36f, 0.19f, 1f),
+                radio: 16f,
+                grosorBorde: 2f);
 
             GameObject titGo = new GameObject("TituloSeccion", typeof(RectTransform), typeof(TextMeshProUGUI));
             titGo.transform.SetParent(hrt, false);
             RectTransform trt = titGo.transform as RectTransform;
             trt.anchorMin = Vector2.zero;
             trt.anchorMax = Vector2.one;
-            trt.offsetMin = new Vector2(18f, 4f);
-            trt.offsetMax = new Vector2(-18f, -4f);
+            trt.offsetMin = new Vector2(16f, 4f);
+            trt.offsetMax = new Vector2(-16f, -4f);
             _tituloSeccion = titGo.GetComponent<TextMeshProUGUI>();
             _tituloSeccion.font = fuente;
             _tituloSeccion.text = "Lengua de Señas (LSEC) · Instrucción";
-            _tituloSeccion.fontSize = 24f;
-            _tituloSeccion.fontSizeMin = 17f;
-            _tituloSeccion.fontSizeMax = 24f;
+            _tituloSeccion.fontSize = 23f;
+            _tituloSeccion.fontSizeMin = 16f;
+            _tituloSeccion.fontSizeMax = 23f;
             _tituloSeccion.enableAutoSizing = true;
             _tituloSeccion.fontStyle = FontStyles.Bold;
             _tituloSeccion.alignment = TextAlignmentOptions.Center;
             _tituloSeccion.color = Color.white;
             _tituloSeccion.raycastTarget = false;
 
-            // Contenedor cuadrado del video Full HD (1080x1080 -> sin barras negras!)
-            GameObject videoMarco = new GameObject("MarcoVideoLSEC", typeof(RectTransform), typeof(Image));
-            videoMarco.transform.SetParent(contenedor, false);
-            RectTransform vrt = ConfigurarTopLeft(videoMarco.transform as RectTransform, new Vector2(36f, -86f), new Vector2(714f, 640f));
-            videoMarco.GetComponent<Image>().color = new Color(0.08f, 0.24f, 0.19f, 1f);
+            // 2. Marco del video Full HD (674x604 = relación exacta 1080x968 -> cero barras negras)
+            RectTransform vrt = RoundedRectangleGraphic.CrearPanelConBorde(
+                contenedor,
+                "MarcoVideoLSEC",
+                new Vector2(22f, -80f),
+                new Vector2(674f, 604f),
+                new Color(0.08f, 0.24f, 0.19f, 1f),
+                new Color(0.92f, 0.72f, 0.18f, 1f),
+                radio: 18f,
+                grosorBorde: 4f);
 
             GameObject rawGo = new GameObject("PantallaVideoLSEC", typeof(RectTransform), typeof(RawImage));
             rawGo.transform.SetParent(vrt, false);
@@ -113,7 +121,6 @@ namespace GuardianesAmazonicos.Views
             _pantalla.color = Color.white;
             _pantalla.raycastTarget = false;
 
-            // RenderTexture dedicada en alta nitidez Full HD (1080x968)
             _renderTexturePropia = new RenderTexture(1080, 968, 0, RenderTextureFormat.ARGB32)
             {
                 name = "LSEC_Lateral_FullHD_RT",
@@ -131,7 +138,6 @@ namespace GuardianesAmazonicos.Views
             _reproductor.isLooping = true;
             _reproductor.aspectRatio = VideoAspectRatio.FitInside;
 
-            // Estado pendiente (solo visible si falta un video)
             GameObject estGo = new GameObject("EstadoVideo", typeof(RectTransform), typeof(TextMeshProUGUI));
             estGo.transform.SetParent(vrt, false);
             RectTransform ert = estGo.transform as RectTransform;
@@ -142,57 +148,62 @@ namespace GuardianesAmazonicos.Views
             _textoEstado = estGo.GetComponent<TextMeshProUGUI>();
             _textoEstado.font = fuente;
             _textoEstado.text = string.Empty;
-            _textoEstado.fontSize = 24f;
+            _textoEstado.fontSize = 23f;
             _textoEstado.alignment = TextAlignmentOptions.Center;
             _textoEstado.color = Color.white;
             _textoEstado.raycastTarget = false;
 
-            // Subtítulo claro con lo que se está interpretando en la sección actual
-            GameObject subBg = new GameObject("CajaSubtitulo", typeof(RectTransform), typeof(Image));
-            subBg.transform.SetParent(contenedor, false);
-            RectTransform sbrt = ConfigurarTopLeft(subBg.transform as RectTransform, new Vector2(28f, -736f), new Vector2(730f, 94f));
-            subBg.GetComponent<Image>().color = new Color(1f, 0.96f, 0.80f, 1f);
+            // 3. Caja de subtítulo redondeada bien contenida
+            RectTransform sbrt = RoundedRectangleGraphic.CrearPanelConBorde(
+                contenedor,
+                "CajaSubtitulo",
+                new Vector2(22f, -694f),
+                new Vector2(674f, 126f),
+                new Color(1f, 0.96f, 0.80f, 1f),
+                new Color(0.90f, 0.72f, 0.24f, 1f),
+                radio: 16f,
+                grosorBorde: 3f);
 
             GameObject subGo = new GameObject("TextoSubtitulo", typeof(RectTransform), typeof(TextMeshProUGUI));
             subGo.transform.SetParent(sbrt, false);
             RectTransform srt = subGo.transform as RectTransform;
             srt.anchorMin = Vector2.zero;
             srt.anchorMax = Vector2.one;
-            srt.offsetMin = new Vector2(16f, 8f);
-            srt.offsetMax = new Vector2(-16f, -8f);
+            srt.offsetMin = new Vector2(18f, 10f);
+            srt.offsetMax = new Vector2(-18f, -10f);
             _textoSubtitulo = subGo.GetComponent<TextMeshProUGUI>();
             _textoSubtitulo.font = fuente;
             _textoSubtitulo.text = string.Empty;
-            _textoSubtitulo.fontSize = 22f;
+            _textoSubtitulo.fontSize = 21f;
             _textoSubtitulo.fontSizeMin = 15f;
-            _textoSubtitulo.fontSizeMax = 22f;
+            _textoSubtitulo.fontSizeMax = 21f;
             _textoSubtitulo.enableAutoSizing = true;
             _textoSubtitulo.fontStyle = FontStyles.Bold;
             _textoSubtitulo.alignment = TextAlignmentOptions.Center;
             _textoSubtitulo.color = EstiloInterfazJuego.TintaOscura;
             _textoSubtitulo.raycastTarget = false;
 
-            // Botones inferiores: Repetir (dorado) y Cerrar (rojo)
+            // 4. Botones inferiores perfectamente centrados con margen inferior cómodo dentro del marco
             _botonRepetir = EstiloInterfazJuego.CrearBotonPildora(
                 contenedor,
                 "BotonRepetirSenas",
                 "REPETIR SEÑAS",
-                new Vector2(44f, -842f),
-                new Vector2(328f, 62f),
+                new Vector2(36f, -834f),
+                new Vector2(308f, 60f),
                 EstiloInterfazJuego.VarianteBoton.Dorado,
                 fuente,
-                22f);
+                21f);
             _botonRepetir.onClick.AddListener(Repetir);
 
             _botonCerrar = EstiloInterfazJuego.CrearBotonPildora(
                 contenedor,
                 "BotonCerrarSenasLateral",
                 "CERRAR",
-                new Vector2(414f, -842f),
-                new Vector2(328f, 62f),
+                new Vector2(374f, -834f),
+                new Vector2(308f, 60f),
                 EstiloInterfazJuego.VarianteBoton.Rojo,
                 fuente,
-                22f);
+                21f);
             _botonCerrar.onClick.AddListener(() => _alCerrar?.Invoke());
         }
 
@@ -255,16 +266,6 @@ namespace GuardianesAmazonicos.Views
                 Destroy(_renderTexturePropia);
                 _renderTexturePropia = null;
             }
-        }
-
-        private static RectTransform ConfigurarTopLeft(RectTransform rt, Vector2 pos, Vector2 tam)
-        {
-            rt.anchorMin = new Vector2(0f, 1f);
-            rt.anchorMax = new Vector2(0f, 1f);
-            rt.pivot = new Vector2(0f, 1f);
-            rt.anchoredPosition = pos;
-            rt.sizeDelta = tam;
-            return rt;
         }
     }
 }
