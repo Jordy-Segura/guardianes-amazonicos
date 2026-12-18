@@ -16,7 +16,7 @@ MonoBehaviour:
   _numeroEscena: 9
   _totalEscenas: 12
   _tituloNivel: "Nivel 2 \u2022 Cuido los animales"
-  _siguienteEscena: Escena12_HU23_RecompensaAnimales
+  _siguienteEscena: Escena10_HU21_ProtegerHabitatArboles
   _pregunta: "Unos visitantes caminan por la selva y encuentran animales silvestres. \xBFCu\xE1l es la conducta respetuosa hacia ellos?"
   _opciones:
   - Darles comida humana
@@ -132,8 +132,8 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 1bf005d883a3a5156c2f951e1d0c0b52, type: 3}
   - {fileID: 8300000, guid: 8ef103fdb63771ad5cf9a87e0634a3bd, type: 3}
   - {fileID: 8300000, guid: a2e619554bc13be293fa6ecf82c7ca71, type: 3}
-  - {fileID: 0}
-  siguienteEscena: Escena12_HU23_RecompensaAnimales
+
+  siguienteEscena: Escena10_HU21_ProtegerHabitatArboles
   textoContinuar: SIGUIENTE RETO
   fondo: {fileID: 21300000, guid: d84eb283f1f0456bfce04484df0c7bd9, type: 3}
   imagenEscena: {fileID: 21300000, guid: 810a29d3ef5986148b3f371a2c2a5210, type: 3}

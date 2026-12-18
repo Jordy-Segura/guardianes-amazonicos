@@ -164,9 +164,9 @@ namespace GuardianesAmazonicos.Presenters
 
             if (RetoSeleccionView.ModoSenasActivo && _maquinaEstados.EstadoActual != null)
             {
-                // La LSEC queda abierta: envuelve el estado inicial como superposición.
-                IContextoEstadoActividad contexto = this;
-                _maquinaEstados.CambiarEstado(contexto.CrearEstadoSenas(_maquinaEstados.EstadoActual, null));
+                // La LSEC queda abierta como superposición sin ejecutar AlSalir() del estado inicial
+                // (evita cerrar Bienvenida al entrar con ModoSenasActivo).
+                ActivarSuperposicionSenas(_maquinaEstados.EstadoActual);
             }
         }
 
@@ -228,8 +228,16 @@ namespace GuardianesAmazonicos.Presenters
             IEstadoActividad estadoActual = _maquinaEstados.EstadoActual;
             if (estadoActual == null || estadoActual is EstadoSenas) return;
 
+            ActivarSuperposicionSenas(estadoActual);
+        }
+
+        private void ActivarSuperposicionSenas(IEstadoActividad estadoSubyacente)
+        {
+            if (_maquinaEstados == null || estadoSubyacente == null) return;
             IContextoEstadoActividad contexto = this;
-            _maquinaEstados.CambiarEstado(contexto.CrearEstadoSenas(estadoActual, null));
+            IEstadoActividad estadoSenas = contexto.CrearEstadoSenas(estadoSubyacente, null);
+            _maquinaEstados.SincronizarEstado(estadoSenas);
+            estadoSenas.AlEntrar();
         }
 
         protected virtual void CerrarSenas()

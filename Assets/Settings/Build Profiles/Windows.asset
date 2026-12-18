@@ -17,11 +17,7 @@ MonoBehaviour:
   m_Subtarget: 2
   m_PlatformId: 4e3c793746204150860bf175a9a41a05
   m_PlatformBuildProfile:
-<<<<<<< HEAD
-    rid: 243881909218705408
-=======
     rid: 6386770819961061376
->>>>>>> 8832067192a650928c8ff2e34a5cfc542942adaf
   m_ActivePlatformGuid: 
   m_AdditionalPlatformBuildSettings: []
   m_OverrideGlobalSceneList: 0
@@ -34,11 +30,7 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-<<<<<<< HEAD
-    - rid: 243881909218705408
-=======
     - rid: 6386770819961061376
->>>>>>> 8832067192a650928c8ff2e34a5cfc542942adaf
       type: {class: WindowsPlatformSettings, ns: UnityEditor.WindowsStandalone, asm: UnityEditor.WindowsStandalone.Extensions}
       data:
         m_Development: 0
