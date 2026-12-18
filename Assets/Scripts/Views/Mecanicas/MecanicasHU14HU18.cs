@@ -109,8 +109,8 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             CambiarBorde(_guacamayo, new Color(.10f, .62f, .28f));
             if (_textoInstruccion != null) _textoInstruccion.text = "¡Muy bien! Ahora toca el hogar correcto.";
             _vista.MostrarMensajeMecanicaPersistente("¡Ayuda al Guacamayo! Toca el lugar donde vive.", false);
-            if (RetoSeleccionView.ModoLecturaActivo && _presenter.Configuracion.AudioPista != null)
-                _vista.ReproducirAudio(_presenter.Configuracion.AudioPista);
+            if (RetoSeleccionView.ModoLecturaActivo)
+                LocutorSeccionesJuego.HablarSiempreSiLectura(_vista, "hu14_sel_guacamayo", _presenter.Configuracion.AudioPista);
         }
 
         private void ElegirHogar(int indice)
@@ -232,7 +232,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             AudioClip clip = _ultimoError >= 0
                 ? _presenter.Configuracion.ObtenerAudioCorreccion(_ultimoError)
                 : _origenSeleccionado
-                    ? _presenter.Configuracion.AudioPista
+                    ? LocutorSeccionesJuego.CargarClip("hu14_sel_guacamayo") ?? _presenter.Configuracion.AudioPista
                     : _resuelto
                         ? _presenter.Configuracion.AudioFelicitacion
                         : _presenter.Configuracion.AudioLectura;
@@ -622,7 +622,11 @@ namespace GuardianesAmazonicos.Views.Mecanicas
         {
             if (!RetoSeleccionView.ModoLecturaActivo || _presenter == null || _presenter.Configuracion == null || _vista == null) return;
             AudioClip clip = _modoLimpieza
-                ? PronunciacionRecogerBasura()
+                ? _correctas > 0 && _correctas < _residuosEscena.Count
+                    ? LocutorSeccionesJuego.CargarClip((_residuosEscena.Count - _correctas) == 1 ? "hu18_ok_2" : "hu18_ok_1")
+                    : _correctas >= _residuosEscena.Count && _correctas > 0
+                        ? _presenter.Configuracion.AudioFelicitacion
+                        : PronunciacionRecogerBasura()
                 : _indiceConsecuencia >= 0
                     ? _presenter.Configuracion.ObtenerAudioCorreccion(_indiceConsecuencia)
                     : _presenter.Configuracion.AudioLectura;

@@ -32,6 +32,7 @@ namespace GuardianesAmazonicos.Presenters
         private EstadoTarjetaSeleccionada _estadoTarjetaSeleccionada;
         private EstadoIncorrecto _estadoIncorrecto;
         private EstadoCorrecto _estadoCorrecto;
+        private bool _retoCompletadoGuardado;
 
         public RetoSeleccionConfiguracion Configuracion => _configuracion;
         public bool EstaResuelto => _modelo != null && _modelo.Resuelto;
@@ -146,8 +147,10 @@ namespace GuardianesAmazonicos.Presenters
                 }
 
                 vista.PermitirRegresar(NavegacionNiveles.HayAnterior());
-                // Exigir completar la actividad actual antes de habilitar el botón Avanzar.
-                vista.PermitirAvanzar(false);
+                // Al volver a una escena ya completada, conservar habilitado el avance.
+                // El progreso persistido permite revisar retos anteriores sin rehacerlos.
+                _retoCompletadoGuardado = RetoYaCompletado();
+                vista.PermitirAvanzar(_retoCompletadoGuardado && NavegacionNiveles.HaySiguiente(_configuracion.SiguienteEscena));
                 vista.ActualizarEstadoVisualLectura(RetoSeleccionView.ModoLecturaActivo);
             }
 
@@ -298,7 +301,7 @@ namespace GuardianesAmazonicos.Presenters
 
         protected void Avanzar()
         {
-            if (_modelo != null && _modelo.Resuelto)
+            if ((_modelo != null && _modelo.Resuelto) || _retoCompletadoGuardado)
             {
                 NavegarSiguiente();
             }

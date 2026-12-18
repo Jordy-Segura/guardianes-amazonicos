@@ -5,6 +5,7 @@ using System.Linq;
 using GuardianesAmazonicos.Models;
 using GuardianesAmazonicos.Presenters;
 using GuardianesAmazonicos.Views;
+using GuardianesAmazonicos.Views.Mecanicas;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -114,8 +115,60 @@ namespace GuardianesAmazonicos.Editor
             Comprobar(BuildSceneHU19.ConfigAnimalEscondidoPath, BuildSceneHU19.EscenaAnimalEscondidoPath, 7, false);
             Comprobar(IntegrarNivel02.ConfigRespetar, BuildNivel02Escena09.RutaEscena, 8, true);
             ComprobarRecompensa();
+            ComprobarMecanicasHU14HU18();
 
-            Debug.Log("Integración Nivel 2: contenido de HU-15, HU-16, HU-19, HU-20 y HU-23 verificado.");
+            Debug.Log("Integración Nivel 2: contenido, mecánicas HU-14/HU-18 y audio verificados.");
+        }
+
+        private static void ComprobarMecanicasHU14HU18()
+        {
+            ComprobarMecanicaConAudio(
+                IntegrarNivel02.ConfigHogarGuacamayo,
+                IntegrarNivel02.EscenaHogarGuacamayo,
+                typeof(MecanicaHU14UnirHogar),
+                new[] { "hu14_sel_guacamayo", "hu14_primero_ave" });
+            ComprobarMecanicaConAudio(
+                IntegrarNivel02.ConfigBasuraSelva,
+                IntegrarNivel02.EscenaBasuraSelva,
+                typeof(MecanicaHU18ClasificarBasura),
+                new[] { "hu18_err", "hu18_ok_1", "hu18_ok_2" });
+        }
+
+        private static void ComprobarMecanicaConAudio(
+            string rutaConfiguracion,
+            string rutaEscena,
+            Type tipoMecanica,
+            string[] clavesAudioSeccion)
+        {
+            RetoSeleccionConfiguracion configuracion = Cargar(rutaConfiguracion);
+            Assert(configuracion.AudioLectura != null, rutaConfiguracion + ": tiene audio de lectura");
+            Assert(configuracion.AudioPista != null, rutaConfiguracion + ": tiene audio de ayuda");
+            Assert(configuracion.AudioFelicitacion != null, rutaConfiguracion + ": tiene audio de felicitación");
+            Assert(configuracion.AudioCorrecciones != null && configuracion.AudioCorrecciones.Length == 3
+                && configuracion.AudioCorrecciones[1] != null && configuracion.AudioCorrecciones[2] != null,
+                rutaConfiguracion + ": cada respuesta incorrecta tiene audio de corrección");
+
+            string carpeta = "Assets/Resources/AudioSecciones/";
+            foreach (string clave in clavesAudioSeccion)
+            {
+                Assert(AssetDatabase.LoadAssetAtPath<AudioClip>(carpeta + clave + ".wav") != null,
+                    rutaConfiguracion + ": existe la locución " + clave);
+            }
+
+            Scene escena = EditorSceneManager.OpenScene(rutaEscena, OpenSceneMode.Single);
+            MonoBehaviour mecanica = escena.GetRootGameObjects()
+                .SelectMany(objeto => objeto.GetComponentsInChildren<MonoBehaviour>(true))
+                .FirstOrDefault(componente => componente != null && componente.GetType() == tipoMecanica);
+            PresenterRetoBase presenter = escena.GetRootGameObjects()
+                .SelectMany(objeto => objeto.GetComponentsInChildren<PresenterRetoBase>(true))
+                .FirstOrDefault(componente => componente != null);
+            Assert(mecanica != null, rutaEscena + ": tiene su mecánica interactiva");
+            Assert(presenter != null && presenter.Configuracion == configuracion,
+                rutaEscena + ": mecánica y presentador usan la configuración esperada");
+            Assert(escena.GetRootGameObjects()
+                    .SelectMany(objeto => objeto.GetComponentsInChildren<AudioSource>(true))
+                    .Any(fuente => fuente != null),
+                rutaEscena + ": tiene una fuente de audio enlazada");
         }
 
         private static void ComprobarRecompensa()
