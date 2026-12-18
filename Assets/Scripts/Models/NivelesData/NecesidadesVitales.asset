@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: NecesidadesVitales
   m_EditorClassIdentifier: Assembly-CSharp::GuardianesAmazonicos.Models.RetoSeleccionConfiguracion
   _nivel: 2
-  _numeroEscena: 7
-  _totalEscenas: 12
+  _numeroEscena: 5
+  _totalEscenas: 10
   _tituloNivel: "Nivel 2 \u2022 Cuido los animales"
-  _siguienteEscena: Escena08_HU19_AnimalEscondido
+  _siguienteEscena: Escena06_HU18_BasuraSelva
   _pregunta: "\xA1Une las parejas! Conecta con una l\xEDnea cada animal con su alimento, agua limpia o lugar seguro."
   _opciones:
   - "Frutas de la selva"
@@ -111,9 +111,9 @@ MonoBehaviour:
   _bienvenidaAudio: {fileID: 0}
   _bienvenidaVideoSenas: 
   _fuente: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  numeroEscena: 7
+  numeroEscena: 5
   titulo: "Nivel 2 \u2022 Cuido los animales"
-  textoProgreso: 7 de 12
+  textoProgreso: 5 de 10
   pregunta: "\xA1Une las parejas! Conecta con una l\xEDnea cada animal con su alimento, agua limpia o lugar seguro."
   instruccion: 
   opciones:
@@ -132,7 +132,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 851068a12e1c486f7f91fed4b598a51e, type: 3}
   - {fileID: 8300000, guid: 9521c86806ab1daf5d32cbae5f4ccaed, type: 3}
   - {fileID: 8300000, guid: cb3c73fa866d919ffec397498de9f210, type: 3}
-  siguienteEscena: Escena08_HU19_AnimalEscondido
+  siguienteEscena: Escena06_HU18_BasuraSelva
   textoContinuar: SIGUIENTE NECESIDAD
   fondo: {fileID: 21300000, guid: d84eb283f1f0456bfce04484df0c7bd9, type: 3}
   imagenEscena: {fileID: 21300000, guid: 9d170c3024eeca87892fa0f8ab88bd95, type: 3}

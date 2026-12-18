@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GuardianesAmazonicos.Models.RetoSeleccionConfiguracion
   _nivel: 2
   _numeroEscena: 1
-  _totalEscenas: 12
+  _totalEscenas: 10
   _tituloNivel: "Nivel 2 \u2022 Cuido los animales"
   _siguienteEscena: Escena02_HU14_HogarGuacamayo
   _pregunta: "\xA1Misi\xF3n rescate! Recicla la basura, toca 3 veces el hacha para detenerla y riega el brote."
@@ -113,7 +113,7 @@ MonoBehaviour:
   _fuente: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   numeroEscena: 1
   titulo: "Nivel 2 \u2022 Cuido los animales"
-  textoProgreso: 1 de 12
+  textoProgreso: 1 de 10
   pregunta: "\xA1Misi\xF3n rescate! Recicla la basura, toca 3 veces el hacha para detenerla y riega el brote."
   instruccion: 
   opciones:

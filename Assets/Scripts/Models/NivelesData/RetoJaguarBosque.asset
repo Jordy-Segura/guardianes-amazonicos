@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: RetoJaguarBosque
   m_EditorClassIdentifier: Assembly-CSharp::GuardianesAmazonicos.Models.RetoSeleccionConfiguracion
   _nivel: 2
-  _numeroEscena: 4
-  _totalEscenas: 12
+  _numeroEscena: 3
+  _totalEscenas: 10
   _tituloNivel: "Nivel 2 \u2022 Cuido los animales"
   _siguienteEscena: Escena05_CuidarRioTortugaSabia
   _pregunta: "El jaguar necesita un lugar tranquilo para vivir y encontrar alimento.\n\xBFQu\xE9 debemos proteger para ayudarlo?"
@@ -103,9 +103,9 @@ MonoBehaviour:
   _bienvenidaAudio: {fileID: 0}
   _bienvenidaVideoSenas: 
   _fuente: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  numeroEscena: 4
+  numeroEscena: 3
   titulo: "Nivel 2 \u2022 Cuido los animales"
-  textoProgreso: 4 de 12
+  textoProgreso: 3 de 10
   pregunta: "El jaguar necesita un lugar tranquilo para vivir y encontrar alimento.\n\xBFQu\xE9 debemos proteger para ayudarlo?"
   instruccion: 
   opciones:

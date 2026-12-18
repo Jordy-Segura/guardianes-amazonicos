@@ -17,7 +17,8 @@ namespace GuardianesAmazonicos.Presenters
     /// </summary>
     public sealed class RecompensaNivelPresenter : MonoBehaviour
     {
-        private const int ESCENA_RECOMPENSA = 12;
+        private const int ESCENA_RECOMPENSA = 10;
+        private const int TOTAL_ESCENAS_NIVEL_2 = 10;
 
         [SerializeField] private BienvenidaNivelView _vista;
         [SerializeField, Min(1)] private int _numeroEscena = ESCENA_RECOMPENSA;
@@ -80,7 +81,7 @@ namespace GuardianesAmazonicos.Presenters
         {
             if (_vista == null) return;
 
-            _vista.MostrarProgreso(_numeroEscena, AventuraBienvenidaModel.TotalPuntosProgreso);
+            _vista.MostrarProgreso(ESCENA_RECOMPENSA, TOTAL_ESCENAS_NIVEL_2);
             _vista.PermitirNavegacion(NavegacionNiveles.HayAnterior(), false);
             if (_panelRecompensa != null) _panelRecompensa.SetActive(false);
         }
