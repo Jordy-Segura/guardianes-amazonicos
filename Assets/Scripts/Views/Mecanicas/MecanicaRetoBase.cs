@@ -24,16 +24,22 @@ namespace GuardianesAmazonicos.Views.Mecanicas
         protected static readonly Color TintaOscura = EstiloInterfazJuego.TintaOscura;
 
         protected PresenterRetoBase Presenter { get; private set; }
-        protected RetoSeleccionView Vista { get; private set; }
+        protected RetoSeleccionView Vista { get; set; }
         protected RetoSeleccionConfiguracion Configuracion => Presenter != null ? Presenter.Configuracion : null;
         protected RectTransform CapaActividad { get; private set; }
-        protected RectTransform ContenedorMecanica { get; private set; }
+        protected RectTransform ContenedorMecanica { get; set; }
         protected EfectosAmbienteSelva Efectos { get; private set; }
-        protected TMP_FontAsset Fuente { get; private set; }
+        protected TMP_FontAsset Fuente { get; set; }
 
         private bool _inicializada;
 
         protected virtual bool OcultarTarjetasBase => true;
+
+        /// <summary>
+        /// Permite a una mecánica reutilizar una jerarquía ya guardada en la escena (por ejemplo,
+        /// la vista previa de edición) en lugar de crear una nueva capa en tiempo de ejecución.
+        /// </summary>
+        protected virtual RectTransform ObtenerContenedorMecanicaGuardado() => null;
 
         protected virtual void Start()
         {
@@ -69,19 +75,33 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 Vista.OcultarTarjetasTradicionales(true);
             }
 
-            GameObject contGo = new GameObject("CapaMecanica_" + GetType().Name, typeof(RectTransform));
-            contGo.transform.SetParent(CapaActividad, false);
-            // Colocar la capa de mecánica justo antes del botón «Intentarlo de nuevo» para nunca taparlo
-            Transform btnReintentar = CapaActividad.Find("BotonIntentarloDeNuevo");
-            if (btnReintentar != null)
+            RectTransform contenedorGuardado = ObtenerContenedorMecanicaGuardado();
+            if (contenedorGuardado != null)
             {
-                contGo.transform.SetSiblingIndex(btnReintentar.GetSiblingIndex());
+                ContenedorMecanica = contenedorGuardado;
+                // Colocar la capa de mecánica justo antes del botón «Intentarlo de nuevo» para nunca taparlo
+                Transform btnReintentar = CapaActividad.Find("BotonIntentarloDeNuevo");
+                if (btnReintentar != null)
+                {
+                    contenedorGuardado.SetSiblingIndex(btnReintentar.GetSiblingIndex());
+                }
             }
-            ContenedorMecanica = contGo.transform as RectTransform;
-            ContenedorMecanica.anchorMin = Vector2.zero;
-            ContenedorMecanica.anchorMax = Vector2.one;
-            ContenedorMecanica.offsetMin = Vector2.zero;
-            ContenedorMecanica.offsetMax = Vector2.zero;
+            else
+            {
+                GameObject contGo = new GameObject("CapaMecanica_" + GetType().Name, typeof(RectTransform));
+                contGo.transform.SetParent(CapaActividad, false);
+                // Colocar la capa de mecánica justo antes del botón «Intentarlo de nuevo» para nunca taparlo
+                Transform btnReintentar = CapaActividad.Find("BotonIntentarloDeNuevo");
+                if (btnReintentar != null)
+                {
+                    contGo.transform.SetSiblingIndex(btnReintentar.GetSiblingIndex());
+                }
+                ContenedorMecanica = contGo.transform as RectTransform;
+                ContenedorMecanica.anchorMin = Vector2.zero;
+                ContenedorMecanica.anchorMax = Vector2.one;
+                ContenedorMecanica.offsetMin = Vector2.zero;
+                ContenedorMecanica.offsetMax = Vector2.zero;
+            }
 
             Presenter.OnReintentoMecanica += ManejarReintento;
             Presenter.OnRondaCambiada += AlCambiarRonda;

@@ -72,6 +72,8 @@ namespace GuardianesAmazonicos.Presenters
 
                 _vista.PermitirAvanzar(NavegacionNiveles.HaySiguiente(_configuracion.SiguienteEscena));
 
+                SincronizarEstadoCorrecto();
+
                 if (!Application.isPlaying || _arbolesYaSembradosEnVivo)
                 {
                     _vista.MostrarCorrecta(indice, felicitacion);
@@ -89,6 +91,7 @@ namespace GuardianesAmazonicos.Presenters
             {
                 _vista.ReproducirAudio(ObtenerAudioError(indice));
             }
+            SincronizarEstadoIncorrecto();
         }
 
         private IEnumerator MostrarCelebracionTrasCrecimiento(int indice, string felicitacion)

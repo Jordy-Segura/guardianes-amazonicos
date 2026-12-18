@@ -17,7 +17,7 @@ MonoBehaviour:
   _totalEscenas: 12
   _tituloNivel: "Nivel 2 \u2022 Cuido los animales"
   _siguienteEscena: Escena06_HU18_BasuraSelva
-  _pregunta: "La Tortuga Sabia vive junto al r\xEDo amaz\xF3nico. \xBFQu\xE9 acci\xF3n ayuda a mantener limpio su hogar?"
+  _pregunta: "\xA1Oh, no! \xA1El r\xEDo de la Tortuga Sabia est\xE1 lleno de basura! Ay\xFAdame a limpiarlo."
   _opciones:
   - "Botar pl\xE1sticos"
   - "Cuidar el r\xEDo y no tirar basura"
@@ -28,11 +28,11 @@ MonoBehaviour:
   - {fileID: -6277274079625501688, guid: c1cb7093e247ff04a8defa6a53a731cb, type: 3}
   _indiceCorrecto: 1
   _explicacionesIncorrectas:
-  - "Botar pl\xE1sticos ensucia el agua y puede lastimar a la Tortuga Sabia. Busca la acci\xF3n que mantiene el r\xEDo limpio."
+  - "Botar pl\xE1sticos ensucia el r\xEDo y lastima a los animales. Ay\xFAdame tocando la basura que flota."
   - 
-  - "Ensuciar el agua quita a la Tortuga Sabia un hogar limpio y sano. Busca la acci\xF3n que cuida el r\xEDo."
-  _pista: "Piensa en la acci\xF3n que deja el agua limpia y segura para la Tortuga Sabia y los animales del r\xEDo."
-  _felicitacion: "\xA1Correcto! Mantener limpio el r\xEDo ayuda a los animales"
+  - "Ensuciar el agua quita el hogar limpio a la Tortuga Sabia. Ay\xFAdala tocando la basura del r\xEDo."
+  _pista: "Las botellas, las fundas y las latas son basura: t\xF3calas para retirarlas del r\xEDo. Los peces son nuestros amigos, no se tocan."
+  _felicitacion: "\xA1Excelente trabajo, guardi\xE1n! \xA1Ahora mi hogar est\xE1 limpio y puedo vivir feliz!"
   _imagenEscena: {fileID: 21300000, guid: 00f4c4051263cbb4fbb74e96b1fb09d6, type: 3}
   _mostrarImagenEscena: 1
   _elementoEscena: {fileID: 0}
@@ -94,13 +94,13 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 97d8ec29cba817214dca5e2bb596d2ff, type: 3}
   - {fileID: 21300000, guid: 0767080f484f39e6dc70759059429479, type: 3}
   - {fileID: 21300000, guid: 4520c41f70507031c43f67715e6f4924, type: 3}
-  _audioLectura: {fileID: 8300000, guid: a8c16ade491a4c14b7c63c15c6c41812, type: 3}
-  _audioPista: {fileID: 8300000, guid: c37ba3edd8ca43f2bdc876288e57ff56, type: 3}
+  _audioLectura: {fileID: 8300000, guid: 99caaa5111a24af5b11622d4e08c47ec, type: 3}
+  _audioPista: {fileID: 8300000, guid: 689b3cec8c7f45db8f81cff4e6d98080, type: 3}
   _audioCorrecciones:
-  - {fileID: 8300000, guid: 20278ec3f5234e9d8221e652731ebcca, type: 3}
+  - {fileID: 8300000, guid: 3e26e6f9b4df4e44810d740775031e52, type: 3}
   - {fileID: 0}
-  - {fileID: 8300000, guid: 39b0ab0c86c641718b514d06cce20cd8, type: 3}
-  _audioFelicitacion: {fileID: 8300000, guid: 2e773c6cb13c46ad91cc5cfd96f96d3e, type: 3}
+  - {fileID: 8300000, guid: 20ad077bee7c45c89800e6c588df5e94, type: 3}
+  _audioFelicitacion: {fileID: 8300000, guid: c4272bdfc0584b05b2e151df08705b29, type: 3}
   _videoSenas: senas_nivel_02_pregunta_05.mp4
   _mostrarBienvenida: 0
   _bienvenidaEtiquetaNivel: 
@@ -114,7 +114,7 @@ MonoBehaviour:
   numeroEscena: 5
   titulo: "Nivel 2 \u2022 Cuido los animales"
   textoProgreso: 5 de 12
-  pregunta: "La Tortuga Sabia vive junto al r\xEDo amaz\xF3nico. \xBFQu\xE9 acci\xF3n ayuda a mantener limpio su hogar?"
+  pregunta: "\xA1Oh, no! \xA1El r\xEDo de la Tortuga Sabia est\xE1 lleno de basura! Ay\xFAdame a limpiarlo."
   instruccion: 
   opciones:
   - "Botar pl\xE1sticos"
@@ -126,13 +126,13 @@ MonoBehaviour:
   - {fileID: -6277274079625501688, guid: c1cb7093e247ff04a8defa6a53a731cb, type: 3}
   atlasDosPorDos: {fileID: 0}
   indiceCorrecto: 1
-  pistaIncorrecta: "Piensa en la acci\xF3n que deja el agua limpia y segura para la Tortuga Sabia y los animales del r\xEDo."
-  mensajeCorrecto: "\xA1Correcto! Mantener limpio el r\xEDo ayuda a los animales"
+  pistaIncorrecta: "Las botellas, las fundas y las latas son basura: t\xF3calas para retirarlas del r\xEDo. Los peces son nuestros amigos, no se tocan."
+  mensajeCorrecto: "\xA1Excelente trabajo, guardi\xE1n! \xA1Ahora mi hogar est\xE1 limpio y puedo vivir feliz!"
   pronunciaciones:
   - {fileID: 8300000, guid: 4bc59d79835abfb5b2f86f68c9353dd8, type: 3}
   - {fileID: 8300000, guid: 844a5a8af073693e67701353b501daab, type: 3}
   - {fileID: 8300000, guid: ec8c8e2bbf224020005c09266ed1ef4f, type: 3}
-
+  - {fileID: 0}
   siguienteEscena: Escena06_HU18_BasuraSelva
   textoContinuar: SIGUIENTE RETO
   fondo: {fileID: 21300000, guid: d84eb283f1f0456bfce04484df0c7bd9, type: 3}

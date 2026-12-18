@@ -94,6 +94,7 @@ namespace GuardianesAmazonicos.Presenters
             _modelo.Confirmar();
             _vista.ActualizarContenidoRonda(null, null, null, null, "SIGUIENTE RETO");
             _vista.MostrarCorrecta(_configuracion.IndiceCorrecto, mensaje);
+            SincronizarEstadoCorrecto();
             if (RetoSeleccionView.ModoLecturaActivo)
             {
                 _vista.ReproducirAudio(ObtenerAudioAcierto());
@@ -129,6 +130,7 @@ namespace GuardianesAmazonicos.Presenters
                 {
                     _vista.PermitirAvanzar(NavegacionNiveles.HaySiguiente(_configuracion.SiguienteEscena));
                 }
+                SincronizarEstadoCorrecto();
                 return;
             }
 
@@ -139,6 +141,7 @@ namespace GuardianesAmazonicos.Presenters
             {
                 _vista.ReproducirAudio(ObtenerAudioError(indice));
             }
+            SincronizarEstadoIncorrecto();
         }
 
         protected override void Siguiente()
@@ -155,6 +158,7 @@ namespace GuardianesAmazonicos.Presenters
                 NotificarRondaCambiada(_indiceRonda);
                 _vista.EnfocarTarjeta(0);
                 if (RetoSeleccionView.ModoLecturaActivo) ReproducirEstadoActual();
+                SincronizarEstadoSinSeleccion();
                 return;
             }
 
