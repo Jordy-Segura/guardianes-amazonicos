@@ -12,7 +12,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
     /// reconocer la conducta respetuosa hacia los animales silvestres).
     /// El estudiante recorre tres rondas (venado, mono y guacamayo). En cada una ve el
     /// marco grande de la selva con los animales y elige entre dos tarjetas ilustradas
-    /// colocadas a los lados del marco: la conducta respetuosa «Observar desde lejos»
+    /// colocadas en una fila debajo del marco: la conducta respetuosa «Observar desde lejos»
     /// (correcta) y una conducta incorrecta (comida humana o perseguir). Al acertar
     /// avanza de ronda, se desbloquea el tramo del sendero y se ilumina el foco del
     /// animal correspondiente; si falla recibe una explicación formativa sin
@@ -88,11 +88,11 @@ namespace GuardianesAmazonicos.Views.Mecanicas
         };
         private static readonly Vector2[] CentrosTarjetaPorLado =
         {
-            new Vector2(729f, -544f),
-            new Vector2(1695f, -544f)
+            new Vector2(1060f, -915f),
+            new Vector2(1550f, -915f)
         };
-        private static readonly Vector2 TamanoTarjetaSendero = new Vector2(210f, 240f);
-        // Marco grande de la selva (interior de 724 x 407) con las tarjetas a sus lados.
+        private static readonly Vector2 TamanoTarjetaSendero = new Vector2(320f, 210f);
+        // Marco grande de la selva; las dos tarjetas de respuesta quedan en una fila inferior.
         private static readonly Vector2 PosicionMarcoSendero = new Vector2(829f, -180f);
         private static readonly Vector2 TamanoMarcoSendero = new Vector2(766f, 443f);
         private static readonly string[] EtiquetasTarjetaPorDefecto =
