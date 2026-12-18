@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: RetoAnimalEscondido
   m_EditorClassIdentifier: Assembly-CSharp::GuardianesAmazonicos.Models.RetoSeleccionConfiguracion
   _nivel: 2
-  _numeroEscena: 8
-  _totalEscenas: 12
+  _numeroEscena: 7
+  _totalEscenas: 10
   _tituloNivel: "Nivel 2 \u2022 Cuido los animales"
   _siguienteEscena: Escena09_RespetarAnimalesSilvestres
   _pregunta: "Tiene manchas en su cuerpo, camina por la selva y necesita un bosque para vivir.\n\xBFDe qu\xE9 animal hablamos?"
@@ -103,9 +103,9 @@ MonoBehaviour:
   _bienvenidaAudio: {fileID: 0}
   _bienvenidaVideoSenas: 
   _fuente: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  numeroEscena: 8
+  numeroEscena: 7
   titulo: "Nivel 2 \u2022 Cuido los animales"
-  textoProgreso: 8 de 12
+  textoProgreso: 7 de 10
   pregunta: "Tiene manchas en su cuerpo, camina por la selva y necesita un bosque para vivir.\n\xBFDe qu\xE9 animal hablamos?"
   instruccion: 
   opciones:

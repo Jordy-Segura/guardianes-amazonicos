@@ -167,7 +167,8 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                     Mathf.Abs(p.x - posCanasta.x) <= 92f)
                 {
                     ProcesarCaptura(f);
-                    _frutos.RemoveAt(i);
+                    if (_completado) return;
+                    if (i < _frutos.Count) _frutos.RemoveAt(i);
                     continue;
                 }
 

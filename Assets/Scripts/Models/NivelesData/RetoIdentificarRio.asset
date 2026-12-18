@@ -16,7 +16,7 @@ MonoBehaviour:
   _numeroEscena: 7
   _totalEscenas: 12
   _tituloNivel: "Nivel 1 \u2022 Conozco la selva"
-  _siguienteEscena: 
+  _siguienteEscena: Escena08_HU08_Mariposa
   _pregunta: "El r\xEDo recorre la selva y lleva agua dulce entre sus orillas.\n\xBFCu\xE1l de estas im\xE1genes muestra un r\xEDo?"
   _opciones:
   - Vaso de agua
@@ -127,7 +127,7 @@ MonoBehaviour:
   pistaIncorrecta: Busca el agua dulce que fluye entre dos orillas y atraviesa la selva.
   mensajeCorrecto: "\xA1Muy bien! Encontraste el r\xEDo."
   pronunciaciones: []
-  siguienteEscena: 
+  siguienteEscena: Escena08_HU08_Mariposa
   textoContinuar: SIGUIENTE RETO
   fondo: {fileID: 21300000, guid: b6a590ffb5b48f412f32db0b1482e1b9, type: 3}
   imagenEscena: {fileID: 0}

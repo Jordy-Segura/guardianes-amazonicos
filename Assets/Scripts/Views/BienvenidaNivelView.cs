@@ -15,6 +15,7 @@ namespace GuardianesAmazonicos.Views
     {
         private const string VIDEO_BIENVENIDA_DEFECTO = "BienvenidaLSEC.mp4";
         private const string VIDEO_RECOMPENSA_DEFECTO = "senas_nivel_01_recompensa.mp4";
+        private const string VIDEO_RECOMPENSA_NIVEL2 = "senas_nivel_02_recompensa.mp4";
         private const string MENSAJE_VIDEO_PENDIENTE =
             "El video de bienvenida en lengua de señas está pendiente de grabación con la intérprete aprobada.";
 
@@ -223,11 +224,17 @@ namespace GuardianesAmazonicos.Views
             DesplazarContenidoParaSenas(true);
             BloquearCapaBase(false);
 
-            bool esRecompensa = SceneManager.GetActiveScene().name.IndexOf("Recompensa", StringComparison.OrdinalIgnoreCase) >= 0;
+            string nombreEscena = SceneManager.GetActiveScene().name;
+            bool esRecompensa = nombreEscena.IndexOf("Recompensa", StringComparison.OrdinalIgnoreCase) >= 0;
+            bool esRecompensaNivel2 = esRecompensa &&
+                (nombreEscena.IndexOf("HU23", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                 nombreEscena.IndexOf("Animales", StringComparison.OrdinalIgnoreCase) >= 0);
             string seccion = esRecompensa ? "Recompensa" : "Bienvenida";
-            string subtitulo = esRecompensa
-                ? "¡Felicidades, guardián! Completaste todas las actividades del nivel."
-                : "¡Hola, guardián! Bienvenido a la selva amazónica. Presiona Comenzar para iniciar la aventura.";
+            string subtitulo = esRecompensaNivel2
+                ? "¡Felicidades, Guardián de los Animales! Completaste el Nivel 2 y ganaste tu insignia."
+                : (esRecompensa
+                    ? "¡Felicidades, guardián! Completaste todas las actividades del Nivel 1."
+                    : "¡Hola, guardián! Bienvenido a la selva amazónica. Presiona Comenzar para iniciar la aventura.");
 
             _panelSenasLateral?.Mostrar(ResolverArchivoVideoSenas(), seccion, subtitulo);
         }
@@ -249,11 +256,15 @@ namespace GuardianesAmazonicos.Views
             if (_contenidoDesplazadoPorSenas == desplazar || _capaBase == null) return;
             _contenidoDesplazadoPorSenas = desplazar;
 
-            // 1. Centrar los elementos de Bienvenida / Recompensa (dejando FondoBienvenida quieto)
+            // 1. Centrar como un solo bloque rígido los hijos de Bienvenida Y los hermanos móviles en CapaBase
+            //    (p. ej. ImagenPresentacion / Hoja del Explorador en Escena12_Recompensa_final)
             Transform contenedorBienvenida = _capaBase.transform.Find("Bienvenida");
             if (contenedorBienvenida != null)
             {
-                PanelSenasLateral.AjustarContenedorEnZonaDerecha(contenedorBienvenida.gameObject, desplazar, _posicionesOriginales);
+                PanelSenasLateral.AjustarBloqueEnZonaDerecha(
+                    new[] { contenedorBienvenida.gameObject, _capaBase.gameObject },
+                    desplazar,
+                    _posicionesOriginales);
             }
             else
             {
@@ -285,8 +296,12 @@ namespace GuardianesAmazonicos.Views
         private string ResolverArchivoVideoSenas()
         {
             if (!string.IsNullOrWhiteSpace(_archivoVideoSenas)) return _archivoVideoSenas;
-            bool esRecompensa = SceneManager.GetActiveScene().name.IndexOf("Recompensa", StringComparison.OrdinalIgnoreCase) >= 0;
-            return esRecompensa ? VIDEO_RECOMPENSA_DEFECTO : VIDEO_BIENVENIDA_DEFECTO;
+            string nombre = SceneManager.GetActiveScene().name;
+            bool esRecompensa = nombre.IndexOf("Recompensa", StringComparison.OrdinalIgnoreCase) >= 0;
+            if (!esRecompensa) return VIDEO_BIENVENIDA_DEFECTO;
+            bool esNivel2 = nombre.IndexOf("HU23", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            nombre.IndexOf("Animales", StringComparison.OrdinalIgnoreCase) >= 0;
+            return esNivel2 ? VIDEO_RECOMPENSA_NIVEL2 : VIDEO_RECOMPENSA_DEFECTO;
         }
 
         private void BloquearCapaBase(bool bloquear)

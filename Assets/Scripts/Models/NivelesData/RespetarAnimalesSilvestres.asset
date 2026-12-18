@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: RespetarAnimalesSilvestres
   m_EditorClassIdentifier: Assembly-CSharp::GuardianesAmazonicos.Models.RetoSeleccionConfiguracion
   _nivel: 2
-  _numeroEscena: 9
-  _totalEscenas: 12
+  _numeroEscena: 8
+  _totalEscenas: 10
   _tituloNivel: "Nivel 2 \u2022 Cuido los animales"
   _siguienteEscena: Escena10_HU21_ProtegerHabitatArboles
   _pregunta: "Unos visitantes caminan por la selva y encuentran animales silvestres. \xBFCu\xE1l es la conducta respetuosa hacia ellos?"
@@ -111,9 +111,9 @@ MonoBehaviour:
   _bienvenidaAudio: {fileID: 0}
   _bienvenidaVideoSenas: 
   _fuente: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  numeroEscena: 9
+  numeroEscena: 8
   titulo: "Nivel 2 \u2022 Cuido los animales"
-  textoProgreso: 9 de 12
+  textoProgreso: 8 de 10
   pregunta: "Unos visitantes caminan por la selva y encuentran animales silvestres. \xBFCu\xE1l es la conducta respetuosa hacia ellos?"
   instruccion: 
   opciones:

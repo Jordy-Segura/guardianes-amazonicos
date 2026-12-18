@@ -273,44 +273,71 @@ namespace GuardianesAmazonicos.Views
             bool desplazar,
             Dictionary<RectTransform, Vector2> cachePosiciones)
         {
-            if (contenedor == null || cachePosiciones == null) return;
+            if (contenedor == null) return;
+            AjustarBloqueEnZonaDerecha(new[] { contenedor }, desplazar, cachePosiciones);
+        }
+
+        /// <summary>
+        /// Desplaza como un solo bloque rígido los elementos móviles de uno o más contenedores
+        /// hermanos (por ejemplo Bienvenida + ImagenPresentacion en CapaBase) para mantener su
+        /// alineación relativa exacta dentro de la zona derecha [758..1898].
+        /// </summary>
+        public static void AjustarBloqueEnZonaDerecha(
+            GameObject[] contenedores,
+            bool desplazar,
+            Dictionary<RectTransform, Vector2> cachePosiciones)
+        {
+            if (contenedores == null || contenedores.Length == 0 || cachePosiciones == null) return;
 
             List<RectTransform> moviles = new List<RectTransform>();
+            HashSet<Transform> procesados = new HashSet<Transform>();
+            HashSet<Transform> contenedoresSet = new HashSet<Transform>();
+            for (int c = 0; c < contenedores.Length; c++)
+            {
+                if (contenedores[c] != null) contenedoresSet.Add(contenedores[c].transform);
+            }
+
             float minX = float.MaxValue;
             float maxX = float.MinValue;
 
-            foreach (Transform hijo in contenedor.transform)
+            for (int c = 0; c < contenedores.Length; c++)
             {
-                if (hijo == null) continue;
-                string n = hijo.name;
+                GameObject contenedor = contenedores[c];
+                if (contenedor == null) continue;
 
-                if (EsFondoFijo(n)) continue;
-
-                if (EsPersonajeIzquierdo(n))
+                foreach (Transform hijo in contenedor.transform)
                 {
-                    hijo.gameObject.SetActive(!desplazar);
-                    continue;
+                    if (hijo == null || !procesados.Add(hijo) || contenedoresSet.Contains(hijo)) continue;
+                    string n = hijo.name;
+
+                    if (EsFondoFijo(n)) continue;
+
+                    if (EsPersonajeIzquierdo(n))
+                    {
+                        hijo.gameObject.SetActive(!desplazar);
+                        continue;
+                    }
+
+                    RectTransform rt = hijo as RectTransform;
+                    if (rt == null) continue;
+
+                    float ancho = Mathf.Abs(rt.sizeDelta.x) > 1f ? Mathf.Abs(rt.sizeDelta.x) : rt.rect.width;
+                    // Ignorar capas de fondo o contenedores que cubren toda la pantalla (ancho >= 1750 px)
+                    if (ancho >= 1750f || (rt.anchorMin.x < 0.05f && rt.anchorMax.x > 0.95f)) continue;
+
+                    if (!cachePosiciones.ContainsKey(rt))
+                    {
+                        cachePosiciones[rt] = rt.anchoredPosition;
+                    }
+
+                    Vector2 origen = cachePosiciones[rt];
+                    moviles.Add(rt);
+
+                    float bordeIzq = origen.x - rt.pivot.x * ancho;
+                    float bordeDer = bordeIzq + ancho;
+                    if (bordeIzq < minX) minX = bordeIzq;
+                    if (bordeDer > maxX) maxX = bordeDer;
                 }
-
-                RectTransform rt = hijo as RectTransform;
-                if (rt == null) continue;
-
-                float ancho = Mathf.Abs(rt.sizeDelta.x) > 1f ? Mathf.Abs(rt.sizeDelta.x) : rt.rect.width;
-                // Ignorar capas de fondo que cubren toda la pantalla (ancho >= 1750 px)
-                if (ancho >= 1750f || (rt.anchorMin.x < 0.05f && rt.anchorMax.x > 0.95f)) continue;
-
-                if (!cachePosiciones.ContainsKey(rt))
-                {
-                    cachePosiciones[rt] = rt.anchoredPosition;
-                }
-
-                Vector2 origen = cachePosiciones[rt];
-                moviles.Add(rt);
-
-                float bordeIzq = origen.x - rt.pivot.x * ancho;
-                float bordeDer = bordeIzq + ancho;
-                if (bordeIzq < minX) minX = bordeIzq;
-                if (bordeDer > maxX) maxX = bordeDer;
             }
 
             if (moviles.Count == 0) return;

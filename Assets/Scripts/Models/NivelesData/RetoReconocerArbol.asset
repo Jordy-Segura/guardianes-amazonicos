@@ -16,7 +16,7 @@ MonoBehaviour:
   _numeroEscena: 11
   _totalEscenas: 12
   _tituloNivel: "Nivel 1 \u2022 Conozco la selva"
-  _siguienteEscena: 
+  _siguienteEscena: Escena12_Recompensa_final
   _pregunta: "Los \xE1rboles de la selva tienen tronco, ramas y hojas.\n\xBFCu\xE1l de estas im\xE1genes muestra un \xE1rbol?"
   _opciones:
   - "\xC1rbol"
@@ -120,7 +120,7 @@ MonoBehaviour:
   pistaIncorrecta: Busca el ser vivo alto con tronco, ramas y muchas hojas.
   mensajeCorrecto: "\xA1Muy bien! Reconociste el \xE1rbol de la selva."
   pronunciaciones: []
-  siguienteEscena: 
+  siguienteEscena: Escena12_Recompensa_final
   textoContinuar: SIGUIENTE RETO
   fondo: {fileID: 21300000, guid: b6a590ffb5b48f412f32db0b1482e1b9, type: 3}
   imagenEscena: {fileID: 21300000, guid: 9530085e48f072840876ec894727b269, type: 3}

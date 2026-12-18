@@ -75,8 +75,8 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             GameObject go = new GameObject("MisionBasura", typeof(RectTransform), typeof(Image));
             go.transform.SetParent(_tablero, false);
             RectTransform rt = go.transform as RectTransform;
-            rt.anchorMin = new Vector2(0.28f, 0.22f);
-            rt.anchorMax = new Vector2(0.28f, 0.22f);
+            rt.anchorMin = new Vector2(0.44f, 0.17f);
+            rt.anchorMax = new Vector2(0.44f, 0.17f);
             rt.pivot = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = Vector2.zero;
             rt.sizeDelta = new Vector2(114f, 114f);
@@ -112,19 +112,35 @@ namespace GuardianesAmazonicos.Views.Mecanicas
 
         private void CrearHachaDesactivable()
         {
+            // Contenedor interactivo ubicado directamente sobre el tronco grueso izquierdo
             GameObject go = new GameObject("MisionHacha", typeof(RectTransform), typeof(Image), typeof(Button));
             go.transform.SetParent(_tablero, false);
             RectTransform rt = go.transform as RectTransform;
-            rt.anchorMin = new Vector2(0.14f, 0.48f);
-            rt.anchorMax = new Vector2(0.14f, 0.48f);
+            rt.anchorMin = new Vector2(0.235f, 0.35f);
+            rt.anchorMax = new Vector2(0.235f, 0.35f);
             rt.pivot = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = Vector2.zero;
-            rt.sizeDelta = new Vector2(118f, 118f);
+            rt.sizeDelta = new Vector2(124f, 124f);
 
-            Image img = go.GetComponent<Image>();
+            Image areaToque = go.GetComponent<Image>();
+            areaToque.color = new Color(1f, 1f, 1f, 0.004f);
+            areaToque.raycastTarget = true;
+
+            // Hijo visual volteado en X para que la hoja metálica muerda el tronco sin invertir la etiqueta
+            GameObject imgGo = new GameObject("ImagenHacha", typeof(RectTransform), typeof(Image));
+            imgGo.transform.SetParent(rt, false);
+            RectTransform irt = imgGo.transform as RectTransform;
+            irt.anchorMin = Vector2.zero;
+            irt.anchorMax = Vector2.one;
+            irt.offsetMin = Vector2.zero;
+            irt.offsetMax = Vector2.zero;
+            irt.localScale = new Vector3(-1f, 1f, 1f);
+            irt.localEulerAngles = new Vector3(0f, 0f, 12f);
+
+            Image img = imgGo.GetComponent<Image>();
             img.sprite = CargarProp("prop_hacha_peligro");
             img.preserveAspect = true;
-            img.raycastTarget = true;
+            img.raycastTarget = false;
 
             RectTransform brt = RoundedRectangleGraphic.CrearPanelConBorde(
                 rt,
@@ -138,7 +154,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             brt.anchorMin = new Vector2(0.5f, 0f);
             brt.anchorMax = new Vector2(0.5f, 0f);
             brt.pivot = new Vector2(0.5f, 1f);
-            brt.anchoredPosition = new Vector2(0f, 4f);
+            brt.anchoredPosition = new Vector2(0f, -2f);
 
             GameObject txtGo = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI));
             txtGo.transform.SetParent(brt, false);
@@ -162,14 +178,15 @@ namespace GuardianesAmazonicos.Views.Mecanicas
 
         private void CrearBroteParaRegar()
         {
+            // Plantado directamente en el claro de tierra fértil del suelo a la derecha
             GameObject go = new GameObject("MisionBrote", typeof(RectTransform), typeof(Image), typeof(Button));
             go.transform.SetParent(_tablero, false);
             RectTransform rt = go.transform as RectTransform;
-            rt.anchorMin = new Vector2(0.80f, 0.21f);
-            rt.anchorMax = new Vector2(0.80f, 0.21f);
-            rt.pivot = new Vector2(0.5f, 0.12f);
+            rt.anchorMin = new Vector2(0.77f, 0.12f);
+            rt.anchorMax = new Vector2(0.77f, 0.12f);
+            rt.pivot = new Vector2(0.5f, 0.14f);
             rt.anchoredPosition = Vector2.zero;
-            rt.sizeDelta = new Vector2(120f, 120f);
+            rt.sizeDelta = new Vector2(126f, 126f);
 
             _imagenBrote = go.GetComponent<Image>();
             _imagenBrote.sprite = CargarProp("prop_brote_semilla");
@@ -450,19 +467,54 @@ namespace GuardianesAmazonicos.Views.Mecanicas
         private IEnumerator CrecerBroteEnArbol()
         {
             RectTransform rt = _botonBrote.transform as RectTransform;
-            if (Efectos != null) Efectos.LanzarDestellos(rt, new Vector2(0f, 50f), new Color(0.32f, 0.84f, 1f, 1f), 14);
+            if (Efectos != null) Efectos.LanzarDestellos(rt, new Vector2(0f, 65f), new Color(0.32f, 0.84f, 1f, 1f), 14);
 
-            // Crecimiento suave y natural del brote
-            float dur = PanelConfiguracionAccesibilidad.MovimientoReducidoActivo ? 0.15f : 0.50f;
+            Sprite arbolJoven = CargarProp("prop_arbol_joven");
+            if (PanelConfiguracionAccesibilidad.MovimientoReducidoActivo)
+            {
+                if (arbolJoven != null && _imagenBrote != null)
+                {
+                    _imagenBrote.sprite = arbolJoven;
+                    rt.sizeDelta = new Vector2(214f, 214f);
+                    rt.pivot = new Vector2(0.5f, 0.10f);
+                }
+                rt.localScale = Vector3.one;
+                yield break;
+            }
+
+            // Fase 1: el brote absorbe agua y se prepara para brotar
             float t = 0f;
+            while (t < 0.22f)
+            {
+                t += Time.unscaledDeltaTime;
+                float u = Mathf.Clamp01(t / 0.22f);
+                rt.localScale = Vector3.one * Mathf.Lerp(1f, 1.18f, u);
+                yield return null;
+            }
+
+            // Fase 2: se transforma en un árbol amazónico joven sano plantado en esa misma tierra
+            if (arbolJoven != null && _imagenBrote != null)
+            {
+                _imagenBrote.sprite = arbolJoven;
+                rt.sizeDelta = new Vector2(214f, 214f);
+                rt.pivot = new Vector2(0.5f, 0.10f);
+                rt.localScale = Vector3.one * 0.42f;
+                if (Efectos != null) Efectos.LanzarDestellos(rt, new Vector2(0f, 95f), VerdeBrillo, 14);
+            }
+
+            const float dur = 0.52f;
+            t = 0f;
             while (t < dur)
             {
                 t += Time.unscaledDeltaTime;
                 float u = Mathf.Clamp01(t / dur);
-                rt.localScale = Vector3.one * Mathf.Lerp(1f, 1.42f, Mathf.Sin(u * Mathf.PI * 0.5f));
+                float inv = u - 1f;
+                float easeBack = 1f + 2.5f * inv * inv * inv + 1.5f * inv * inv;
+                float escala = arbolJoven != null ? Mathf.Lerp(0.42f, 1f, easeBack) : Mathf.Lerp(1.18f, 1.42f, u);
+                rt.localScale = Vector3.one * escala;
                 yield return null;
             }
-            rt.localScale = Vector3.one * 1.42f;
+            rt.localScale = arbolJoven != null ? Vector3.one : Vector3.one * 1.42f;
         }
 
         private void MarcarMisionLista(int indiceMision, string mensaje, string claveAudio)

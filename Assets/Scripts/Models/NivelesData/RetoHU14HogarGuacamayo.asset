@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GuardianesAmazonicos.Models.RetoSeleccionConfiguracion
   _nivel: 2
   _numeroEscena: 2
-  _totalEscenas: 12
+  _totalEscenas: 10
   _tituloNivel: "Nivel 2 \u2022 Cuido los animales"
   _siguienteEscena: Escena04_HU15_JaguarBosque
   _pregunta: "Lee el texto y localiza el hogar del Guacamayo Lector. \xBFD\xF3nde vive?"
@@ -105,7 +105,7 @@ MonoBehaviour:
   _fuente: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   numeroEscena: 2
   titulo: "Nivel 2 \u2022 Cuido los animales"
-  textoProgreso: 2 de 2
+  textoProgreso: 2 de 10
   pregunta: "Lee el texto y localiza el hogar del Guacamayo Lector. \xBFD\xF3nde vive?"
   instruccion: 
   opciones:

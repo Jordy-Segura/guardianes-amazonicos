@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: CuidarRioTortugaSabia
   m_EditorClassIdentifier: Assembly-CSharp::GuardianesAmazonicos.Models.RetoSeleccionConfiguracion
   _nivel: 2
-  _numeroEscena: 5
-  _totalEscenas: 12
+  _numeroEscena: 4
+  _totalEscenas: 10
   _tituloNivel: "Nivel 2 \u2022 Cuido los animales"
-  _siguienteEscena: Escena06_HU18_BasuraSelva
+  _siguienteEscena: Escena07_HU17_NecesidadesVitales
   _pregunta: "\xA1Oh, no! \xA1El r\xEDo de la Tortuga Sabia est\xE1 lleno de basura! Ay\xFAdame a limpiarlo."
   _opciones:
   - "Botar pl\xE1sticos"
@@ -111,9 +111,9 @@ MonoBehaviour:
   _bienvenidaAudio: {fileID: 0}
   _bienvenidaVideoSenas: 
   _fuente: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  numeroEscena: 5
+  numeroEscena: 4
   titulo: "Nivel 2 \u2022 Cuido los animales"
-  textoProgreso: 5 de 12
+  textoProgreso: 4 de 10
   pregunta: "\xA1Oh, no! \xA1El r\xEDo de la Tortuga Sabia est\xE1 lleno de basura! Ay\xFAdame a limpiarlo."
   instruccion: 
   opciones:
@@ -133,7 +133,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 844a5a8af073693e67701353b501daab, type: 3}
   - {fileID: 8300000, guid: ec8c8e2bbf224020005c09266ed1ef4f, type: 3}
   - {fileID: 0}
-  siguienteEscena: Escena06_HU18_BasuraSelva
+  siguienteEscena: Escena07_HU17_NecesidadesVitales
   textoContinuar: SIGUIENTE RETO
   fondo: {fileID: 21300000, guid: d84eb283f1f0456bfce04484df0c7bd9, type: 3}
   imagenEscena: {fileID: 21300000, guid: 00f4c4051263cbb4fbb74e96b1fb09d6, type: 3}
