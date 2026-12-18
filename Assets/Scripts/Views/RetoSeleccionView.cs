@@ -208,9 +208,11 @@ namespace GuardianesAmazonicos.Views
                 case "Escena01_ProtegerHabitatMono":
                     gameObject.AddComponent<Mecanicas.MecanicaLimpiarHabitat>();
                     break;
+                case "Escena05_HU17_NecesidadesVitales":
                 case "Escena07_HU17_NecesidadesVitales":
                     gameObject.AddComponent<Mecanicas.MecanicaEntregarNecesidad>();
                     break;
+                case "Escena09_HU21_ProtegerHabitatArboles":
                 case "Escena10_HU21_ProtegerHabitatArboles":
                     gameObject.AddComponent<Mecanicas.MecanicaReforestacionInteractiva>();
                     break;

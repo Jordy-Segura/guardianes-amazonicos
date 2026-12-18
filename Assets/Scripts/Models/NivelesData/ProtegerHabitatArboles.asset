@@ -16,7 +16,7 @@ MonoBehaviour:
   _numeroEscena: 9
   _totalEscenas: 10
   _tituloNivel: "Nivel 2 \u2022 Cuido los animales"
-  _siguienteEscena: Escena12_HU23_RecompensaAnimales
+  _siguienteEscena: Escena10_HU23_RecompensaAnimales
   _pregunta: "\xA1Clasifica y reforesta! Decide si cada acci\xF3n cuida o da\xF1a la selva para hacer crecer \xE1rboles."
   _opciones:
   - "Sembrar \xE1rboles"
@@ -132,7 +132,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 58c565f1d5c118dcb87f680c59524473, type: 3}
   - {fileID: 8300000, guid: 9a26b2207c8cc58e8441a29e51be6517, type: 3}
   - {fileID: 8300000, guid: 0acbb21b24af69e83af256c91d6ece9d, type: 3}
-  siguienteEscena: Escena12_HU23_RecompensaAnimales
+  siguienteEscena: Escena10_HU23_RecompensaAnimales
   textoContinuar: SIGUIENTE RETO
   fondo: {fileID: 21300000, guid: d84eb283f1f0456bfce04484df0c7bd9, type: 3}
   imagenEscena: {fileID: 21300000, guid: 8e3b1513c02e0420e6cbb64607dd4f89, type: 3}

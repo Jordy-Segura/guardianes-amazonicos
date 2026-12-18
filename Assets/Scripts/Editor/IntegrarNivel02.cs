@@ -23,13 +23,14 @@ namespace GuardianesAmazonicos.Editor
         public const string ConfigCuidarRio = "Assets/Scripts/Models/NivelesData/CuidarRioTortugaSabia.asset";
         public const string EscenaCuidarRio = "Escena04_CuidarRioTortugaSabia";
         public const string ConfigNecesidadesVitales = "Assets/Scripts/Models/NivelesData/NecesidadesVitales.asset";
-        public const string NombreEscenaNecesidadesVitales = "Escena07_HU17_NecesidadesVitales";
+        public const string NombreEscenaNecesidadesVitales = "Escena05_HU17_NecesidadesVitales";
         public const string EscenaNecesidadesVitales = "Assets/Scenes/Niveles/Nivel02/" + NombreEscenaNecesidadesVitales + ".unity";
         public const string ConfigBasuraSelva = "Assets/Scripts/Models/NivelesData/RetoHU18BasuraSelva.asset";
         public const string NombreEscenaBasuraSelva = "Escena06_HU18_BasuraSelva";
         public const string EscenaBasuraSelva = "Assets/Scenes/Niveles/Nivel02/" + NombreEscenaBasuraSelva + ".unity";
         public const string ConfigProtegerArboles = "Assets/Scripts/Models/NivelesData/ProtegerHabitatArboles.asset";
-        public const string EscenaProtegerArboles = "Assets/Scenes/Niveles/Nivel02/Escena10_HU21_ProtegerHabitatArboles.unity";
+        public const string NombreEscenaProtegerArboles = "Escena09_HU21_ProtegerHabitatArboles";
+        public const string EscenaProtegerArboles = "Assets/Scenes/Niveles/Nivel02/" + NombreEscenaProtegerArboles + ".unity";
         public const string ConfigRespetar = "Assets/Scripts/Models/NivelesData/RespetarAnimalesSilvestres.asset";
         public const string EscenaRespetar = "Escena08_RespetarAnimalesSilvestres";
 
@@ -142,7 +143,7 @@ namespace GuardianesAmazonicos.Editor
             Configurar(ConfigNecesidadesVitales, 5, NombreEscenaBasuraSelva);
             Configurar(ConfigBasuraSelva, 6, BuildSceneHU19.NombreEscena);
             Configurar(BuildSceneHU19.ConfigAnimalEscondidoPath, 7, EscenaRespetar);
-            Configurar(ConfigRespetar, 8, "Escena10_HU21_ProtegerHabitatArboles");
+            Configurar(ConfigRespetar, 8, NombreEscenaProtegerArboles);
             Configurar(ConfigProtegerArboles, 9, BuildSceneHU23.NombreEscena);
         }
 

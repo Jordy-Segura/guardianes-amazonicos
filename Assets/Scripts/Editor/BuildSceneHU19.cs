@@ -12,7 +12,7 @@ namespace GuardianesAmazonicos.Editor
     /// </summary>
     public static class BuildSceneHU19
     {
-        public const string NombreEscena = "Escena08_HU19_AnimalEscondido";
+        public const string NombreEscena = "Escena07_HU19_AnimalEscondido";
         public const string ConfigAnimalEscondidoPath =
             "Assets/Scripts/Models/NivelesData/RetoAnimalEscondido.asset";
         public const string EscenaAnimalEscondidoPath =
@@ -24,7 +24,7 @@ namespace GuardianesAmazonicos.Editor
         private const string Tortuga = "Assets/Art/Characters/Tortuga.png";
         private const string ExploradorPreocupado = "Assets/Art/Characters/ExploradorPreocupado.png";
 
-        [MenuItem("Guardianes/Sahid/Generar Escena 08 (HU-19 Animal escondido)")]
+        [MenuItem("Guardianes/Sahid/Generar Escena 07 (HU-19 Animal escondido)")]
         public static void Generar()
         {
             BuildAssignedScenes.PrepararRecursos();

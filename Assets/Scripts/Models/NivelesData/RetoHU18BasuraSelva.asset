@@ -16,7 +16,7 @@ MonoBehaviour:
   _numeroEscena: 6
   _totalEscenas: 10
   _tituloNivel: "Nivel 2 \u2022 Cuido los animales"
-  _siguienteEscena: Escena08_HU19_AnimalEscondido
+  _siguienteEscena: Escena07_HU19_AnimalEscondido
   _pregunta: "Observa la escena. \xBFQu\xE9 acci\xF3n ayuda a cuidar la selva cuando encuentras basura?"
   _opciones:
   - Recogerla y ponerla en su lugar
@@ -125,7 +125,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 6ecbdf65aa838904f468cce2e8c0e7f9, type: 3}
   - {fileID: 8300000, guid: 73fee23def18ada95aecf444efdfb263, type: 3}
   - {fileID: 0}
-  siguienteEscena: Escena08_HU19_AnimalEscondido
+  siguienteEscena: Escena07_HU19_AnimalEscondido
   textoContinuar: SIGUIENTE RETO
   fondo: {fileID: 21300000, guid: d84eb283f1f0456bfce04484df0c7bd9, type: 3}
   imagenEscena: {fileID: 21300000, guid: 2999d199e58f48348869005c2e815d0e, type: 3}

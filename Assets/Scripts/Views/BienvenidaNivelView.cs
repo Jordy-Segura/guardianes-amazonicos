@@ -102,6 +102,16 @@ namespace GuardianesAmazonicos.Views
             ControladorAudioReto.AplicarEstiloBotonLectura(_botonAudio, RetoSeleccionView.ModoLecturaActivo);
             ActualizarEstadoVisualSenas(RetoSeleccionView.ModoSenasActivo);
 
+            if (_fuenteAudio != null && _fuenteAudio.clip == null)
+            {
+                string nombre = SceneManager.GetActiveScene().name;
+                if (nombre.IndexOf("HU23", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    nombre.IndexOf("Animales", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    _fuenteAudio.clip = Mecanicas.LocutorSeccionesJuego.CargarClip("n2_recompensa");
+                }
+            }
+
             if (RetoSeleccionView.ModoLecturaActivo && _fuenteAudio != null && _fuenteAudio.clip != null)
             {
                 ControladorAudioReto.Reproducir(_fuenteAudio, _fuenteAudio.clip);

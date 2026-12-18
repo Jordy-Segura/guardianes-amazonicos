@@ -17,7 +17,7 @@ namespace GuardianesAmazonicos.Editor
     /// </summary>
     public static class BuildSceneHU23
     {
-        public const string NombreEscena = "Escena12_HU23_RecompensaAnimales";
+        public const string NombreEscena = "Escena10_HU23_RecompensaAnimales";
         public const string EscenaRecompensaPath =
             "Assets/Scenes/Niveles/Nivel02/" + NombreEscena + ".unity";
 
@@ -74,6 +74,7 @@ namespace GuardianesAmazonicos.Editor
             AudioSource audio = controlador.AddComponent<AudioSource>();
             audio.playOnAwake = false;
             audio.loop = false;
+            audio.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/Voice/Lectura/lectura_02_12_recompensa.wav");
 
             BienvenidaNivelView vista = controlador.AddComponent<BienvenidaNivelView>();
             SetReference(vista, "_textoProgreso", cabecera.progreso);

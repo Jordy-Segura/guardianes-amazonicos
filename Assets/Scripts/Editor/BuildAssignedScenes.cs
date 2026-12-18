@@ -252,7 +252,7 @@ namespace GuardianesAmazonicos.Editor
                 "El Guacamayo Lector vive entre las ramas de los árboles.",
                 "¡Muy bien! Encontraste el hogar del Guacamayo Lector.", "HU11_Escena_Referencia.png", "senas_nivel_01_pregunta_03.mp4",
                 new[] { "respuesta_02_01_a.png", "respuesta_02_01_b.png", "respuesta_02_01_c.png" });
-            hogar.SiguienteEscena = "Escena04_HU15_JaguarBosque";
+            hogar.SiguienteEscena = "Escena03_HU15_JaguarBosque";
             hogar.ImagenesOpciones = new[]
             {
                 PlantillaUIBuilder.S("Assets/Art/Characters/Guacamayo.png"),
@@ -267,7 +267,7 @@ namespace GuardianesAmazonicos.Editor
                 "Recoger la basura mantiene limpio el hogar de los animales.",
                 "¡Excelente! Cuidaste la selva y sus animales.", "pregunta_02_01_escena.png", "senas_nivel_02_pregunta_01.mp4",
                 new[] { "respuesta_02_01_b.png", "respuesta_02_01_a.png", "respuesta_02_01_c.png" });
-            basura.SiguienteEscena = "Escena08_HU19_AnimalEscondido";
+            basura.SiguienteEscena = "Escena07_HU19_AnimalEscondido";
 
             AssetDatabase.SaveAssets();
             CrearEscena(SceneGuacamayoHogarPath, hogar);

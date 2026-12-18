@@ -13,7 +13,7 @@ namespace GuardianesAmazonicos.Editor
     /// </summary>
     public static class BuildSceneHU15
     {
-        public const string NombreEscena = "Escena04_HU15_JaguarBosque";
+        public const string NombreEscena = "Escena03_HU15_JaguarBosque";
         public const string ConfigJaguarBosquePath = "Assets/Scripts/Models/NivelesData/RetoJaguarBosque.asset";
         public const string EscenaJaguarBosquePath = "Assets/Scenes/Niveles/Nivel02/" + NombreEscena + ".unity";
 

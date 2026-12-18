@@ -92,15 +92,15 @@ namespace GuardianesAmazonicos.Editor
                 "El Guacamayo (HU-14) enlaza con el jaguar (HU-15)");
             Assert(jaguar.SiguienteEscena == IntegrarNivel02.EscenaCuidarRio,
                 "El jaguar (HU-15) enlaza con el río de la Tortuga Sabia (HU-16)");
-            Assert(cuidarRio.SiguienteEscena == "Escena07_HU17_NecesidadesVitales",
+            Assert(cuidarRio.SiguienteEscena == IntegrarNivel02.NombreEscenaNecesidadesVitales,
                 "El río enlaza con las necesidades vitales (HU-17)");
-            Assert(necesidades.SiguienteEscena == "Escena06_HU18_BasuraSelva",
+            Assert(necesidades.SiguienteEscena == IntegrarNivel02.NombreEscenaBasuraSelva,
                 "Las necesidades vitales enlazan con la limpieza de la selva (HU-18)");
             Assert(basura.SiguienteEscena == BuildSceneHU19.NombreEscena,
                 "La limpieza de la selva enlaza con el animal escondido (HU-19)");
             Assert(escondido.SiguienteEscena == IntegrarNivel02.EscenaRespetar,
                 "El animal escondido (HU-19) enlaza con el respeto animal (HU-20)");
-            Assert(respetar.SiguienteEscena == "Escena10_HU21_ProtegerHabitatArboles",
+            Assert(respetar.SiguienteEscena == IntegrarNivel02.NombreEscenaProtegerArboles,
                 "El respeto animal enlaza con la protección del hábitat (HU-21)");
             Assert(arboles.SiguienteEscena == BuildSceneHU23.NombreEscena,
                 "La protección del hábitat enlaza con la recompensa final (HU-23)");
