@@ -36,7 +36,7 @@ namespace GuardianesAmazonicos.Editor
         private const string FondoNivel2 = "Assets/Art/Backgrounds/Niveles/N2_Cuido_los_animales.png";
         private const string ExploradorCelebrando = "Assets/Art/Characters/ExploradorCelebrando.png";
 
-        [MenuItem("Guardianes/Sahid/Generar Escena 12 (HU-23 Recompensa del Nivel 2)")]
+        [MenuItem("Guardianes/Sahid/Generar Cierre (HU-23 Recompensa del Nivel 2)")]
         public static void Generar()
         {
             BuildAssignedScenes.PrepararRecursos();
@@ -67,7 +67,7 @@ namespace GuardianesAmazonicos.Editor
                 });
 
             PlantillaUIBuilder.Cabecera cabecera = PlantillaUIBuilder.ConstruirCabecera(capaBase,
-                IntegrarNivel02.TituloNivel, 12, 12, false);
+                IntegrarNivel02.TituloNivel, 10, 10, false);
             PlantillaUIBuilder.PanelSenas senas = PlantillaUIBuilder.ConstruirPanelSenas(canvas.transform);
 
             GameObject controlador = new GameObject("ControladorRecompensa");

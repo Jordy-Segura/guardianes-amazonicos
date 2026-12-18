@@ -124,8 +124,8 @@ MonoBehaviour:
   - {fileID: 8300000, guid: dfaa45138e0d59c3753c5c4a9548ac28, type: 3}
   - {fileID: 8300000, guid: e134a7debbaab09d977a954dfe54be74, type: 3}
   - {fileID: 8300000, guid: ddf5d2effa56cd219361fe08656066a6, type: 3}
-
-  siguienteEscena: Escena09_RespetarAnimalesSilvestres
+  - {fileID: 0}
+  siguienteEscena: Escena08_RespetarAnimalesSilvestres
   textoContinuar: SIGUIENTE RETO
   fondo: {fileID: 21300000, guid: d84eb283f1f0456bfce04484df0c7bd9, type: 3}
   imagenEscena: {fileID: 0}

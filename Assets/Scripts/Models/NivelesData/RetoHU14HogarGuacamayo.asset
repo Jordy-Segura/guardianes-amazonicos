@@ -124,7 +124,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 17ae3c34f583a24e0be78f756f7a7e7b, type: 3}
   - {fileID: 8300000, guid: f8f3c8640c9fe08af747b30c606ffdc1, type: 3}
   - {fileID: 8300000, guid: 9ed641c5e64bbd87b92a3b85c5833554, type: 3}
-
+  - {fileID: 0}
   siguienteEscena: Escena04_HU15_JaguarBosque
   textoContinuar: SIGUIENTE RETO
   fondo: {fileID: 21300000, guid: d84eb283f1f0456bfce04484df0c7bd9, type: 3}

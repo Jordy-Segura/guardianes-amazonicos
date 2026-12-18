@@ -82,15 +82,21 @@ namespace GuardianesAmazonicos.Editor
                 RutaEscena = "Assets/Scenes/Niveles/Nivel01/Escena06_HU06_TortugaAgua.unity",
                 Nivel = 1,
                 NumeroEscena = 6,
-                Felicitacion = "¡Muy bien! El agua es importante para los seres vivos.",
+                Felicitacion = "¡Muy bien! La tortuga necesita comida natural, agua limpia y un hábitat seguro.",
+                Explicaciones = new[]
+                {
+                    string.Empty,
+                    "Enjaularla no es cuidarla. La tortuga necesita espacio, agua limpia y alimento natural en su hábitat.",
+                    "Cazarla la pone en peligro. La tortuga necesita vivir segura y encontrar comida natural en su hábitat."
+                },
                 RutaAudioLectura = "Assets/Audio/Voice/Lectura/lectura_01_06.wav",
                 RutaAudioPista = "Assets/Audio/Voice/Lectura/pista_01_06.wav",
                 RutaAudioFelicitacion = "Assets/Audio/Voice/Lectura/acierto_01_06.wav",
                 RutasAudioCorrecciones = new[]
                 {
                     null,
-                    "Assets/Audio/Voice/Lectura/correccion_01_06_fruta.wav",
-                    "Assets/Audio/Voice/Lectura/correccion_01_06_arbol.wav"
+                    "Assets/Audio/Voice/Lectura/correccion_01_06_enjaular.wav",
+                    "Assets/Audio/Voice/Lectura/correccion_01_06_cazar.wav"
                 },
                 Reconstruir = true
             },
@@ -235,6 +241,7 @@ namespace GuardianesAmazonicos.Editor
                 List<string> cambios = new List<string>();
 
                 string titulo = reto.Nivel == 1 ? "Nivel 1 • Conozco la selva" : "Nivel 2 • Cuido los animales";
+                int totalEscenas = reto.Nivel == 1 ? 12 : 10;
                 if (configuracion.TituloNivel != titulo) { configuracion.TituloNivel = titulo; cambios.Add("título"); }
                 if (configuracion.Nivel != reto.Nivel) { configuracion.Nivel = reto.Nivel; cambios.Add("nivel"); }
                 if (configuracion.NumeroEscena != reto.NumeroEscena)
@@ -242,7 +249,11 @@ namespace GuardianesAmazonicos.Editor
                     configuracion.NumeroEscena = reto.NumeroEscena;
                     cambios.Add("número de escena");
                 }
-                if (configuracion.TotalEscenas != 12) { configuracion.TotalEscenas = 12; cambios.Add("total de escenas"); }
+                if (configuracion.TotalEscenas != totalEscenas)
+                {
+                    configuracion.TotalEscenas = totalEscenas;
+                    cambios.Add("total de escenas");
+                }
 
                 if (configuracion.Personaje == null)
                 {
@@ -281,9 +292,9 @@ namespace GuardianesAmazonicos.Editor
                 }
 
                 if (configuracion.Fuente != fuente) { configuracion.Fuente = fuente; cambios.Add("tipografía"); }
-                if (configuracion.textoProgreso != reto.NumeroEscena + " de 12")
+                if (configuracion.textoProgreso != reto.NumeroEscena + " de " + totalEscenas)
                 {
-                    configuracion.textoProgreso = reto.NumeroEscena + " de 12";
+                    configuracion.textoProgreso = reto.NumeroEscena + " de " + totalEscenas;
                     cambios.Add("progreso heredado");
                 }
 

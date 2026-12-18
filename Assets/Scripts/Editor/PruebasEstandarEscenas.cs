@@ -126,7 +126,9 @@ namespace GuardianesAmazonicos.Editor
 
                 Assert(configuracion.Nivel == reto.Nivel, reto.Nombre + ": nivel correcto");
                 Assert(configuracion.NumeroEscena == reto.NumeroEscena, reto.Nombre + ": número de escena correcto");
-                Assert(configuracion.TotalEscenas == 12, reto.Nombre + ": total de escenas es 12");
+                int totalEscenasEsperado = reto.Nivel == 1 ? 12 : 10;
+                Assert(configuracion.TotalEscenas == totalEscenasEsperado,
+                    reto.Nombre + ": total de escenas es " + totalEscenasEsperado);
                 Assert(configuracion.TituloNivel == titulo, reto.Nombre + ": título de nivel estandarizado");
                 Assert(configuracion.Fuente == fuente, reto.Nombre + ": tipografía OpenDyslexic");
                 Assert(configuracion.Personaje != null, reto.Nombre + ": personaje guía asignado");

@@ -36,10 +36,14 @@ namespace GuardianesAmazonicos.Editor
             "Assets/Scenes/Niveles/Nivel01/Escena11_HU11_ReconocerArbol.unity",
             "Assets/Scenes/Niveles/Nivel01/Escena12_Recompensa_final.unity",
             "Assets/Scenes/Niveles/Nivel02/Escena01_ProtegerHabitatMono.unity",
+            "Assets/Scenes/Niveles/Nivel02/Escena02_HU14_HogarGuacamayo.unity",
             BuildSceneHU15.EscenaJaguarBosquePath,
             BuildNivel02Escena05.RutaEscena,
+            IntegrarNivel02.EscenaNecesidadesVitales,
+            IntegrarNivel02.EscenaBasuraSelva,
             BuildSceneHU19.EscenaAnimalEscondidoPath,
             BuildNivel02Escena09.RutaEscena,
+            IntegrarNivel02.EscenaProtegerArboles,
             BuildSceneHU23.EscenaRecompensaPath
         };
 
@@ -143,7 +147,7 @@ namespace GuardianesAmazonicos.Editor
             Configurar(ConfigTortuga, 1, 6, EscenaRio);
             Configurar(ConfigPlatano, 1, 9, EscenaLoro);
             Configurar(ConfigLoro, 1, 10, EscenaArbol);
-            Configurar(ConfigNivel2, 2, 1, BuildSceneHU15.NombreEscena);
+            Configurar(ConfigNivel2, 2, 1, IntegrarNivel02.NombreEscenaHogarGuacamayo);
         }
 
         private static void Configurar(string ruta, int nivel, int escena, string siguiente)

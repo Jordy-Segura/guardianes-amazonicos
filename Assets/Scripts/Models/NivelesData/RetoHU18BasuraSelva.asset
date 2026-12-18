@@ -124,7 +124,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: ade690eaecc30caeb27e3a9f4d12c507, type: 3}
   - {fileID: 8300000, guid: 6ecbdf65aa838904f468cce2e8c0e7f9, type: 3}
   - {fileID: 8300000, guid: 73fee23def18ada95aecf444efdfb263, type: 3}
-
+  - {fileID: 0}
   siguienteEscena: Escena08_HU19_AnimalEscondido
   textoContinuar: SIGUIENTE RETO
   fondo: {fileID: 21300000, guid: d84eb283f1f0456bfce04484df0c7bd9, type: 3}

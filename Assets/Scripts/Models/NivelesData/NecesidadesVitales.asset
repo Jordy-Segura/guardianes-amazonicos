@@ -19,9 +19,9 @@ MonoBehaviour:
   _siguienteEscena: Escena06_HU18_BasuraSelva
   _pregunta: "\xA1Une las parejas! Conecta con una l\xEDnea cada animal con su alimento, agua limpia o lugar seguro."
   _opciones:
-  - "Frutas de la selva"
-  - "Basura"
-  - "Jaula"
+  - Frutas de la selva
+  - Basura
+  - Jaula
   _imagenesOpciones:
   - {fileID: 21300000, guid: b77057839cdcbe07458f60bfb148b52a, type: 3}
   - {fileID: 21300000, guid: f725895b98c7f554fa9a2970e58dbe3a, type: 3}
@@ -29,8 +29,8 @@ MonoBehaviour:
   _indiceCorrecto: 0
   _explicacionesIncorrectas:
   - 
-  - "La basura no es alimento y puede enfermar al mono. Busca las frutas frescas de la selva."
-  - "Una jaula no es alimento para el mono. Busca la tarjeta con frutas frescas de la selva."
+  - La basura no es alimento y puede enfermar al mono. Busca las frutas frescas de la selva.
+  - Una jaula no es alimento para el mono. Busca la tarjeta con frutas frescas de la selva.
   _pista: "Observa la tarjeta con pl\xE1tanos, papaya y frutas frescas que el mono puede comer."
   _felicitacion: "\xA1Muy bien! Las frutas frescas de la selva son el alimento que da energ\xEDa al mono."
   _imagenEscena: {fileID: 21300000, guid: 9d170c3024eeca87892fa0f8ab88bd95, type: 3}
@@ -117,9 +117,9 @@ MonoBehaviour:
   pregunta: "\xA1Une las parejas! Conecta con una l\xEDnea cada animal con su alimento, agua limpia o lugar seguro."
   instruccion: 
   opciones:
-  - "Frutas de la selva"
-  - "Basura"
-  - "Jaula"
+  - Frutas de la selva
+  - Basura
+  - Jaula
   imagenes:
   - {fileID: 21300000, guid: b77057839cdcbe07458f60bfb148b52a, type: 3}
   - {fileID: 21300000, guid: f725895b98c7f554fa9a2970e58dbe3a, type: 3}

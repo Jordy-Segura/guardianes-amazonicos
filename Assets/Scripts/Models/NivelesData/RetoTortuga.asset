@@ -17,11 +17,11 @@ MonoBehaviour:
   _totalEscenas: 12
   _tituloNivel: "Nivel 1 \u2022 Conozco la selva"
   _siguienteEscena: Escena07_HU07_IdentificarRio
-  _pregunta: "\xBFQu\xE9 necesita para estar bien?"
+  _pregunta: "La tortuga necesita agua limpia, comida natural y un hogar seguro. \xBFQu\xE9 necesita para estar bien?"
   _opciones:
-  - Agua
-  - Fruta
-  - "\xC1rbol"
+  - Comida natural
+  - Enjaularla
+  - Cazarla
   _imagenesOpciones:
   - {fileID: 21300000, guid: e6651cfeb01e724408e1568b1f90efd4, type: 3}
   - {fileID: 21300000, guid: 44a2baafea9e9df4f853fc7eaf7b129a, type: 3}
@@ -29,10 +29,10 @@ MonoBehaviour:
   _indiceCorrecto: 0
   _explicacionesIncorrectas:
   - 
-  - "\xA1Buen intento! La fruta es un rico alimento, pero todos los seres vivos necesitan agua para calmar su sed y vivir bien."
-  - "\xA1Buen intento! El \xE1rbol da sombra y un hogar, pero la tortuga necesita agua fresca para hidratarse y nadar."
-  _pista: "Busca el elemento l\xEDquido y refrescante que la tortuga y todos los seres vivos necesitan beber para vivir."
-  _felicitacion: "\xA1Muy bien! El agua es importante para los seres vivos."
+  - "Enjaularla no es cuidarla. La tortuga necesita espacio, agua limpia y alimento natural en su h\xE1bitat."
+  - "Cazarla la pone en peligro. La tortuga necesita vivir segura y encontrar comida natural en su h\xE1bitat."
+  _pista: "Busca los alimentos naturales, como hojas y frutos, que la tortuga puede encontrar en su h\xE1bitat."
+  _felicitacion: "\xA1Muy bien! La tortuga necesita comida natural, agua limpia y un h\xE1bitat seguro."
   _imagenEscena: {fileID: 21300000, guid: 00f4c4051263cbb4fbb74e96b1fb09d6, type: 3}
   _mostrarImagenEscena: 1
   _elementoEscena: {fileID: 0}
@@ -106,20 +106,20 @@ MonoBehaviour:
   numeroEscena: 6
   titulo: "Nivel 1 \u2022 Conozco la selva"
   textoProgreso: 6 de 12
-  pregunta: "\xBFQu\xE9 necesita para estar bien?"
+  pregunta: "La tortuga necesita agua limpia, comida natural y un hogar seguro. \xBFQu\xE9 necesita para estar bien?"
   instruccion: 
   opciones:
-  - Agua
-  - Fruta
-  - "\xC1rbol"
+  - Comida natural
+  - Enjaularla
+  - Cazarla
   imagenes:
   - {fileID: 21300000, guid: e6651cfeb01e724408e1568b1f90efd4, type: 3}
   - {fileID: 21300000, guid: 44a2baafea9e9df4f853fc7eaf7b129a, type: 3}
   - {fileID: 21300000, guid: 8dd6bd538be39564aa4453f96abbbf76, type: 3}
   atlasDosPorDos: {fileID: 0}
   indiceCorrecto: 0
-  pistaIncorrecta: "Busca el elemento l\xEDquido y refrescante que la tortuga y todos los seres vivos necesitan beber para vivir."
-  mensajeCorrecto: "\xA1Muy bien! El agua es importante para los seres vivos."
+  pistaIncorrecta: "Busca los alimentos naturales, como hojas y frutos, que la tortuga puede encontrar en su h\xE1bitat."
+  mensajeCorrecto: "\xA1Muy bien! La tortuga necesita comida natural, agua limpia y un h\xE1bitat seguro."
   pronunciaciones: []
   siguienteEscena: Escena07_HU07_IdentificarRio
   textoContinuar: SIGUIENTE RETO

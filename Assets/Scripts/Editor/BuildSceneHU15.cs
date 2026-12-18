@@ -7,7 +7,7 @@ using UnityEngine;
 namespace GuardianesAmazonicos.Editor
 {
     /// <summary>
-    /// Genera la actividad HU-15 (Nivel 2 - Escena 4): el jaguar necesita un bosque
+    /// Genera la actividad HU-15 (Nivel 2 - Escena 3): el jaguar necesita un bosque
     /// grande y protegido. Usa la plantilla común de tres tarjetas, la narración
     /// breve con pictogramas y la retroalimentación formativa sin penalización.
     /// </summary>
@@ -23,7 +23,7 @@ namespace GuardianesAmazonicos.Editor
         private const string ExploradorPreocupado = "Assets/Art/Characters/ExploradorPreocupado.png";
         private const string Respuestas = "Assets/Art/Items/Respuestas/";
 
-        [MenuItem("Guardianes/Sahid/Generar Escena 04 (HU-15 Jaguar y su bosque)")]
+        [MenuItem("Guardianes/Sahid/Generar Escena 03 (HU-15 Jaguar y su bosque)")]
         public static void Generar()
         {
             BuildAssignedScenes.PrepararRecursos();
@@ -40,8 +40,8 @@ namespace GuardianesAmazonicos.Editor
             }
 
             configuracion.Nivel = 2;
-            configuracion.NumeroEscena = 4;
-            configuracion.TotalEscenas = 12;
+            configuracion.NumeroEscena = 3;
+            configuracion.TotalEscenas = 10;
             configuracion.TituloNivel = "Nivel 2 \u2022 Cuido los animales";
             configuracion.Pregunta =
                 "El jaguar necesita un lugar tranquilo para vivir y encontrar alimento.\n" +
@@ -79,9 +79,9 @@ namespace GuardianesAmazonicos.Editor
             configuracion.AudioCorrecciones = new AudioClip[] { null, null, null };
             configuracion.VideoSenas = "senas_nivel_02_pregunta_04.mp4";
             configuracion.MostrarBienvenida = false;
-            configuracion.SiguienteEscena = BuildSceneHU19.NombreEscena;
+            configuracion.SiguienteEscena = IntegrarNivel02.EscenaCuidarRio;
             configuracion.Fuente = PlantillaUIBuilder.Cargar<TMP_FontAsset>(PlantillaUIBuilder.FUENTE);
-            configuracion.textoProgreso = "4 de 12";
+            configuracion.textoProgreso = "3 de 10";
             EditorUtility.SetDirty(configuracion);
 
             AssetDatabase.SaveAssets();

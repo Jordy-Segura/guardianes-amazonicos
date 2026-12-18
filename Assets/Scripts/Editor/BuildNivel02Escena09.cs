@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 namespace GuardianesAmazonicos.Editor
 {
     /// <summary>
-    /// Genera la Escena 09 del Nivel 2 (HU-20): sendero interactivo «Explorador Respetuoso»
+    /// Genera la Escena 08 del Nivel 2 (HU-20): sendero interactivo «Explorador Respetuoso»
     /// para reconocer la conducta respetuosa hacia los animales silvestres (observarlos sin
     /// molestarlos) frente a darles comida humana o perseguirlos. Mantiene la plantilla base
     /// accesible (RetoSeleccionConfiguracion + RetoSeleccionView + RetoSeleccionPresenter) y
@@ -24,7 +24,7 @@ namespace GuardianesAmazonicos.Editor
     public static class BuildNivel02Escena09
     {
         public const string RutaConfig = "Assets/Scripts/Models/NivelesData/RespetarAnimalesSilvestres.asset";
-        public const string RutaEscena = "Assets/Scenes/Niveles/Nivel02/Escena09_RespetarAnimalesSilvestres.unity";
+        public const string RutaEscena = "Assets/Scenes/Niveles/Nivel02/Escena08_RespetarAnimalesSilvestres.unity";
 
         private const string FondoNivel2 = "Assets/Art/Backgrounds/Niveles/N2_Cuido_los_animales.png";
         private const string Mono = "Assets/Art/Characters/Mono.png";
@@ -39,7 +39,7 @@ namespace GuardianesAmazonicos.Editor
 
         private const string Lectura = "Assets/Audio/Voice/Lectura/";
 
-        [MenuItem("Guardianes/Nivel 2/Generar Escena 09 (HU-20 Respetar animales silvestres)")]
+        [MenuItem("Guardianes/Nivel 2/Generar Escena 08 (HU-20 Respetar animales silvestres)")]
         public static void Generar()
         {
             try
@@ -48,9 +48,9 @@ namespace GuardianesAmazonicos.Editor
 
                 RetoSeleccionConfiguracion configuracion = CrearConfiguracion(RutaConfig);
                 configuracion.Nivel = 2;
-                configuracion.NumeroEscena = 9;
-                configuracion.TotalEscenas = 12;
-                configuracion.textoProgreso = "9 de 12";
+                configuracion.NumeroEscena = 8;
+                configuracion.TotalEscenas = 10;
+                configuracion.textoProgreso = "8 de 10";
                 configuracion.TituloNivel = "Nivel 2 • Cuido los animales";
                 configuracion.Pregunta = "Unos visitantes caminan por la selva y encuentran animales silvestres. ¿Cuál es la conducta respetuosa hacia ellos?";
                 configuracion.Opciones = new[]

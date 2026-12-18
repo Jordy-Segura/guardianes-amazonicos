@@ -6,7 +6,7 @@ using UnityEngine;
 namespace GuardianesAmazonicos.Editor
 {
     /// <summary>
-    /// Genera la actividad HU-19 (Nivel 2 - Escena 8): descubrir al jaguar a partir
+    /// Genera la actividad HU-19 (Nivel 2 - Escena 7): descubrir al jaguar a partir
     /// de pistas descriptivas. El Guacamayo narra y el estudiante elige entre tres
     /// animales; no se muestra una ilustración que revele la respuesta.
     /// </summary>
@@ -41,8 +41,8 @@ namespace GuardianesAmazonicos.Editor
             }
 
             configuracion.Nivel = 2;
-            configuracion.NumeroEscena = 8;
-            configuracion.TotalEscenas = 12;
+            configuracion.NumeroEscena = 7;
+            configuracion.TotalEscenas = 10;
             configuracion.TituloNivel = "Nivel 2 \u2022 Cuido los animales";
             configuracion.Pregunta =
                 "Tiene manchas en su cuerpo, camina por la selva y necesita un bosque para vivir.\n" +
@@ -79,9 +79,9 @@ namespace GuardianesAmazonicos.Editor
             configuracion.AudioCorrecciones = new AudioClip[] { null, null, null };
             configuracion.VideoSenas = "senas_nivel_02_pregunta_08.mp4";
             configuracion.MostrarBienvenida = false;
-            configuracion.SiguienteEscena = string.Empty;
+            configuracion.SiguienteEscena = IntegrarNivel02.EscenaRespetar;
             configuracion.Fuente = PlantillaUIBuilder.Cargar<TMP_FontAsset>(PlantillaUIBuilder.FUENTE);
-            configuracion.textoProgreso = "8 de 12";
+            configuracion.textoProgreso = "7 de 10";
             EditorUtility.SetDirty(configuracion);
 
             AssetDatabase.SaveAssets();

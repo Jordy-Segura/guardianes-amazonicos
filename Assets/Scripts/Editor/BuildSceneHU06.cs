@@ -13,7 +13,7 @@ namespace GuardianesAmazonicos.Editor
 {
     /// <summary>
     /// Genera la actividad HU-06 asignada a Sahid:
-    /// Nivel 1 – Escena 6 (¿Qué necesita la tortuga para estar bien? -> Agua).
+    /// Nivel 1 – Escena 6 (la tortuga necesita agua limpia, alimento natural y un hábitat seguro).
     /// Utiliza la plantilla base aprobada y el patrón MVP + Observer.
     /// </summary>
     public static class BuildSceneHU06
@@ -37,7 +37,7 @@ namespace GuardianesAmazonicos.Editor
             Respuestas + "respuesta_01_06_c.png"
         };
 
-        [MenuItem("Guardianes/Sahid/Generar Escena 06 (HU-06 Tortuga - Agua)")]
+        [MenuItem("Guardianes/Sahid/Generar Escena 06 (HU-06 Necesidades de la tortuga)")]
         public static void Generar()
         {
             PrepararRecursos();
@@ -47,23 +47,23 @@ namespace GuardianesAmazonicos.Editor
             tortuga.NumeroEscena = 6;
             tortuga.TotalEscenas = 12;
             tortuga.TituloNivel = "Nivel 1 • Conozco la selva";
-            tortuga.Pregunta = "¿Qué necesita para estar bien?";
-            tortuga.Opciones = new[] { "Agua", "Fruta", "Árbol" };
+            tortuga.Pregunta = "La tortuga necesita agua limpia, comida natural y un hogar seguro. ¿Qué necesita para estar bien?";
+            tortuga.Opciones = new[] { "Comida natural", "Enjaularla", "Cazarla" };
             tortuga.ImagenesOpciones = new[]
             {
                 PlantillaUIBuilder.S(Respuestas + "respuesta_01_06_a.png"),
                 PlantillaUIBuilder.S(Respuestas + "respuesta_01_06_b.png"),
                 PlantillaUIBuilder.S(Respuestas + "respuesta_01_06_c.png")
             };
-            tortuga.IndiceCorrecto = 0; // Agua es la respuesta correcta
+            tortuga.IndiceCorrecto = 0; // La comida natural es una de sus necesidades básicas.
             tortuga.ExplicacionesIncorrectas = new[]
             {
                 string.Empty,
-                "La fruta es un rico alimento, pero todos los seres vivos necesitan agua para calmar su sed y vivir bien.",
-                "El árbol da sombra y un hogar, pero la tortuga necesita agua fresca para hidratarse y nadar."
+                "Enjaularla no es cuidarla. La tortuga necesita espacio, agua limpia y alimento natural en su hábitat.",
+                "Cazarla la pone en peligro. La tortuga necesita vivir segura y encontrar comida natural en su hábitat."
             };
-            tortuga.Pista = "Busca el elemento líquido y refrescante que la tortuga y todos los seres vivos necesitan beber para vivir.";
-            tortuga.Felicitacion = "¡Muy bien! El agua es importante para los seres vivos.";
+            tortuga.Pista = "Busca los alimentos naturales, como hojas y frutos, que la tortuga puede encontrar en su hábitat.";
+            tortuga.Felicitacion = "¡Muy bien! La tortuga necesita comida natural, agua limpia y un hábitat seguro.";
             tortuga.ImagenEscena = PlantillaUIBuilder.S(Escenas + "pregunta_01_06_escena.png");
             tortuga.ElementoEscena = null;
             tortuga.RectElementoEscena = Rect.zero;
@@ -77,8 +77,8 @@ namespace GuardianesAmazonicos.Editor
             tortuga.AudioCorrecciones = new AudioClip[]
             {
                 null,
-                PlantillaUIBuilder.Cargar<AudioClip>(Lectura + "correccion_01_06_fruta.wav"),
-                PlantillaUIBuilder.Cargar<AudioClip>(Lectura + "correccion_01_06_arbol.wav")
+                PlantillaUIBuilder.Cargar<AudioClip>(Lectura + "correccion_01_06_enjaular.wav"),
+                PlantillaUIBuilder.Cargar<AudioClip>(Lectura + "correccion_01_06_cazar.wav")
             };
             tortuga.VideoSenas = "senas_nivel_01_pregunta_06.mp4";
             tortuga.MostrarBienvenida = false;
@@ -89,7 +89,7 @@ namespace GuardianesAmazonicos.Editor
             AssetDatabase.SaveAssets();
             CrearEscena(SceneTortugaPath, tortuga);
             AgregarEscenasBuild(SceneTortugaPath);
-            Debug.Log("HU-06: Escena 6 (Tortuga - Agua) generada exitosamente en " + SceneTortugaPath);
+            Debug.Log("HU-06: Escena 6 (Necesidades de la tortuga) generada exitosamente en " + SceneTortugaPath);
         }
 
         public static void PrepararRecursos()

@@ -21,7 +21,7 @@ namespace GuardianesAmazonicos.Editor
     public static class BuildNivel02Escena05
     {
         public const string RutaConfig = "Assets/Scripts/Models/NivelesData/CuidarRioTortugaSabia.asset";
-        public const string RutaEscena = "Assets/Scenes/Niveles/Nivel02/Escena05_CuidarRioTortugaSabia.unity";
+        public const string RutaEscena = "Assets/Scenes/Niveles/Nivel02/Escena04_CuidarRioTortugaSabia.unity";
 
         private const string FondoNivel2 = "Assets/Art/Backgrounds/Niveles/N2_Cuido_los_animales.png";
         private const string Mono = "Assets/Art/Characters/Mono.png";
@@ -32,7 +32,7 @@ namespace GuardianesAmazonicos.Editor
         private const string RespuestaBotarPlasticos = "Assets/Art/Items/Respuestas/respuesta_02_01_a.png";
         private const string AudioSecciones = "Assets/Resources/AudioSecciones/";
 
-        [MenuItem("Guardianes/Nivel 2/Generar Escena 05 (HU-16 Cuidar el río - Tortuga Sabia)")]
+        [MenuItem("Guardianes/Nivel 2/Generar Escena 04 (HU-16 Cuidar el río - Tortuga Sabia)")]
         public static void Generar()
         {
             try
@@ -41,9 +41,9 @@ namespace GuardianesAmazonicos.Editor
 
                 RetoSeleccionConfiguracion configuracion = CrearConfiguracion(RutaConfig);
                 configuracion.Nivel = 2;
-                configuracion.NumeroEscena = 5;
-                configuracion.TotalEscenas = 12;
-                configuracion.textoProgreso = "5 de 12";
+                configuracion.NumeroEscena = 4;
+                configuracion.TotalEscenas = 10;
+                configuracion.textoProgreso = "4 de 10";
                 configuracion.TituloNivel = "Nivel 2 • Cuido los animales";
                 configuracion.Pregunta = "¡Oh, no! ¡El río de la Tortuga Sabia está lleno de basura! Ayúdame a limpiarlo.";
                 // Opciones heredadas de la plantilla (ocultas en la mecánica interactiva).
@@ -89,7 +89,7 @@ namespace GuardianesAmazonicos.Editor
                 };
                 configuracion.VideoSenas = "senas_nivel_02_pregunta_05.mp4";
                 configuracion.MostrarBienvenida = false;
-                configuracion.SiguienteEscena = string.Empty;
+                configuracion.SiguienteEscena = IntegrarNivel02.NombreEscenaNecesidadesVitales;
                 configuracion.Fuente = PlantillaUIBuilder.Cargar<TMPro.TMP_FontAsset>(PlantillaUIBuilder.FUENTE);
                 EditorUtility.SetDirty(configuracion);
                 AssetDatabase.SaveAssets();
