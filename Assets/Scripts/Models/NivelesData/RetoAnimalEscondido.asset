@@ -16,7 +16,7 @@ MonoBehaviour:
   _numeroEscena: 7
   _totalEscenas: 10
   _tituloNivel: "Nivel 2 \u2022 Cuido los animales"
-  _siguienteEscena: Escena09_RespetarAnimalesSilvestres
+  _siguienteEscena: Escena08_RespetarAnimalesSilvestres
   _pregunta: "Tiene manchas en su cuerpo, camina por la selva y necesita un bosque para vivir.\n\xBFDe qu\xE9 animal hablamos?"
   _opciones:
   - Jaguar

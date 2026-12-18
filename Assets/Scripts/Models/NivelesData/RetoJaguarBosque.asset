@@ -16,7 +16,7 @@ MonoBehaviour:
   _numeroEscena: 3
   _totalEscenas: 10
   _tituloNivel: "Nivel 2 \u2022 Cuido los animales"
-  _siguienteEscena: Escena05_CuidarRioTortugaSabia
+  _siguienteEscena: Escena04_CuidarRioTortugaSabia
   _pregunta: "El jaguar necesita un lugar tranquilo para vivir y encontrar alimento.\n\xBFQu\xE9 debemos proteger para ayudarlo?"
   _opciones:
   - Bosque protegido
