@@ -88,11 +88,11 @@ namespace GuardianesAmazonicos.Views.Mecanicas
         };
         private static readonly Vector2[] CentrosTarjetaPorLado =
         {
-            new Vector2(1060f, -915f),
-            new Vector2(1550f, -915f)
+            new Vector2(1010f, -912f),
+            new Vector2(1415f, -912f)
         };
         private static readonly Vector2 TamanoTarjetaSendero = new Vector2(320f, 210f);
-        // Marco grande de la selva; las dos tarjetas de respuesta quedan en una fila inferior.
+        // Marco grande; progreso, instrucción y respuestas forman una columna centrada debajo.
         private static readonly Vector2 PosicionMarcoSendero = new Vector2(829f, -180f);
         private static readonly Vector2 TamanoMarcoSendero = new Vector2(766f, 443f);
         private static readonly string[] EtiquetasTarjetaPorDefecto =
@@ -248,8 +248,8 @@ namespace GuardianesAmazonicos.Views.Mecanicas
         {
             RedimensionarMarcoYEscena(PosicionMarcoSendero, TamanoMarcoSendero, marcoBloqueaRaycast: false);
             CapturarMarcoYFondo();
-            ConstruirProgreso(new Vector2(864f, -100f), new Vector2(942f, 70f));
-            ConstruirBanner(new Vector2(864f, -732f), new Vector2(942f, 54f));
+            ConstruirProgreso(new Vector2(829f, -643f), new Vector2(766f, 70f));
+            ConstruirBanner(new Vector2(812f, -733f), new Vector2(800f, 54f));
             ConstruirPanelFinal(new Vector2(864f, -732f), new Vector2(942f, 282f));
             ConstruirFocos();
         }
@@ -661,7 +661,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                     _etiquetasParada[i] = null;
                 }
                 for (int i = 0; i < _tramos.Length; i++) _tramos[i] = null;
-                ConstruirProgreso(new Vector2(864f, -100f), new Vector2(942f, 70f));
+                ConstruirProgreso(new Vector2(829f, -643f), new Vector2(766f, 70f));
             }
 
             // Banner de instrucción (respeta el texto editado en la escena).
@@ -683,7 +683,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             }
             else
             {
-                ConstruirBanner(new Vector2(864f, -732f), new Vector2(942f, 54f));
+                ConstruirBanner(new Vector2(812f, -733f), new Vector2(800f, 54f));
                 ConfigurarInteraccionBanner();
             }
 
