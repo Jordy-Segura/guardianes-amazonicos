@@ -117,13 +117,22 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             };
             _arbolesCrecidos = new RectTransform[_cartas.Length];
 
-            // 3. Banner intermedio limpio (sin hojas sobre el texto)
+            // 3. Banner intermedio limpio (tocarlo lee y traduce en LSEC la carta actual)
             _bannerTexto = CrearBannerInstruccion(
                 ContenedorMecanica,
                 new Vector2(858f, -650f),
                 new Vector2(944f, 48f),
                 "Desliza la carta o toca un botón: ¿esta acción DAÑA o CUIDA la selva?");
             _bannerTexto.fontSizeMax = 21f;
+            if (_bannerTexto != null && _bannerTexto.transform.parent != null)
+            {
+                GameObject bannerObj = _bannerTexto.transform.parent.gameObject;
+                RoundedRectangleGraphic g = bannerObj.GetComponent<RoundedRectangleGraphic>();
+                if (g != null) g.raycastTarget = true;
+                Button btnBanner = bannerObj.GetComponent<Button>() ?? bannerObj.AddComponent<Button>();
+                btnBanner.transition = Selectable.Transition.None;
+                btnBanner.onClick.AddListener(LeerCartaActual);
+            }
 
             // 4. Botones rojo y verde sin símbolos no soportados (adiós cuadritos □)
             _botonDana = EstiloInterfazJuego.CrearBotonPildora(

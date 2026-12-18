@@ -259,9 +259,11 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 if (gFila != null) gFila.raycastTarget = true;
 
                 string clave = clavesAudio[i];
+                int numMision = i + 1;
+                string textoMision = etiquetas[i];
                 Button btnFila = frt.gameObject.AddComponent<Button>();
                 btnFila.transition = Selectable.Transition.None;
-                btnFila.onClick.AddListener(() => LocutorSeccionesJuego.HablarSeccion(Vista, clave));
+                btnFila.onClick.AddListener(() => HablarYTraducirSeccion(clave, null, "Misión " + numMision, textoMision));
 
                 GameObject eGo = new GameObject("EstrellaMision_" + i, typeof(RectTransform), typeof(Image));
                 eGo.transform.SetParent(frt, false);
@@ -342,6 +344,9 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             else
             {
                 item.VolverAOrigenSuave();
+                string msg = "Arrastra la basura hasta el tacho verde de reciclaje.";
+                if (_bannerTexto != null) _bannerTexto.text = msg;
+                HablarYTraducirSeccion("s201_toca_tacho", null, "Reciclar", msg);
             }
         }
 
@@ -535,6 +540,8 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             if (_misionesCompletadas >= TOTAL_MISIONES && !_completado)
             {
                 _completado = true;
+                string sufFinal = indiceMision == 0 ? "basura_ok" : (indiceMision == 1 ? "hacha_ok" : "brote_ok");
+                HablarYTraducirSeccion(claveAudio, sufFinal, "Misión 3/3", mensaje);
                 StartCoroutine(CompletarMisionRescate());
             }
             else

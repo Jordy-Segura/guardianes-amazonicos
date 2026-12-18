@@ -146,9 +146,8 @@ namespace GuardianesAmazonicos.Presenters
                 }
 
                 vista.PermitirRegresar(NavegacionNiveles.HayAnterior());
-                // Si el reto ya fue completado, se puede reanudar desde aquí sin perder
-                // el avance guardado; un reto nuevo permanece bloqueado.
-                vista.PermitirAvanzar(RetoYaCompletado() && NavegacionNiveles.HaySiguiente(_configuracion.SiguienteEscena));
+                // Exigir completar la actividad actual antes de habilitar el botón Avanzar.
+                vista.PermitirAvanzar(false);
                 vista.ActualizarEstadoVisualLectura(RetoSeleccionView.ModoLecturaActivo);
             }
 
@@ -188,7 +187,10 @@ namespace GuardianesAmazonicos.Presenters
             if (_vista != null) _vista.MostrarBienvenida(false);
             OnMecanicaActivada?.Invoke();
             if (_maquinaEstados != null) _maquinaEstados.EstadoActual?.Comenzar();
-            if (RetoSeleccionView.ModoLecturaActivo) ReproducirEstadoActual();
+            if (RetoSeleccionView.ModoLecturaActivo && _vista != null && !_vista.AudioReproduciendose)
+            {
+                ReproducirEstadoActual();
+            }
             if (RetoSeleccionView.ModoSenasActivo) SincronizarSenasConEstadoActual();
         }
 
@@ -196,11 +198,24 @@ namespace GuardianesAmazonicos.Presenters
         {
             if (_maquinaEstados != null) _maquinaEstados.EstadoActual?.SeleccionarTarjeta(indice);
 
-            // En el modo lectura, la opción elegida se dice en voz alta.
-            if (_modelo != null && _modelo.IndiceSeleccionado == indice && RetoSeleccionView.ModoLecturaActivo && _vista != null)
+            if (_modelo == null || _modelo.IndiceSeleccionado != indice || _vista == null) return;
+
+            string nombreOpcion = ObtenerNombreOpcion(indice);
+
+            // En el modo lectura, la opción elegida se dice en voz alta (con respaldo por nombre en AudioSecciones).
+            if (RetoSeleccionView.ModoLecturaActivo)
             {
                 AudioClip clipOpcion = ObtenerAudioOpcion(indice);
                 if (clipOpcion != null) _vista.ReproducirAudio(clipOpcion);
+            }
+
+            // En el modo señas, el panel LSEC refleja inmediatamente la opción elegida.
+            if (RetoSeleccionView.ModoSenasActivo && !string.IsNullOrWhiteSpace(nombreOpcion))
+            {
+                NotificarSeccionSenas(
+                    null,
+                    "Opción elegida",
+                    "Elegiste: " + nombreOpcion + ". Pulsa Aceptar para comprobar.");
             }
         }
 
@@ -283,7 +298,7 @@ namespace GuardianesAmazonicos.Presenters
 
         protected void Avanzar()
         {
-            if ((_modelo != null && _modelo.Resuelto) || RetoYaCompletado())
+            if (_modelo != null && _modelo.Resuelto)
             {
                 NavegarSiguiente();
             }
@@ -376,10 +391,57 @@ namespace GuardianesAmazonicos.Presenters
 
         protected virtual AudioClip ObtenerAudioOpcion(int indice)
         {
-            if (_configuracion == null || _configuracion.pronunciaciones == null) return null;
-            return indice >= 0 && indice < _configuracion.pronunciaciones.Length
-                ? _configuracion.pronunciaciones[indice]
-                : null;
+            if (_configuracion != null && _configuracion.pronunciaciones != null &&
+                indice >= 0 && indice < _configuracion.pronunciaciones.Length &&
+                _configuracion.pronunciaciones[indice] != null)
+            {
+                return _configuracion.pronunciaciones[indice];
+            }
+
+            string nombre = ObtenerNombreOpcion(indice);
+            if (!string.IsNullOrWhiteSpace(nombre))
+            {
+                string clave = "opt_" + NormalizarClaveAudio(nombre);
+                return GuardianesAmazonicos.Views.Mecanicas.LocutorSeccionesJuego.CargarClip(clave);
+            }
+
+            return null;
+        }
+
+        public string ObtenerNombreOpcion(int indice)
+        {
+            if (_configuracion == null || _configuracion.Opciones == null ||
+                indice < 0 || indice >= _configuracion.Opciones.Length)
+            {
+                return string.Empty;
+            }
+            return _configuracion.Opciones[indice] ?? string.Empty;
+        }
+
+        private static string NormalizarClaveAudio(string texto)
+        {
+            if (string.IsNullOrWhiteSpace(texto)) return string.Empty;
+            string s = texto.Trim().ToLowerInvariant()
+                .Replace("á", "a").Replace("é", "e").Replace("í", "i")
+                .Replace("ó", "o").Replace("ú", "u").Replace("ü", "u")
+                .Replace("ñ", "n");
+            System.Text.StringBuilder sb = new System.Text.StringBuilder(s.Length);
+            bool ultimoGuion = false;
+            for (int i = 0; i < s.Length; i++)
+            {
+                char c = s[i];
+                if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'))
+                {
+                    sb.Append(c);
+                    ultimoGuion = false;
+                }
+                else if (!ultimoGuion && sb.Length > 0)
+                {
+                    sb.Append('_');
+                    ultimoGuion = true;
+                }
+            }
+            return sb.ToString().Trim('_');
         }
 
         protected string ResolverVideoSeccionSenas(string sufijo)
@@ -521,8 +583,10 @@ namespace GuardianesAmazonicos.Presenters
                 if (anterior != null && !ReferenceEquals(nuevoEstado, anterior))
                 {
                     anterior.AlSalir();
-                    nuevoEstado.AlEntrar();
+                    // Actualizar el estado previo ANTES de AlEntrar() para que ReproducirLecturaSiActiva()
+                    // lea el clip del nuevo estado (pista, acierto o corrección) sincronizado con LSEC.
                     senas.EstablecerEstadoPrevio(nuevoEstado);
+                    nuevoEstado.AlEntrar();
                     SincronizarSenasConEstadoActual();
                 }
                 return;

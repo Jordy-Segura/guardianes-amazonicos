@@ -234,7 +234,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
 
             if (!_completado && Vista != null && RetoSeleccionView.ModoLecturaActivo && !Vista.AudioReproduciendose)
             {
-                LocutorSeccionesJuego.HablarSeccion(Vista, "s205_instruccion");
+                HablarYTraducirSeccion("s205_instruccion", null, "Instrucción", _textoBannerBase);
             }
             _corrutinaNarracion = null;
         }
@@ -292,7 +292,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                     btn.transition = Selectable.Transition.None;
                 }
                 btn.onClick.RemoveAllListeners();
-                btn.onClick.AddListener(() => LocutorSeccionesJuego.HablarSeccion(Vista, "s205_instruccion"));
+                btn.onClick.AddListener(() => HablarYTraducirSeccion("s205_instruccion", null, "Instrucción", _textoBannerBase));
             }
 
             Transform leyenda = cont != null ? cont.Find("LeyendaRio") : null;
@@ -308,7 +308,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                     btn.transition = Selectable.Transition.None;
                 }
                 btn.onClick.RemoveAllListeners();
-                btn.onClick.AddListener(() => LocutorSeccionesJuego.HablarSeccion(Vista, "s205_instruccion"));
+                btn.onClick.AddListener(() => HablarYTraducirSeccion("s205_instruccion", null, "Instrucción", _textoBannerBase));
             }
 
             Transform panel = cont != null ? cont.Find("PanelTortugaFinal") : null;
@@ -486,7 +486,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             if (g != null) g.raycastTarget = true;
             Button btn = _leyenda.gameObject.AddComponent<Button>();
             btn.transition = Selectable.Transition.None;
-            btn.onClick.AddListener(() => LocutorSeccionesJuego.HablarSeccion(Vista, "s205_instruccion"));
+            btn.onClick.AddListener(() => HablarYTraducirSeccion("s205_instruccion", null, "Instrucción", _textoBannerBase));
 
             GameObject txtGo = new GameObject("TextoLeyenda", typeof(RectTransform), typeof(TextMeshProUGUI));
             txtGo.transform.SetParent(_leyenda, false);
@@ -952,7 +952,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
 
             if (_bannerTexto != null) _bannerTexto.text = mensajeBanner;
             if (_corrutinaBanner != null) StopCoroutine(_corrutinaBanner);
-            LocutorSeccionesJuego.HablarSeccion(Vista, claveOk);
+            HablarYTraducirSeccion(claveOk, null, "Río limpio (" + _basuraRetirada + "/" + TOTAL_BASURA + ")", mensajeBanner);
         }
 
         private Vector2 CalcularPosLocalRio(ObjetoRio obj)
@@ -975,6 +975,10 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             if (_panelFinal != null) _panelFinal.gameObject.SetActive(true);
 
             ReproducirEfecto(ClaveFanfarria, 1f);
+            if (Presenter != null && RetoSeleccionView.ModoSenasActivo)
+            {
+                Presenter.NotificarSeccionSenas("acierto", "¡Río limpio!", MensajeFinal);
+            }
             StartCoroutine(AnimarEntradaPanelFinal());
             StartCoroutine(DesvanecerTinteAgua());
             StartCoroutine(AparecerPecesFinales());

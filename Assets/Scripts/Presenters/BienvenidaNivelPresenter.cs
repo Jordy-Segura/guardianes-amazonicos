@@ -22,6 +22,12 @@ namespace GuardianesAmazonicos.Presenters
 
         private ServicioProgresoAventura _servicioProgreso;
         private AventuraBienvenidaModel _modelo;
+        private bool _insigniaNivel1Entregada;
+
+        private bool EsRecompensaNivel1 =>
+            _numeroEscena >= AventuraBienvenidaModel.TotalPuntosProgreso ||
+            UnityEngine.SceneManagement.SceneManager.GetActiveScene().name
+                .IndexOf("Recompensa", StringComparison.OrdinalIgnoreCase) >= 0;
 
         private void Awake()
         {
@@ -69,20 +75,39 @@ namespace GuardianesAmazonicos.Presenters
         private void Start()
         {
             if (_vista == null || _modelo == null) return;
+            if (EsRecompensaNivel1)
+            {
+                _servicioProgreso.RegistrarRecompensaNivel1(_numeroEscena, this);
+            }
             _vista.MostrarProgreso(_numeroEscena, AventuraBienvenidaModel.TotalPuntosProgreso);
-            _vista.PermitirNavegacion(NavegacionNiveles.HayAnterior(),
-                _modelo.AventuraIniciada && NavegacionNiveles.HaySiguiente(_siguienteEscena));
+            // No permitir avanzar por flecha de cabecera hasta completar/iniciar con el botón principal
+            _vista.PermitirNavegacion(NavegacionNiveles.HayAnterior(), false);
         }
 
         private void IniciarAventura()
         {
             _vista.DetenerAudio();
+            if (EsRecompensaNivel1 && !_insigniaNivel1Entregada)
+            {
+                _insigniaNivel1Entregada = true;
+                _servicioProgreso.RegistrarRecompensaNivel1(_numeroEscena, this);
+                _vista.MostrarProgreso(_numeroEscena, AventuraBienvenidaModel.TotalPuntosProgreso);
+                _vista.PermitirNavegacion(NavegacionNiveles.HayAnterior(), NavegacionNiveles.HaySiguiente(_siguienteEscena));
+                _vista.MostrarInsigniaNivel1(CargarSiguienteEscena);
+                return;
+            }
+
             if (!_modelo.AventuraIniciada)
             {
                 _modelo.IniciarAventura();
                 _servicioProgreso.GuardarSeguro(_modelo.Progreso, this);
             }
 
+            CargarSiguienteEscena();
+        }
+
+        private void CargarSiguienteEscena()
+        {
             if (!NavegacionNiveles.CargarSiguiente(_siguienteEscena))
             {
                 if (Application.CanStreamedLevelBeLoaded("Escena02_HU02_Mono"))
@@ -103,7 +128,10 @@ namespace GuardianesAmazonicos.Presenters
 
         private void Avanzar()
         {
-            if (_modelo.AventuraIniciada) NavegacionNiveles.CargarSiguiente(_siguienteEscena);
+            if (EsRecompensaNivel1 && _insigniaNivel1Entregada)
+            {
+                CargarSiguienteEscena();
+            }
         }
 
         private void AbrirConfiguracion()

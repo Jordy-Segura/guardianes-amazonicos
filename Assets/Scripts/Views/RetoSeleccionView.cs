@@ -102,6 +102,7 @@ namespace GuardianesAmazonicos.Views
         private bool _construidaDinamica;
         private GameObject _panelConfiguracion;
         private PanelSenasLateral _panelSenasLateral;
+        private BarraProgresoCabecera _barraProgreso;
         private Coroutine _reaccionBreveMecanica;
         private bool _modalesDesplazadosPorSenas;
         private readonly System.Collections.Generic.Dictionary<RectTransform, Vector2> _posicionesOriginalesModales =
@@ -645,12 +646,16 @@ namespace GuardianesAmazonicos.Views
             _ref.botonAvanzar.interactable = permitido;
             CanvasGroup grupo = _ref.botonAvanzar.GetComponent<CanvasGroup>();
             if (grupo == null) grupo = _ref.botonAvanzar.gameObject.AddComponent<CanvasGroup>();
-            grupo.alpha = permitido ? 1f : 0.45f;
+            grupo.alpha = permitido ? 1f : 0.35f;
         }
 
         public void PermitirRegresar(bool permitido)
         {
-            if (_ref.botonRegresar != null) _ref.botonRegresar.interactable = permitido;
+            if (_ref.botonRegresar == null) return;
+            _ref.botonRegresar.interactable = permitido;
+            CanvasGroup grupo = _ref.botonRegresar.GetComponent<CanvasGroup>();
+            if (grupo == null) grupo = _ref.botonRegresar.gameObject.AddComponent<CanvasGroup>();
+            grupo.alpha = permitido ? 1f : 0.35f;
         }
 
         public void MostrarConfiguracion(bool visible)
@@ -689,6 +694,24 @@ namespace GuardianesAmazonicos.Views
             if (_ref.textoProgreso != null)
             {
                 _ref.textoProgreso.text = FormatearProgreso(escenaActual, totalEscenas);
+            }
+
+            if (_barraProgreso == null)
+            {
+                RectTransform cabecera = _ref.capaBase != null
+                    ? _ref.capaBase.transform.Find("Cabecera") as RectTransform
+                    : null;
+                if (cabecera == null && _ref.botonConfiguracion != null)
+                {
+                    cabecera = _ref.botonConfiguracion.transform.parent as RectTransform;
+                }
+                TMP_FontAsset fuente = _ref.textoProgreso != null ? _ref.textoProgreso.font : null;
+                _barraProgreso = BarraProgresoCabecera.Adjuntar(cabecera, fuente);
+            }
+
+            if (_barraProgreso != null)
+            {
+                _barraProgreso.Actualizar(escenaActual, totalEscenas);
             }
         }
 

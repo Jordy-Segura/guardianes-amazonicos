@@ -425,7 +425,12 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 if (_parejasConectadas >= 3)
                 {
                     _completado = true;
-                    if (_bannerTexto != null) _bannerTexto.text = "¡Excelente! Conectaste a los 3 animales con sus necesidades vitales";
+                    string ok = "¡Excelente! Conectaste a los 3 animales con sus necesidades vitales";
+                    if (_bannerTexto != null) _bannerTexto.text = ok;
+                    if (Presenter != null && RetoSeleccionView.ModoSenasActivo)
+                    {
+                        Presenter.NotificarSeccionSenas("acierto", "Parejas (3/3)", ok);
+                    }
                     StartCoroutine(FinalizarParejas());
                 }
                 else

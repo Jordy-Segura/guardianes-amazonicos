@@ -90,6 +90,7 @@ namespace GuardianesAmazonicos.Presenters
                 ? felicitacionFinal
                 : "¡Fantástico! Conectaste a cada animal con su alimento, agua limpia y lugar seguro.";
 
+            _configuracion.Felicitacion = mensaje;
             _modelo.Seleccionar(_configuracion.IndiceCorrecto);
             _modelo.Confirmar();
             _vista.ActualizarContenidoRonda(null, null, null, null, "SIGUIENTE RETO");

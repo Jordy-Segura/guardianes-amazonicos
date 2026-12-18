@@ -13,6 +13,7 @@ namespace GuardianesAmazonicos.Models
         public bool retoTortugaCompletado;
         public bool retoPlatanoCompletado;
         public bool aventuraIniciada;
+        [SerializeField] private bool _nivel1Completado;
         [SerializeField] private bool _retoMonoCuriosoCompletado;
         [SerializeField] private int _progresoNivel2;
         [SerializeField] private bool _nivel2Completado;
@@ -38,6 +39,12 @@ namespace GuardianesAmazonicos.Models
             if (retoPlatanoCompletado) nivel1.Registrar(9);
             if (_retoMonoCuriosoCompletado) nivel2.Registrar(1);
             return numero == 1 ? nivel1 : nivel2;
+        }
+
+        public bool Nivel1Completado
+        {
+            get => _nivel1Completado;
+            set => _nivel1Completado = value;
         }
 
         public bool RetoMonoCuriosoCompletado

@@ -61,6 +61,17 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 new Vector2(902f, 54f),
                 23f,
                 EstiloInterfazJuego.TintaOscura);
+            HacerBannerInteractivo(_banner, () =>
+            {
+                if (_presenter != null && _presenter.Configuracion != null && RetoSeleccionView.ModoLecturaActivo && _vista != null)
+                {
+                    _vista.ReproducirAudio(_presenter.Configuracion.AudioLectura);
+                }
+                if (_presenter != null && RetoSeleccionView.ModoSenasActivo)
+                {
+                    _presenter.NotificarSeccionSenas(null, "Instrucción", _banner != null ? _banner.text : string.Empty);
+                }
+            });
 
             Sprite[] sprites = _presenter.Configuracion != null ? _presenter.Configuracion.ImagenesOpciones : null;
             Sprite spArbol = sprites != null && sprites.Length > 0 ? sprites[0] : null;
@@ -76,12 +87,12 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             {
                 if (_resuelto) return;
                 if (_origen == ave) Resolver(ave, arbol);
-                else MostrarAviso("Primero toca al Guacamayo de la izquierda.");
+                else MostrarGuia("Primero toca al Guacamayo de la izquierda.", "hu14_primero_ave", null, "Guía");
             });
             distractor.onClick.AddListener(() =>
             {
                 if (_resuelto) return;
-                MostrarAviso("La jaula encierra al guacamayo. Su hogar natural está en los árboles.");
+                MostrarError("La jaula encierra al guacamayo. Su hogar natural está en los árboles.", "hu14_err_jaula", "error", "Corrección");
             });
         }
 
@@ -92,7 +103,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             Transform relleno = boton.transform.Find("Relleno");
             RoundedRectangleGraphic g = relleno != null ? relleno.GetComponent<RoundedRectangleGraphic>() : null;
             if (g != null) g.color = new Color(1f, 0.92f, 0.56f, 1f);
-            MostrarAviso("¡Muy bien! Ahora toca el árbol donde vive el Guacamayo.");
+            MostrarGuia("¡Muy bien! Ahora toca el árbol donde vive el Guacamayo.", "hu14_sel_guacamayo", null, "Guacamayo elegido");
         }
 
         private void Resolver(Button origen, Button destino)
@@ -103,7 +114,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             Transform relleno = destino.transform.Find("Relleno");
             RoundedRectangleGraphic g = relleno != null ? relleno.GetComponent<RoundedRectangleGraphic>() : null;
             if (g != null) g.color = new Color(0.84f, 0.98f, 0.80f, 1f);
-            MostrarAviso("¡Muy bien! El Guacamayo vive libre entre las ramas de los árboles.");
+            if (_banner != null) _banner.text = "¡Muy bien! El Guacamayo vive libre entre las ramas de los árboles.";
             _presenter.ResolverPorMecanica(_presenter.Configuracion != null ? _presenter.Configuracion.IndiceCorrecto : 0);
         }
 
@@ -188,10 +199,37 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             return b;
         }
 
-        private void MostrarAviso(string texto)
+        private void MostrarGuia(string texto, string claveAudio, string sufijoSenas, string seccionSenas)
         {
             if (_banner != null) _banner.text = texto;
-            if (_vista != null) _vista.MostrarReaccionErrorMecanica(texto, 2.4f);
+            LocutorSeccionesJuego.HablarSeccion(_vista, claveAudio);
+            if (_presenter != null && RetoSeleccionView.ModoSenasActivo)
+            {
+                _presenter.NotificarSeccionSenas(sufijoSenas, seccionSenas, texto);
+            }
+        }
+
+        private void MostrarError(string texto, string claveAudio, string sufijoSenas, string seccionSenas)
+        {
+            if (_banner != null) _banner.text = texto;
+            if (_vista != null) _vista.MostrarReaccionErrorMecanica(texto, 2.8f);
+            AudioClip respaldo = _presenter != null && _presenter.Configuracion != null
+                ? _presenter.Configuracion.ObtenerAudioCorreccion(1)
+                : null;
+            LocutorSeccionesJuego.HablarSiempreSiLectura(_vista, claveAudio, respaldo);
+            if (_presenter != null && RetoSeleccionView.ModoSenasActivo)
+            {
+                _presenter.NotificarSeccionSenas(sufijoSenas, seccionSenas, texto);
+            }
+        }
+
+        private static void HacerBannerInteractivo(TMP_Text texto, UnityEngine.Events.UnityAction alTocar)
+        {
+            if (texto == null || alTocar == null) return;
+            texto.raycastTarget = true;
+            Button btn = texto.gameObject.GetComponent<Button>() ?? texto.gameObject.AddComponent<Button>();
+            btn.transition = Selectable.Transition.None;
+            btn.onClick.AddListener(alTocar);
         }
 
         private TMP_Text CrearTexto(RectTransform padre, string nombre, string texto, Vector2 posTopLeft, Vector2 tam, float size, Color color)
@@ -268,13 +306,30 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 new Vector2(902f, 48f),
                 22f,
                 EstiloInterfazJuego.TintaOscura);
+            if (_banner != null)
+            {
+                _banner.raycastTarget = true;
+                Button btnBanner = _banner.gameObject.AddComponent<Button>();
+                btnBanner.transition = Selectable.Transition.None;
+                btnBanner.onClick.AddListener(() =>
+                {
+                    if (_presenter != null && _presenter.Configuracion != null && RetoSeleccionView.ModoLecturaActivo && _vista != null)
+                    {
+                        _vista.ReproducirAudio(_presenter.Configuracion.AudioLectura);
+                    }
+                    if (_presenter != null && RetoSeleccionView.ModoSenasActivo)
+                    {
+                        _presenter.NotificarSeccionSenas(null, "Instrucción", _banner.text);
+                    }
+                });
+            }
 
             CrearDestino(_tablero, "Orgánico", new Vector2(110f, -222f), 0, new Color(0.20f, 0.62f, 0.28f, 1f));
             CrearDestino(_tablero, "Reciclable", new Vector2(530f, -222f), 1, new Color(0.16f, 0.52f, 0.86f, 1f));
 
-            CrearItem(_tablero, "Botella", new Vector2(92f, -78f), 1, new Color(0.76f, 0.91f, 1f, 1f), "Mecanicas/prop_rio_botella");
-            CrearItem(_tablero, "Hoja", new Vector2(368f, -78f), 0, new Color(0.80f, 0.96f, 0.78f, 1f), "Mecanicas/prop_rio_hoja");
-            CrearItem(_tablero, "Lata", new Vector2(644f, -78f), 1, new Color(0.92f, 0.92f, 0.96f, 1f), "Mecanicas/prop_rio_lata");
+            CrearItem(_tablero, "Botella", "hu18_sel_botella", new Vector2(92f, -78f), 1, new Color(0.76f, 0.91f, 1f, 1f), "Mecanicas/prop_rio_botella");
+            CrearItem(_tablero, "Hoja", "hu18_sel_hoja", new Vector2(368f, -78f), 0, new Color(0.80f, 0.96f, 0.78f, 1f), "Mecanicas/prop_rio_hoja");
+            CrearItem(_tablero, "Lata", "hu18_sel_lata", new Vector2(644f, -78f), 1, new Color(0.92f, 0.92f, 0.96f, 1f), "Mecanicas/prop_rio_lata");
         }
 
         private void CrearDestino(RectTransform p, string txt, Vector2 posTopLeft, int tipo, Color color)
@@ -310,7 +365,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             });
         }
 
-        private void CrearItem(RectTransform p, string txt, Vector2 posTopLeft, int tipo, Color color, string rutaSprite)
+        private void CrearItem(RectTransform p, string txt, string claveAudio, Vector2 posTopLeft, int tipo, Color color, string rutaSprite)
         {
             RectTransform r = RoundedRectangleGraphic.CrearPanelConBorde(
                 p,
@@ -351,8 +406,23 @@ namespace GuardianesAmazonicos.Views.Mecanicas
 
             Draggable d = r.gameObject.AddComponent<Draggable>();
             d.Tipo = tipo;
+            d.Nombre = txt;
+            d.ClaveAudio = claveAudio;
             d.Owner = this;
             _items.Add(d);
+        }
+
+        internal void AnunciarInicioArrastre(Draggable item)
+        {
+            if (_resuelto || item == null) return;
+            LimpiarSeleccionToque();
+            string msg = "Arrastra " + item.Nombre + " al recipiente correcto: Orgánico o Reciclable.";
+            if (_banner != null) _banner.text = msg;
+            LocutorSeccionesJuego.HablarSeccion(_vista, item.ClaveAudio);
+            if (_presenter != null && RetoSeleccionView.ModoSenasActivo)
+            {
+                _presenter.NotificarSeccionSenas(null, "Clasificar " + item.Nombre, msg);
+            }
         }
 
         internal void SeleccionarPorToque(Draggable item)
@@ -361,7 +431,13 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             LimpiarSeleccionToque();
             _seleccionadoToque = item;
             item.transform.localScale = Vector3.one * 1.08f;
-            if (_banner != null) _banner.text = "Ahora toca el recipiente correcto: Orgánico o Reciclable.";
+            string msg = "Elegiste " + item.Nombre + ". Toca el recipiente correcto: Orgánico o Reciclable.";
+            if (_banner != null) _banner.text = msg;
+            LocutorSeccionesJuego.HablarSeccion(_vista, item.ClaveAudio);
+            if (_presenter != null && RetoSeleccionView.ModoSenasActivo)
+            {
+                _presenter.NotificarSeccionSenas(null, "Residuo elegido", msg);
+            }
         }
 
         private void LimpiarSeleccionToque()
@@ -394,7 +470,15 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 item.ResetPosition();
                 string msg = "Ese residuo va en otro recipiente. Intenta de nuevo.";
                 if (_banner != null) _banner.text = msg;
-                if (_vista != null) _vista.MostrarReaccionErrorMecanica(msg, 2.2f);
+                if (_vista != null) _vista.MostrarReaccionErrorMecanica(msg, 2.6f);
+                AudioClip respaldo = _presenter != null && _presenter.Configuracion != null
+                    ? _presenter.Configuracion.ObtenerAudioCorreccion(1)
+                    : null;
+                LocutorSeccionesJuego.HablarSiempreSiLectura(_vista, "hu18_err", respaldo);
+                if (_presenter != null && RetoSeleccionView.ModoSenasActivo)
+                {
+                    _presenter.NotificarSeccionSenas("error", "Intenta de nuevo", msg);
+                }
                 return;
             }
 
@@ -407,10 +491,16 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 if (_banner != null) _banner.text = ok;
                 _presenter.ResolverPorMecanica(_presenter.Configuracion != null ? _presenter.Configuracion.IndiceCorrecto : 0);
             }
-            else if (_banner != null)
+            else
             {
                 int faltan = 3 - _correctas;
-                _banner.text = "¡Muy bien! " + (faltan == 1 ? "Solo falta 1 residuo por clasificar." : "Faltan " + faltan + " residuos.");
+                string msg = "¡Muy bien! " + (faltan == 1 ? "Solo falta 1 residuo por clasificar." : "Faltan " + faltan + " residuos.");
+                if (_banner != null) _banner.text = msg;
+                LocutorSeccionesJuego.HablarSeccion(_vista, _correctas == 1 ? "hu18_ok_1" : "hu18_ok_2");
+                if (_presenter != null && RetoSeleccionView.ModoSenasActivo)
+                {
+                    _presenter.NotificarSeccionSenas(null, "Residuos (" + _correctas + "/3)", msg);
+                }
             }
         }
 
@@ -441,6 +531,8 @@ namespace GuardianesAmazonicos.Views.Mecanicas
         internal sealed class Draggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
         {
             public int Tipo;
+            public string Nombre;
+            public string ClaveAudio;
             public MecanicaHU18ClasificarBasura Owner;
             private Vector2 _origin;
             private RectTransform _r;
@@ -469,6 +561,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                     _cg.alpha = 0.88f;
                 }
                 transform.SetAsLastSibling();
+                Owner?.AnunciarInicioArrastre(this);
             }
 
             public void OnDrag(PointerEventData e)

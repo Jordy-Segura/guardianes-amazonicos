@@ -86,6 +86,16 @@ namespace GuardianesAmazonicos.Persistence
             return GuardarSeguro(progreso, contexto);
         }
 
+        public bool RegistrarRecompensaNivel1(int numeroEscenaRecompensa = 12, UnityEngine.Object contexto = null)
+        {
+            ProgresoEstudianteData progreso = CargarSeguro();
+            progreso.aventuraIniciada = true;
+            progreso.puntoProgresoActual = Math.Max(progreso.puntoProgresoActual, numeroEscenaRecompensa);
+            progreso.Nivel1Completado = true;
+            progreso.ObtenerNivel(1).Registrar(numeroEscenaRecompensa);
+            return GuardarSeguro(progreso, contexto);
+        }
+
         public bool RegistrarRecompensaNivel2(int numeroEscenaRecompensa, UnityEngine.Object contexto = null)
         {
             ProgresoEstudianteData progreso = CargarSeguro();

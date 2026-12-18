@@ -248,7 +248,12 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 {
                     _completado = true;
                     LimpiarFrutosRestantes();
-                    if (_bannerTexto != null) _bannerTexto.text = "¡Cosecha completa! Atrapaste los 4 plátanos amazónicos";
+                    string ok = "¡Cosecha completa! Atrapaste los 4 plátanos amazónicos";
+                    if (_bannerTexto != null) _bannerTexto.text = ok;
+                    if (Presenter != null && RetoSeleccionView.ModoSenasActivo)
+                    {
+                        Presenter.NotificarSeccionSenas("acierto", "Cosecha (4/4)", ok);
+                    }
                     StartCoroutine(FinalizarCosecha());
                 }
                 else

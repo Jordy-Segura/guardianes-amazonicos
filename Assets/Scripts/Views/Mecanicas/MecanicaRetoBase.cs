@@ -298,16 +298,6 @@ namespace GuardianesAmazonicos.Views.Mecanicas
         {
             RectTransform rt = CrearPanelLimpio(padre, "BannerInstruccion", posTopLeft, tamano, colorFondo ?? CremaPanel);
 
-            if (!string.IsNullOrWhiteSpace(claveAudioAlTocar))
-            {
-                RoundedRectangleGraphic g = rt.GetComponent<RoundedRectangleGraphic>();
-                if (g != null) g.raycastTarget = true;
-                Button btn = rt.gameObject.AddComponent<Button>();
-                btn.transition = Selectable.Transition.None;
-                string clave = claveAudioAlTocar;
-                btn.onClick.AddListener(() => LocutorSeccionesJuego.HablarSeccion(Vista, clave));
-            }
-
             GameObject txtGo = new GameObject("TextoInstruccion", typeof(RectTransform), typeof(TextMeshProUGUI));
             txtGo.transform.SetParent(rt, false);
             RectTransform trt = txtGo.transform as RectTransform;
@@ -327,6 +317,17 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color = colorTexto ?? TintaOscura;
             tmp.raycastTarget = false;
+
+            if (!string.IsNullOrWhiteSpace(claveAudioAlTocar))
+            {
+                RoundedRectangleGraphic g = rt.GetComponent<RoundedRectangleGraphic>();
+                if (g != null) g.raycastTarget = true;
+                Button btn = rt.gameObject.AddComponent<Button>();
+                btn.transition = Selectable.Transition.None;
+                string clave = claveAudioAlTocar;
+                btn.onClick.AddListener(() => HablarYTraducirSeccion(clave, null, "Instrucción", tmp.text));
+            }
+
             return tmp;
         }
 

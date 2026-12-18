@@ -97,8 +97,15 @@ namespace GuardianesAmazonicos.Presenters
 
             if (RetoSeleccionView.ModoLecturaActivo)
             {
-                _vista.ReproducirAudioActualSinAlternar();
+                _vista.ReproducirClipOActual("n2_insignia");
             }
+            if (RetoSeleccionView.ModoSenasActivo)
+            {
+                _vista.ActualizarSenasRecompensa(
+                    "Insignia obtenida",
+                    "¡Insignia obtenida! Eres un verdadero Guardián de los Animales.");
+            }
+            _vista.MostrarProgreso(ESCENA_RECOMPENSA, TOTAL_ESCENAS_NIVEL_2);
 
             Enfocar(_botonContinuar);
         }

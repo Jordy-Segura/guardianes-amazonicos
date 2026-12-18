@@ -3,6 +3,9 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 namespace GuardianesAmazonicos.Views.Mecanicas
 {
@@ -129,11 +132,6 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 {
                     if (_jaguarEncontrado) return;
                     LimpiarAnillosError();
-                    if (encima && _lupaRect != null && rt != null)
-                    {
-                        _lupaSiguiendoCursor = true;
-                        MoverLupaAMundo(rt.position);
-                    }
                     if (imgAnillo != null)
                     {
                         imgAnillo.color = encima
@@ -146,13 +144,13 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 _zonas[i].anillo = imgAnillo;
             }
 
-            // Lupa dorada recortada dentro de la máscara (centro del cristal en pivot 0.425, 0.612)
+            // Lupa dorada recortada dentro de la máscara (centro geométrico exacto del cristal: 0.3973, 0.6824)
             GameObject lupaGo = new GameObject("LupaExplorador", typeof(RectTransform), typeof(Image));
             lupaGo.transform.SetParent(_tablero, false);
             _lupaRect = lupaGo.transform as RectTransform;
             _lupaRect.anchorMin = new Vector2(0.5f, 0.5f);
             _lupaRect.anchorMax = new Vector2(0.5f, 0.5f);
-            _lupaRect.pivot = new Vector2(0.425f, 0.612f);
+            _lupaRect.pivot = new Vector2(0.3973f, 0.6824f);
             _lupaRect.sizeDelta = new Vector2(210f, 210f);
             _lupaRect.anchoredPosition = new Vector2(-110f, 20f);
 
@@ -161,13 +159,27 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             imgLupa.preserveAspect = true;
             imgLupa.raycastTarget = false;
 
-            // Banner limpio sin hojas tapando el texto
+            // Banner limpio sin hojas tapando el texto (reproduce el paso actual en voz + LSEC al tocarlo)
             _bannerTexto = CrearBannerInstruccion(
                 ContenedorMecanica,
                 new Vector2(856f, -712f),
                 new Vector2(960f, 64f),
-                "Paso 1: Mueve la lupa por la selva y toca al JAGUAR",
-                claveAudioAlTocar: "s05_paso1");
+                "Paso 1: Mueve la lupa por la selva y toca al JAGUAR");
+            if (_bannerTexto != null && _bannerTexto.transform.parent != null)
+            {
+                GameObject bannerObj = _bannerTexto.transform.parent.gameObject;
+                RoundedRectangleGraphic g = bannerObj.GetComponent<RoundedRectangleGraphic>();
+                if (g != null) g.raycastTarget = true;
+                Button btnBanner = bannerObj.GetComponent<Button>() ?? bannerObj.AddComponent<Button>();
+                btnBanner.transition = Selectable.Transition.None;
+                btnBanner.onClick.AddListener(() =>
+                {
+                    if (_jaguarEncontrado)
+                        HablarYTraducirSeccion("s05_paso2", "paso2", "Paso 2 · Formar nombre", _bannerTexto.text);
+                    else
+                        HablarYTraducirSeccion("s05_paso1", null, "Instrucción", _bannerTexto.text);
+                });
+            }
 
             // Panel limpio del Paso 2 (armar nombre JA - GUAR)
             ConstruirPanelSilabas();
@@ -176,8 +188,26 @@ namespace GuardianesAmazonicos.Views.Mecanicas
 
         private void Update()
         {
-            if (_lupaRect == null || _jaguarEncontrado || _lupaSiguiendoCursor) return;
-            if (PanelConfiguracionAccesibilidad.MovimientoReducidoActivo) return;
+            if (_lupaRect == null || _jaguarEncontrado || _tablero == null) return;
+
+            // Seguir 1:1 al cursor/dedo real en cada frame (incluso encima de las zonas de animales)
+            if (IntentarLeerPosicionPuntero(out Vector2 posPantalla))
+            {
+                Canvas canvas = _tablero.GetComponentInParent<Canvas>();
+                Camera cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
+                    ? canvas.worldCamera
+                    : null;
+
+                if (RectTransformUtility.RectangleContainsScreenPoint(_tablero, posPantalla, cam) &&
+                    RectTransformUtility.ScreenPointToLocalPointInRectangle(_tablero, posPantalla, cam, out Vector2 loc))
+                {
+                    _lupaSiguiendoCursor = true;
+                    _lupaRect.anchoredPosition = loc;
+                    return;
+                }
+            }
+
+            if (_lupaSiguiendoCursor || PanelConfiguracionAccesibilidad.MovimientoReducidoActivo) return;
 
             float t = Time.unscaledTime;
             _lupaRect.anchoredPosition = new Vector2(
@@ -185,23 +215,32 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 Mathf.Cos(t * 1.15f) * 65f);
         }
 
-        private void MoverLupaA(Vector2 localPos)
+        private static bool IntentarLeerPosicionPuntero(out Vector2 posicion)
         {
-            if (_lupaRect == null || _jaguarEncontrado || _tablero == null) return;
-            _lupaSiguiendoCursor = true;
-            float mitadW = Mathf.Max(120f, _tablero.rect.width * 0.5f - 88f);
-            float minY = -Mathf.Max(60f, _tablero.rect.height * 0.5f - 108f);
-            float maxY = Mathf.Max(60f, _tablero.rect.height * 0.5f - 82f);
-            _lupaRect.anchoredPosition = new Vector2(
-                Mathf.Clamp(localPos.x, -mitadW, mitadW),
-                Mathf.Clamp(localPos.y, minY, maxY));
+#if ENABLE_INPUT_SYSTEM
+            if (Pointer.current != null)
+            {
+                posicion = Pointer.current.position.ReadValue();
+                return true;
+            }
+            if (Mouse.current != null)
+            {
+                posicion = Mouse.current.position.ReadValue();
+                return true;
+            }
+#elif ENABLE_LEGACY_INPUT_MANAGER
+            posicion = Input.mousePosition;
+            return true;
+#endif
+            posicion = Vector2.zero;
+            return false;
         }
 
-        private void MoverLupaAMundo(Vector3 posMundo)
+        private void MoverLupaA(Vector2 localPos)
         {
-            if (_tablero == null || _lupaRect == null) return;
-            Vector2 loc = _tablero.InverseTransformPoint(posMundo);
-            MoverLupaA(loc);
+            if (_lupaRect == null || _jaguarEncontrado) return;
+            _lupaSiguiendoCursor = true;
+            _lupaRect.anchoredPosition = localPos;
         }
 
         private void LimpiarAnillosError()
@@ -261,7 +300,6 @@ namespace GuardianesAmazonicos.Views.Mecanicas
 
             LimpiarAnillosError();
             if (zona.anillo != null) StartCoroutine(DestellarAnilloError(zona.anillo));
-            if (_lupaRect != null && zona.rect != null) MoverLupaAMundo(zona.rect.position);
             string aviso = "Ese es el " + zona.nombre + ". Busca al felino amarillo con manchas oscuras.";
             if (_bannerTexto != null) _bannerTexto.text = aviso;
             ReaccionarErrorSuave(aviso, zona.claveAudioError, zona.sufijoSenasError, "Sigue buscando");
@@ -341,6 +379,10 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                     _resueltoLocal = true;
                     string fin = "¡JA - GUAR! Encontraste al jaguar y formaste su nombre";
                     if (_bannerTexto != null) _bannerTexto.text = fin;
+                    if (Presenter != null && RetoSeleccionView.ModoSenasActivo)
+                    {
+                        Presenter.NotificarSeccionSenas("acierto", "¡JA - GUAR!", fin);
+                    }
                     StartCoroutine(CelebrarFinal());
                 }
                 else
