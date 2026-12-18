@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: ProtegerHabitatArboles
   m_EditorClassIdentifier: Assembly-CSharp::GuardianesAmazonicos.Models.RetoSeleccionConfiguracion
   _nivel: 2
-  _numeroEscena: 10
-  _totalEscenas: 12
+  _numeroEscena: 9
+  _totalEscenas: 10
   _tituloNivel: "Nivel 2 \u2022 Cuido los animales"
   _siguienteEscena: Escena12_HU23_RecompensaAnimales
   _pregunta: "\xA1Clasifica y reforesta! Decide si cada acci\xF3n cuida o da\xF1a la selva para hacer crecer \xE1rboles."
@@ -111,9 +111,9 @@ MonoBehaviour:
   _bienvenidaAudio: {fileID: 0}
   _bienvenidaVideoSenas: 
   _fuente: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  numeroEscena: 10
+  numeroEscena: 9
   titulo: "Nivel 2 \u2022 Cuido los animales"
-  textoProgreso: 10 de 12
+  textoProgreso: 9 de 10
   pregunta: "\xA1Clasifica y reforesta! Decide si cada acci\xF3n cuida o da\xF1a la selva para hacer crecer \xE1rboles."
   instruccion: 
   opciones:
