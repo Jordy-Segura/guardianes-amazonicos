@@ -386,6 +386,32 @@ namespace GuardianesAmazonicos.Views
             _reaccionBreveMecanica = StartCoroutine(RutinaReaccionErrorBreve(explicacion, duracion));
         }
 
+        /// <summary>Deja visible una indicación de la mecánica hasta que otra acción la sustituya.</summary>
+        public void MostrarMensajeMecanicaPersistente(string mensaje, bool personajePreocupado)
+        {
+            if (_reaccionBreveMecanica != null)
+            {
+                StopCoroutine(_reaccionBreveMecanica);
+                _reaccionBreveMecanica = null;
+            }
+            if (!Application.isPlaying) return;
+            bool senasTapandoIzq = _panelSenasLateral != null && _panelSenasLateral.EstaVisible;
+            if (senasTapandoIzq) return;
+            ControladorAudioReto.Activar(_ref.globoPregunta, !personajePreocupado);
+            ControladorAudioReto.Activar(_ref.globoCorreccion, personajePreocupado);
+            if (personajePreocupado)
+            {
+                if (_ref.textoCorreccion != null) _ref.textoCorreccion.text = mensaje;
+                MostrarPersonajeGuiaIncorrecto();
+            }
+            else
+            {
+                TMP_Text textoPregunta = ObtenerTextoPregunta();
+                if (textoPregunta != null) textoPregunta.text = mensaje;
+                MostrarPersonajeGuiaNormal();
+            }
+        }
+
         private IEnumerator RutinaReaccionErrorBreve(string explicacion, float duracion)
         {
             bool senasTapandoIzq = _panelSenasLateral != null && _panelSenasLateral.EstaVisible;
