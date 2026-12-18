@@ -7224,7 +7224,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 858, y: -770}
+  m_AnchoredPosition: {x: 858, y: -856}
   m_SizeDelta: {x: 944, y: 208}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1111261172
@@ -8572,7 +8572,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Toca la basura que flota en el r\xEDo para limpiarlo. \xA1Cuidado con los peces!"
+  m_text: "Toca las botellas, las fundas, las latas que flotan en el r\xEDo para limpiarlo. \xA1No toques a los peces!"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

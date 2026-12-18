@@ -16,13 +16,8 @@ MonoBehaviour:
   _numeroEscena: 5
   _totalEscenas: 12
   _tituloNivel: "Nivel 2 \u2022 Cuido los animales"
-<<<<<<< HEAD
   _siguienteEscena: Escena08_HU19_AnimalEscondido
-  _pregunta: "La Tortuga Sabia vive junto al r\xEDo amaz\xF3nico. \xBFQu\xE9 acci\xF3n ayuda a mantener limpio su hogar?"
-=======
-  _siguienteEscena: 
   _pregunta: "\xA1Oh, no! \xA1El r\xEDo de la Tortuga Sabia est\xE1 lleno de basura! Ay\xFAdame a limpiarlo."
->>>>>>> jir
   _opciones:
   - "Botar pl\xE1sticos"
   - "Cuidar el r\xEDo y no tirar basura"
@@ -138,11 +133,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 844a5a8af073693e67701353b501daab, type: 3}
   - {fileID: 8300000, guid: ec8c8e2bbf224020005c09266ed1ef4f, type: 3}
   - {fileID: 0}
-<<<<<<< HEAD
   siguienteEscena: Escena08_HU19_AnimalEscondido
-=======
-  siguienteEscena: 
->>>>>>> jir
   textoContinuar: SIGUIENTE RETO
   fondo: {fileID: 21300000, guid: d84eb283f1f0456bfce04484df0c7bd9, type: 3}
   imagenEscena: {fileID: 21300000, guid: 00f4c4051263cbb4fbb74e96b1fb09d6, type: 3}

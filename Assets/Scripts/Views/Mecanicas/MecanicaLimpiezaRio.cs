@@ -58,7 +58,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
         private const string MensajePez = "¡Cuidado! ¡Los peces son nuestros amigos, debemos protegerlos!";
         private const string MensajeFinal = "¡Excelente trabajo, guardián! ¡Ahora mi hogar está limpio y puedo vivir feliz!";
         private const string TextoInstruccion = "Toca las botellas, las fundas y las latas que flotan en el río. ¡No toques a los peces!";
-        private const string TextoBannerInicial = "Toca la basura que flota en el río para limpiarlo. ¡Cuidado con los peces!";
+        private const string TextoBannerInicial = "Toca las botellas, las fundas, las latas que flotan en el río para limpiarlo. ¡No toques a los peces!";
 
         private const string ClaveChime = "s205_chime";
         private const string ClaveFanfarria = "s205_fanfarria";
@@ -122,6 +122,8 @@ namespace GuardianesAmazonicos.Views.Mecanicas
         private RectTransform _estrellaFinal;
         private AudioSource _fuenteEfectos;
         private Coroutine _corrutinaBanner;
+        private Coroutine _corrutinaNarracion;
+        private string _textoBannerBase = TextoBannerInicial;
 
         private int _basuraRetirada;
         private bool _completado;
@@ -143,6 +145,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             if (Application.isPlaying && ContenedorMecanica != null && ContenedorMecanica.name == NombreVistaPrevia)
             {
                 VincularVistaGuardada();
+                IniciarNarracionInstruccion();
                 return;
             }
 
@@ -177,6 +180,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             ConstruirRioInteractivo();
             ActualizarContador();
             ActualizarTinteAgua();
+            IniciarNarracionInstruccion();
         }
 
         private void AsegurarFuenteEfectos()
@@ -197,6 +201,42 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             _fuenteEfectos.playOnAwake = false;
             _fuenteEfectos.loop = false;
             _fuenteEfectos.spatialBlend = 0f;
+        }
+
+        private void IniciarNarracionInstruccion()
+        {
+            if (!Application.isPlaying) return;
+            if (_corrutinaNarracion != null) StopCoroutine(_corrutinaNarracion);
+            _corrutinaNarracion = StartCoroutine(NarrarInstruccionAlIniciar());
+        }
+
+        /// <summary>
+        /// Tras la lectura inicial de la pregunta, narra la instrucción del minijuego
+        /// ("Toca las botellas, las fundas, las latas que flotan en el río para limpiarlo. ¡No toques a los peces!")
+        /// por el canal de voz único, solo si el modo Lectura está activo.
+        /// Espera a que termine la locución inicial para no cortarla ni superponer voces.
+        /// </summary>
+        private IEnumerator NarrarInstruccionAlIniciar()
+        {
+            // Deja que el presentador arranque el estado inicial y la lectura de la pregunta.
+            yield return null;
+            yield return null;
+
+            if (Vista == null || !RetoSeleccionView.ModoLecturaActivo) { _corrutinaNarracion = null; yield break; }
+
+            float limite = Time.realtimeSinceStartup + 15f;
+            while (Vista != null && Vista.AudioReproduciendose && Time.realtimeSinceStartup < limite)
+            {
+                yield return null;
+            }
+
+            yield return new WaitForSecondsRealtime(0.25f);
+
+            if (!_completado && Vista != null && RetoSeleccionView.ModoLecturaActivo && !Vista.AudioReproduciendose)
+            {
+                LocutorSeccionesJuego.HablarSeccion(Vista, "s205_instruccion");
+            }
+            _corrutinaNarracion = null;
         }
 
         /// <summary>
@@ -238,6 +278,11 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             if (banner != null)
             {
                 _bannerTexto = banner.GetComponentInChildren<TextMeshProUGUI>(true);
+                // Conserva el texto que se haya editado en la escena para usarlo en Play Mode.
+                if (_bannerTexto != null && !string.IsNullOrWhiteSpace(_bannerTexto.text))
+                {
+                    _textoBannerBase = _bannerTexto.text;
+                }
                 Button btn = banner.GetComponent<Button>();
                 if (btn == null)
                 {
@@ -305,7 +350,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 }
             }
 
-            if (_bannerTexto != null) _bannerTexto.text = TextoBannerInicial;
+            if (_bannerTexto != null && string.IsNullOrWhiteSpace(_bannerTexto.text)) _bannerTexto.text = _textoBannerBase;
             if (_leyenda != null) _leyenda.gameObject.SetActive(true);
             ActualizarContador();
             ActualizarTinteAgua();
@@ -806,7 +851,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
             yield return new WaitForSecondsRealtime(3.4f);
             if (!_completado && _bannerTexto != null)
             {
-                _bannerTexto.text = TextoBannerInicial;
+                _bannerTexto.text = _textoBannerBase;
             }
             _corrutinaBanner = null;
         }
@@ -1146,7 +1191,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
                 }
                 if (_panelFinal != null) _panelFinal.gameObject.SetActive(false);
                 if (_leyenda != null) _leyenda.gameObject.SetActive(true);
-                if (_bannerTexto != null) _bannerTexto.text = TextoBannerInicial;
+                if (_bannerTexto != null) _bannerTexto.text = _textoBannerBase;
                 if (_tortugaFinal != null) _tortugaFinal.localScale = Vector3.one;
                 if (_estrellaFinal != null) _estrellaFinal.localScale = Vector3.one;
                 ActualizarContador();
@@ -1166,7 +1211,7 @@ namespace GuardianesAmazonicos.Views.Mecanicas
 
             if (_panelFinal != null) _panelFinal.gameObject.SetActive(false);
             if (_leyenda != null) _leyenda.gameObject.SetActive(true);
-            if (_bannerTexto != null) _bannerTexto.text = TextoBannerInicial;
+            if (_bannerTexto != null) _bannerTexto.text = _textoBannerBase;
 
             ConstruirRioInteractivo();
             ActualizarContador();
